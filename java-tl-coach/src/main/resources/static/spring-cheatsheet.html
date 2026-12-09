@@ -953,6 +953,312 @@ lead:[
 {v:"Tên tôi là ___. Tôi có ___ năm kinh nghiệm về Java và Spring Boot. Ở vai trò gần nhất, tôi dẫn dắt một team ___ lập trình viên xây dựng các service ___. Tôi tập trung vào thiết kế sạch, test tốt và giao tiếp rõ ràng. Tôi đang tìm một vị trí Team Lead để vừa viết code vừa phát triển đội nhóm.",e:"Công thức 60 giây: tôi là ai, tôi đã làm gì, tôi mạnh ở đâu, tôi muốn gì. Nói chậm, rõ ràng, điền số liệu thật."}
 ]
 };
+/* ---------- ANNOTATIONS DEEP DIVE (placed after Spring Core) ---------- */
+INTRO.anno={t:"Annotation là gì? Đọc phần này để hết thấy Spring 'như phép thuật'",v:"Annotation (chú thích, bắt đầu bằng @) chỉ là nhãn dán lên class, method hay field. Bản thân nhãn không chạy gì cả. Khi ứng dụng khởi động, Spring đọc các nhãn bằng reflection rồi quyết định làm gì: tạo bean, tiêm dependency, bọc proxy để mở transaction, ánh xạ URL. Nên khi gặp một annotation lạ, hãy tự hỏi ba câu: ai đọc nó (Spring, Hibernate, Lombok hay trình biên dịch)? Nó được đọc lúc nào (compile, startup hay mỗi lần gọi)? Và nó có cần bean/proxy mới hoạt động không? Phần này đi sâu vào Bean vì đây là câu hỏi phỏng vấn số một."};
+D.splice(3,0,{id:"anno",t:"Annotations & Beans explained",items:[
+{q:"What is an annotation, and how does Spring use it?",
+ a:"An annotation is metadata: a label we put on a class, method or field. It does nothing by itself. Spring reads these labels with reflection when the application starts, and then it acts: it creates beans, injects dependencies, maps URLs, and wraps beans in proxies for things like transactions. So annotations are instructions to the framework, not code that runs.",
+ v:"Annotation là metadata: một nhãn gắn lên class, method hoặc field. Tự nó không làm gì. Spring đọc các nhãn này bằng reflection khi ứng dụng khởi động rồi mới hành động: tạo bean, tiêm dependency, ánh xạ URL và bọc bean bằng proxy cho những thứ như transaction. Vì vậy annotation là chỉ dẫn cho framework chứ không phải code chạy.",
+ e:"Giống nhãn dán trên đồ trong bếp: nhãn 'DỄ VỠ' không tự làm gì, nhưng người vận chuyển đọc nhãn rồi xử lý nhẹ tay. Nhãn @Service nói với Spring 'hãy quản lý object này'. Nếu bạn tự bê đồ đi (new OrderService()) mà không qua người vận chuyển, nhãn vô dụng.",
+ pts:["Important: annotations work only on objects created by Spring. <code class=i>new OrderService()</code> gets no injection, no @Transactional, no @Async","Two moments when Spring acts: (1) at startup it scans classes and registers beans; (2) at runtime a proxy intercepts calls for @Transactional, @Async, @Cacheable, @Validated","A meta-annotation is an annotation made of other annotations. <code class=i>@SpringBootApplication</code> = <code class=i>@Configuration</code> + <code class=i>@EnableAutoConfiguration</code> + <code class=i>@ComponentScan</code>. <code class=i>@RestController</code> = <code class=i>@Controller</code> + <code class=i>@ResponseBody</code>","Who reads which annotation: Spring (@Service, @Transactional), Hibernate/JPA (@Entity, @Column), Lombok at compile time (@Getter), the Java compiler (@Override), JUnit (@Test)","A wrong or missing annotation usually shows up as an error at startup (NoSuchBeanDefinitionException) or as 'it silently does nothing' (@Transactional on a private method)"],
+ code:["java",`// 1. Define your own annotation
+@Target(ElementType.METHOD)
+@Retention(RetentionPolicy.RUNTIME)      // RUNTIME = still readable when the app runs
+public @interface LogTime { }
+
+// 2. An aspect reads it and adds behavior (the annotation itself does nothing)
+@Aspect
+@Component
+class LogTimeAspect {
+    @Around("@annotation(LogTime)")
+    Object log(ProceedingJoinPoint pjp) throws Throwable {
+        long t0 = System.nanoTime();
+        try { return pjp.proceed(); }
+        finally { System.out.println(pjp.getSignature() + " took " + (System.nanoTime() - t0) / 1_000_000 + " ms"); }
+    }
+}
+
+// 3. Use it
+@Service
+class ReportService {
+    @LogTime
+    public void build() { /* ... */ }    // works because ReportService is a Spring bean
+}`],
+ fu:"What is the difference between @Retention SOURCE, CLASS and RUNTIME? (SOURCE: only the compiler, e.g. Lombok; RUNTIME: readable by reflection, needed by Spring)"},
+{q:"What exactly is a Spring Bean, and how is it created?",
+ a:"A bean is an object that is created, configured and managed by the Spring container. Not every object is a bean: an object created with new is not. There are three main ways to define a bean: put a stereotype annotation like @Service on our own class and let component scan find it, write a @Bean method in a @Configuration class for classes we cannot annotate, or get it from auto-configuration.",
+ v:"Bean là object do Spring container tạo, cấu hình và quản lý. Không phải object nào cũng là bean: object tạo bằng new thì không phải. Có ba cách chính để khai báo bean: gắn annotation stereotype như @Service lên class của mình để component scan tìm thấy; viết method @Bean trong class @Configuration cho những class mình không sửa được; hoặc nhận từ auto-configuration.",
+ e:"Bean giống nhân viên đã có thẻ và hồ sơ trong công ty: được cấp bàn, được gọi đúng việc, được nghỉ việc đúng quy trình. Người đứng ngoài đường (object tạo bằng new) không được hưởng gì từ công ty. Component scan là bộ phận nhân sự đi quanh các tầng tìm người có nhãn 'nhân viên'. Nhưng chỉ đi các tầng thuộc toà nhà của @SpringBootApplication trở xuống.",
+ pts:["<b>Way 1: stereotype + scan.</b> <code class=i>@Component / @Service / @Repository / @Controller</code> on your own class","<b>Way 2: @Bean method</b> inside a <code class=i>@Configuration</code> class. Use it for third-party classes (RestClient, ObjectMapper, DataSource) or when creation needs logic","<b>Way 3: auto-configuration / @Import</b>. Spring Boot registers beans for you when a library is on the classpath","<b>Scan limit (classic bug):</b> component scan starts at the package of the <code class=i>@SpringBootApplication</code> class and goes down. A class in a sibling or parent package is NOT found, so you get <code class=i>NoSuchBeanDefinitionException</code>","<b>Bean name:</b> class name with a lowercase first letter (<code class=i>orderService</code>), or the @Bean method name. Injection matches by <b>type first</b>, then by name or @Qualifier when several beans match","<b>Lifecycle order:</b> constructor → dependencies injected → <code class=i>@PostConstruct</code> → bean is ready → <code class=i>@PreDestroy</code> when the app shuts down","With field injection the fields are still <b>null inside the constructor</b>. Use constructor injection and this problem disappears","Singletons are created <b>eagerly at startup</b>, so wiring mistakes fail fast when the app starts, not at the first request","Debug: run with <code class=i>--debug</code>, open Actuator <code class=i>/actuator/beans</code>, or call <code class=i>ctx.getBeansOfType(X.class)</code>"],
+ code:["java",`// Way 1: stereotype + component scan (your own class)
+@Service
+public class OrderService {                       // bean name: "orderService"
+    private final OrderRepository repo;
+    public OrderService(OrderRepository repo) { this.repo = repo; }   // injected by TYPE
+
+    @PostConstruct void init()    { /* runs after injection */ }
+    @PreDestroy    void cleanup() { /* runs at shutdown */ }
+}
+
+// Way 2: @Bean method (a class you cannot annotate)
+@Configuration
+class AppConfig {
+    @Bean
+    ObjectMapper objectMapper() {
+        return new ObjectMapper().findAndRegisterModules();
+    }
+}
+
+// Classic scan bug
+// package com.shop            -> ShopApplication (@SpringBootApplication)
+// package com.shop.order      -> OrderService     FOUND (below com.shop)
+// package com.other.billing   -> BillingService   NOT FOUND (outside com.shop)
+
+// Not a bean:
+OrderService s = new OrderService(repo);          // no proxy, no @Transactional, no injection`],
+ fu:"How do you make Spring scan a package outside the main package? (@ComponentScan(basePackages=...) or move the class)"},
+{q:"What are the pitfalls of Beans that you must remember?",
+ a:"Five things. One: beans are singletons by default, so they must be stateless or thread-safe. Two: a bean can be wrapped in a proxy, so calling a method on this skips @Transactional, and final classes and methods cannot be proxied. Three: a prototype bean injected into a singleton is created only once. Four: with @Component, @Bean methods do not return the same instance, so use @Configuration. Five: circular dependencies are a design smell.",
+ v:"Năm điều cần nhớ. Một: bean mặc định là singleton nên phải stateless hoặc thread-safe. Hai: bean có thể bị bọc proxy, nên gọi method qua this sẽ bỏ qua @Transactional, và class hay method final không proxy được. Ba: bean prototype tiêm vào singleton chỉ được tạo một lần. Bốn: với @Component, các method @Bean không trả về cùng một instance, nên dùng @Configuration. Năm: phụ thuộc vòng là dấu hiệu thiết kế kém.",
+ e:"1) Singleton như một cái máy pha cà phê dùng chung cả văn phòng: nếu bạn để cốc của riêng mình trong máy (state trong field), người sau uống nhầm cốc của bạn. 2) Proxy như lễ tân: chỉ khi đi qua lễ tân mới được ghi sổ (transaction); tự đi vòng trong phòng thì không ai ghi. 3) Prototype trong singleton như đưa cho giám đốc một cây bút mới đúng một lần, ông ấy dùng mãi cây đó chứ không xin cây mới mỗi lần.",
+ pts:["<b>1. Singleton state bug.</b> One instance is shared by ALL requests and threads. A mutable field like <code class=i>private User current</code> leaks data between users. Keep beans stateless; keep per-request data in method parameters","<b>2. Self-invocation.</b> <code class=i>this.other()</code> does not go through the proxy, so @Transactional / @Async / @Cacheable on <code class=i>other()</code> is ignored. Fix: move the method to another bean","<b>3. Proxy limits.</b> CGLIB subclasses your class, so <code class=i>final</code> classes/methods and <code class=i>private</code> methods cannot be intercepted. Kotlin classes are final by default. Annotated methods should be public","<b>4. Prototype into singleton.</b> Injection happens once, so you keep the first instance forever. Inject <code class=i>ObjectProvider&lt;T&gt;</code> and call <code class=i>getObject()</code> each time","<b>5. @Configuration vs @Component.</b> In a @Configuration class (full mode), calling one @Bean method from another returns the same singleton, because the class is proxied. In @Component (lite mode) it creates a new object each call","<b>6. Several beans of one type</b> → <code class=i>NoUniqueBeanDefinitionException</code>. Choose with <code class=i>@Primary</code>, <code class=i>@Qualifier(\"name\")</code>, or inject <code class=i>List&lt;T&gt;</code> / <code class=i>Map&lt;String,T&gt;</code> to get them all","<b>7. Circular dependency</b> (A needs B, B needs A). Spring Boot 2.6+ refuses it by default. Fix the design: extract a third bean or use an event. @Lazy only hides it","<b>8. Conditional beans.</b> <code class=i>@Profile(\"dev\")</code>, <code class=i>@ConditionalOnProperty</code>, <code class=i>@ConditionalOnMissingBean</code> decide whether a bean exists at all","<b>9. Do not inject a request-scoped bean into a singleton directly</b>; use a scoped proxy or pass the data as a parameter"],
+ code:["java",`// 1. WRONG: shared state in a singleton
+@Service
+class CartService {
+    private List<Item> items = new ArrayList<>();      // shared by every user!
+    void add(Item i) { items.add(i); }
+}
+// RIGHT: keep state in a database, session, or method parameters
+
+// 2. WRONG: self-invocation, @Transactional on save() is ignored
+@Service
+class UserService {
+    public void register(User u) { this.save(u); }     // bypasses the proxy
+    @Transactional public void save(User u) { ... }
+}
+// RIGHT: move save() to another bean (UserWriter) and inject it
+
+// 4. Prototype inside singleton
+@Service
+class ReportService {
+    private final ObjectProvider<ReportBuilder> builders;   // prototype bean
+    ReportService(ObjectProvider<ReportBuilder> b) { this.builders = b; }
+    void run() { ReportBuilder fresh = builders.getObject(); }  // new each time
+}
+
+// 5. @Configuration returns the same singleton
+@Configuration
+class Cfg {
+    @Bean A a() { return new A(b()); }     // b() is intercepted -> the same B bean
+    @Bean B b() { return new B(); }
+}
+
+// 6. Several beans of one type
+@Bean @Primary PaymentClient stripe() { ... }
+@Bean          PaymentClient paypal() { ... }
+class Checkout {
+    Checkout(PaymentClient main,                           // gets stripe (@Primary)
+             @Qualifier("paypal") PaymentClient backup) {} // gets paypal by name
+}`],
+ fu:"Why is a singleton bean not automatically thread-safe? (it is one shared object; thread-safety depends on whether it holds mutable state)"},
+{q:"Stereotype annotations: what is the real difference between @Component, @Service, @Repository, @Controller and @RestController?",
+ a:"All of them are @Component underneath, so all of them register a bean. The differences are small but real. @Service adds nothing, it only says the layer. @Repository adds exception translation: database exceptions become Spring's DataAccessException. @Controller marks a web controller whose methods return view names. @RestController is @Controller plus @ResponseBody, so methods return JSON.",
+ v:"Tất cả đều là @Component bên dưới nên đều đăng ký bean. Khác biệt nhỏ nhưng có thật. @Service không thêm gì, chỉ nói rõ tầng nghiệp vụ. @Repository thêm việc dịch exception: lỗi database biến thành DataAccessException của Spring. @Controller đánh dấu controller web mà method trả về tên view. @RestController là @Controller cộng @ResponseBody nên method trả về JSON.",
+ e:"Như các loại thẻ nhân viên cùng một công ty: thẻ nào cũng mở được cửa công ty (đều là bean). Thẻ @Repository có thêm quyền 'phiên dịch viên': lỗi tiếng kỹ thuật của kho dữ liệu được dịch sang tiếng chung của Spring. Thẻ @RestController như thẻ của người phát ngôn, nói gì ra cũng ra dạng JSON.",
+ pts:["<code class=i>@Component</code>: generic, use when no other fits (a utility, a listener)","<code class=i>@Service</code>: business logic. No extra behavior, but clearer and a good AOP pointcut target","<code class=i>@Repository</code>: data access. <b>Translates exceptions</b> (SQLException → DataAccessException) through a post-processor. Spring Data interfaces get it automatically","<code class=i>@Controller</code>: returns a view name (HTML templates). To return JSON you must add @ResponseBody on every method","<code class=i>@RestController</code> = <code class=i>@Controller</code> + <code class=i>@ResponseBody</code>. Use it for REST APIs","<code class=i>@Configuration</code> is also a @Component but its class is proxied so @Bean methods return singletons","Put the annotation on the <b>class</b>, not on the interface. Annotating both just confuses the reader"],
+ code:["java",`@Repository
+class JdbcUserDao {
+    User find(long id) { /* throws SQLException internally */ return null; }
+    // a SQL error reaches the caller as DataAccessException (unchecked)
+}
+
+@Controller                       // returns a view name
+class PageController {
+    @GetMapping("/home") String home() { return "home"; }   // renders home.html
+}
+
+@RestController                   // returns data
+class UserApi {
+    @GetMapping("/api/users/{id}") UserDto get(@PathVariable long id) { ... }  // JSON
+}`],
+ fu:"What happens if you use @Controller and return an object? (Spring looks for a view with that name; you get a 404 or template error)"},
+{q:"Injection annotations: @Autowired, @Qualifier, @Primary, @Value, @Lazy. When do you use each one?",
+ a:"@Autowired asks Spring to inject a dependency; with one constructor it is optional. @Qualifier picks a bean by name when several match. @Primary marks the default bean. @Value injects a property or an expression, for example a value from application.yml. @Lazy delays creating a bean until it is first used.",
+ v:"@Autowired yêu cầu Spring tiêm dependency; nếu class chỉ có một constructor thì có thể bỏ. @Qualifier chọn bean theo tên khi có nhiều bean cùng kiểu. @Primary đánh dấu bean mặc định. @Value tiêm một giá trị cấu hình hoặc biểu thức, ví dụ từ application.yml. @Lazy hoãn việc tạo bean đến lần dùng đầu tiên.",
+ e:"@Autowired là 'hãy đưa cho tôi cái này'. Khi kho có hai cái giống nhau, @Primary là 'cứ lấy cái này nếu tôi không nói gì', còn @Qualifier là 'tôi muốn đúng cái có tên này'. @Value là mượn một con số từ bảng cài đặt. @Lazy là 'chưa cần thì chưa làm'.",
+ pts:["<code class=i>@Autowired</code>: by type. One constructor → no annotation needed. <code class=i>required=false</code> or <code class=i>Optional&lt;T&gt;</code> makes it optional. Prefer constructor injection over field injection","<code class=i>@Qualifier(\"name\")</code>: choose by bean name. Beats @Primary when both are present","<code class=i>@Primary</code>: the default when several beans have the same type","<code class=i>@Value(\"\${app.timeout:30}\")</code>: property with a default after the colon. <code class=i>#{...}</code> is a SpEL expression, <code class=i>\${...}</code> is a property placeholder. Mixing them up is a common mistake","<code class=i>@Lazy</code>: create on first use. Used to cut startup cost or to break a circular reference (hides the design problem)","<code class=i>@Resource</code> (jakarta.annotation) injects by <b>name</b> first; <code class=i>@Inject</code> (jakarta.inject) is the standard version of @Autowired","Lombok's <code class=i>@Value</code> is a different annotation (makes a class immutable). Check the import!","Inject a <code class=i>List&lt;Interface&gt;</code> to receive all implementations (used for strategy patterns)"],
+ code:["java",`@Service
+class NotifyService {
+    private final List<Sender> senders;            // ALL Sender beans
+    private final Sender primary;                  // the @Primary one
+    private final Sender sms;                      // by name
+
+    NotifyService(List<Sender> senders,
+                  Sender primary,
+                  @Qualifier("smsSender") Sender sms,
+                  @Value("\${notify.retries:3}") int retries) {   // from yml, default 3
+        this.senders = senders; this.primary = primary; this.sms = sms;
+    }
+}
+
+@Component @Primary class EmailSender implements Sender { }
+@Component("smsSender") class SmsSender implements Sender { }`],
+ fu:"What happens if @Autowired finds no bean? (NoSuchBeanDefinitionException at startup, unless required=false)"},
+{q:"Configuration annotations: @Configuration, @Bean, @Profile, @Conditional, @ConfigurationProperties, @Import",
+ a:"@Configuration marks a class that defines beans, and @Bean marks each factory method. @Profile and @Conditional decide whether a bean exists, for example only in dev. @ConfigurationProperties binds a group of properties to an object. @Import and @EnableXxx pull in other configuration. Together they let us build the application structure in plain Java.",
+ v:"@Configuration đánh dấu class định nghĩa bean, @Bean đánh dấu từng method tạo bean. @Profile và @Conditional quyết định bean có tồn tại hay không, ví dụ chỉ ở môi trường dev. @ConfigurationProperties gắn một nhóm thuộc tính vào một object. @Import và @EnableXxx kéo thêm cấu hình khác vào. Kết hợp lại, chúng cho phép dựng cấu trúc ứng dụng bằng Java thuần.",
+ e:"@Configuration là bản vẽ lắp ráp. @Bean là từng bước 'lắp bộ phận này'. @Profile là chú thích 'bộ phận này chỉ lắp cho bản thử nghiệm'. @Conditional là 'chỉ lắp nếu có thư viện X hoặc nếu công tắc bật'.",
+ pts:["<code class=i>@Configuration</code>: class that defines beans (proxied, so @Bean methods are singletons)","<code class=i>@Bean</code>: the method return value becomes a bean; the method name is the bean name","<code class=i>@Profile(\"dev\")</code>: bean exists only when that profile is active","<code class=i>@ConditionalOnProperty</code>, <code class=i>@ConditionalOnClass</code>, <code class=i>@ConditionalOnMissingBean</code>: building blocks of auto-configuration","<code class=i>@ConfigurationProperties(prefix=\"app\")</code>: binds app.* properties to a class/record, type-safe and validated","<code class=i>@PropertySource</code>: load an extra .properties file","<code class=i>@Import</code>: add another configuration class. <code class=i>@EnableXxx</code> (@EnableScheduling, @EnableCaching, @EnableAsync) switch features on","<code class=i>@Scope</code>, <code class=i>@Lazy</code>, <code class=i>@DependsOn</code>, <code class=i>@Order</code> fine-tune how a bean is created and ordered"],
+ code:["java",`@Configuration
+@EnableScheduling                                   // switches on @Scheduled
+class InfraConfig {
+
+    @Bean
+    @Profile("dev")
+    DataSource h2() { return new EmbeddedDatabaseBuilder().setType(H2).build(); }
+
+    @Bean
+    @Profile("prod")
+    DataSource postgres(@Value("\${db.url}") String url) { return hikari(url); }
+
+    @Bean
+    @ConditionalOnProperty(name = "feature.audit", havingValue = "true")
+    AuditService audit() { return new AuditService(); }   // only if feature.audit=true
+}`],
+ fu:"Difference between @Profile and @ConditionalOnProperty? (profile = named environment, property = any single setting)"},
+{q:"Web annotations: @RequestParam, @PathVariable, @RequestBody, @RequestHeader, @ResponseStatus. What does each one read?",
+ a:"Each annotation tells Spring where to read a value from the HTTP request. @PathVariable reads from the URL path, @RequestParam from the query string, @RequestBody from the JSON body, @RequestHeader from the headers. @ResponseStatus sets the response code, and @ExceptionHandler handles an error.",
+ v:"Mỗi annotation cho Spring biết đọc giá trị từ đâu trong HTTP request. @PathVariable đọc từ đường dẫn URL, @RequestParam từ query string, @RequestBody từ phần body JSON, @RequestHeader từ header. @ResponseStatus đặt mã trả về và @ExceptionHandler xử lý lỗi.",
+ e:"Request như một lá thư. @PathVariable đọc địa chỉ trên phong bì (/users/42). @RequestParam đọc dòng ghi chú ngoài phong bì (?page=2). @RequestBody đọc nội dung bên trong. @RequestHeader đọc con dấu bưu điện.",
+ pts:["<code class=i>@PathVariable</code>: <code class=i>/users/{id}</code> → id. Part of the resource identity","<code class=i>@RequestParam</code>: <code class=i>?page=2&amp;size=20</code>. Filters, paging. <code class=i>required</code> and <code class=i>defaultValue</code> available","<code class=i>@RequestBody</code>: JSON body → object (Jackson). Add <code class=i>@Valid</code> to validate it","<code class=i>@RequestHeader</code>: e.g. Authorization, X-Request-Id","<code class=i>@GetMapping / @PostMapping / @PutMapping / @DeleteMapping / @PatchMapping</code> are shortcuts of <code class=i>@RequestMapping(method=...)</code>","<code class=i>@ResponseStatus(HttpStatus.CREATED)</code>, <code class=i>@ResponseBody</code>, <code class=i>@CrossOrigin</code>, <code class=i>@ExceptionHandler</code>, <code class=i>@ControllerAdvice</code>","Mistake: using @RequestParam for a JSON body → 400 error"],
+ code:["java",`@RestController
+@RequestMapping("/api/v1/users")
+class UserApi {
+
+    // GET /api/v1/users/42?details=true
+    @GetMapping("/{id}")
+    UserDto get(@PathVariable long id,
+                @RequestParam(defaultValue = "false") boolean details,
+                @RequestHeader("X-Request-Id") String reqId) { ... }
+
+    // POST /api/v1/users   with a JSON body
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    UserDto create(@Valid @RequestBody CreateUser body) { ... }
+}`],
+ fu:"What is the difference between @RequestParam and @PathVariable? (query string vs path segment)"},
+{q:"Data annotations: @Entity, @Id, @Column, relationships and @Transactional. What do the details mean?",
+ a:"@Entity maps a class to a table and @Id marks the primary key. @Column, @Enumerated and @Temporal tune the mapping. @OneToMany and @ManyToOne describe relationships. @Transactional wraps a method in a database transaction through a proxy, and @Query lets us write our own query.",
+ v:"@Entity ánh xạ class với bảng và @Id đánh dấu khoá chính. @Column, @Enumerated, @Temporal tinh chỉnh việc ánh xạ. @OneToMany và @ManyToOne mô tả quan hệ. @Transactional bọc method trong một transaction của database thông qua proxy, và @Query cho phép tự viết truy vấn.",
+ e:"@Entity là bản đồ nối 'tờ phiếu giấy' (object) với 'một dòng trong sổ' (bảng). @Id là số phiếu duy nhất. @Transactional là 'làm hết hoặc huỷ hết': như đổ cả mẻ bê tông, hỏng giữa chừng phải đập bỏ cả mẻ.",
+ pts:["<code class=i>@Enumerated(EnumType.STRING)</code>: always STRING. The default ORDINAL breaks when you reorder the enum","<code class=i>@GeneratedValue(strategy = IDENTITY)</code> uses the DB auto-increment; SEQUENCE is better for batch inserts","<code class=i>@OneToMany(mappedBy=...)</code>: the side WITH mappedBy does NOT own the foreign key","Collections are <code class=i>LAZY</code> by default; set <code class=i>@ManyToOne(fetch = LAZY)</code> explicitly (its default is EAGER)","<code class=i>@Transactional</code> rolls back on RuntimeException only. Use <code class=i>rollbackFor</code> for checked ones. <code class=i>readOnly=true</code> for queries. Needs a public method called through the proxy","<code class=i>@Modifying</code> is required on @Query update/delete methods","<code class=i>@Version</code>: optimistic locking","Do not put @Transactional on controllers; put it on the service"],
+ code:["java",`@Entity
+@Table(name = "orders")
+class Order {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) Long id;
+
+    @Enumerated(EnumType.STRING)      // saves "PAID", not 1
+    Status status;
+
+    @Column(nullable = false, length = 100)
+    String customer;
+
+    @ManyToOne(fetch = FetchType.LAZY)   // default is EAGER, so set LAZY
+    @JoinColumn(name = "user_id")
+    User user;
+}`],
+ fu:"Why is EnumType.ORDINAL dangerous? (reordering or inserting an enum value silently changes stored data)"},
+{q:"Validation annotations: @NotNull vs @NotEmpty vs @NotBlank, and @Valid vs @Validated",
+ a:"@NotNull only rejects null. @NotEmpty rejects null and empty strings or collections. @NotBlank rejects null, empty and whitespace-only strings, and works only on text. @Valid triggers validation and cascades into nested objects. @Validated is Spring's version: it supports validation groups and works on a whole class for method parameters.",
+ v:"@NotNull chỉ từ chối null. @NotEmpty từ chối null và chuỗi hoặc collection rỗng. @NotBlank từ chối null, chuỗi rỗng và chuỗi chỉ toàn khoảng trắng, và chỉ dùng cho văn bản. @Valid kích hoạt validation và đi sâu vào object lồng nhau. @Validated là bản của Spring: hỗ trợ validation group và dùng được trên cả class để kiểm tra tham số của method.",
+ e:"Ba mức kiểm tra ô điền tên: NotNull là 'ô không được bỏ trống hoàn toàn (null)'. NotEmpty là 'phải có ít nhất một ký tự'. NotBlank là 'phải có chữ thật, ba dấu cách không tính'.",
+ pts:["<code class=i>\"\"</code> passes @NotNull, fails @NotEmpty and @NotBlank. <code class=i>\"   \"</code> passes @NotNull and @NotEmpty, fails @NotBlank","<code class=i>@Size(min,max)</code>, <code class=i>@Min / @Max</code>, <code class=i>@Positive</code>, <code class=i>@Email</code>, <code class=i>@Pattern</code>, <code class=i>@Past / @Future</code>","<code class=i>@Valid</code> on a field cascades into a nested object; without it the nested object is not checked","Failure on @RequestBody → <code class=i>MethodArgumentNotValidException</code> (400). Failure on @RequestParam / @PathVariable with <code class=i>@Validated</code> on the class → <code class=i>ConstraintViolationException</code>","Always add a message and handle errors in a global @RestControllerAdvice"],
+ code:["java",`record CreateUser(
+    @NotBlank @Size(max = 50) String name,
+    @Email String email,
+    @NotEmpty List<@NotBlank String> roles,
+    @Valid Address address) {}                  // @Valid cascades into Address
+
+@Validated                                      // enables validation of method params
+@RestController
+class UserApi {
+    @GetMapping("/users")
+    List<UserDto> list(@RequestParam @Min(1) int page) { ... }
+}`],
+ fu:"Why did my validation on a nested object not work? (missing @Valid on the nested field)"},
+{q:"AOP, async, cache and scheduling annotations: @Aspect, @Async, @Cacheable, @Scheduled, and the @EnableXxx switch",
+ a:"These annotations add behavior around our methods, and almost all of them work through a proxy. @Async runs a method in another thread, @Cacheable stores the result, @Scheduled runs a method on a timer, and @Aspect defines our own cross-cutting logic. Many of them do nothing until we switch the feature on with an @EnableXxx annotation.",
+ v:"Các annotation này thêm hành vi xung quanh method của chúng ta và hầu hết hoạt động qua proxy. @Async chạy method ở thread khác, @Cacheable lưu kết quả, @Scheduled chạy method theo lịch, @Aspect định nghĩa logic xuyên suốt của riêng mình. Nhiều annotation trong số này không làm gì cho đến khi bật tính năng bằng @EnableXxx.",
+ e:"Như lắp thêm bộ phận cho cái máy: @Async là cho việc nặng chạy ở bàn riêng; @Cacheable là ghi đáp án vào giấy nhớ; @Scheduled là hẹn giờ. Nhưng mỗi bộ phận cần được bật công tắc (@EnableXxx) thì mới chạy.",
+ pts:["<code class=i>@EnableAsync</code> + <code class=i>@Async</code>: method returns void or <code class=i>CompletableFuture</code>. Same proxy rule: calling from the same class runs synchronously","<code class=i>@EnableCaching</code> + <code class=i>@Cacheable / @CacheEvict / @CachePut</code>: the cache key comes from the arguments unless you set <code class=i>key</code>","<code class=i>@EnableScheduling</code> + <code class=i>@Scheduled(fixedRate / fixedDelay / cron)</code>: by default one thread, and it runs on EVERY server instance (use ShedLock when you scale out)","<code class=i>@Aspect</code> + <code class=i>@Around / @Before / @After / @AfterThrowing</code>: the aspect must be a bean (<code class=i>@Component</code>)","Forgetting @EnableXxx is a very common reason for 'my annotation does nothing'","<code class=i>@Retryable</code> (Spring Retry) and <code class=i>@CircuitBreaker</code> (Resilience4j) follow the same proxy pattern"],
+ code:["java",`@Configuration
+@EnableAsync @EnableCaching @EnableScheduling      // switch the features ON
+class FeatureConfig {}
+
+@Service
+class Mailer {
+    @Async
+    public CompletableFuture<Void> send(Mail m) { /* ... */ return CompletableFuture.completedFuture(null); }
+}
+
+@Service
+class PriceService {
+    @Cacheable(cacheNames = "prices", key = "#sku")
+    public Price get(String sku) { return repo.load(sku); }   // second call: from cache
+    @CacheEvict(cacheNames = "prices", key = "#sku")
+    public void update(String sku, Price p) { /* ... */ }
+}
+
+@Component
+class Jobs {
+    @Scheduled(cron = "0 0 2 * * *")                 // every day at 02:00
+    void nightlyCleanup() { /* ... */ }
+}`],
+ fu:"Why does @Async not work when I call the method from the same class? (self-invocation bypasses the proxy)"},
+{q:"Testing annotations: @SpringBootTest, @WebMvcTest, @DataJpaTest, @MockitoBean, @ActiveProfiles",
+ a:"They decide how much of the application is started for a test. @SpringBootTest starts everything and is slow. @WebMvcTest starts only the web layer, and @DataJpaTest only the JPA layer, so they are faster. @MockitoBean replaces a bean with a mock inside the Spring context. @ActiveProfiles chooses the profile.",
+ v:"Chúng quyết định bao nhiêu phần của ứng dụng được khởi động cho một bài test. @SpringBootTest chạy toàn bộ nên chậm. @WebMvcTest chỉ chạy tầng web, @DataJpaTest chỉ chạy tầng JPA nên nhanh hơn. @MockitoBean thay một bean bằng mock trong Spring context. @ActiveProfiles chọn profile.",
+ e:"Giống kiểm tra xe: @SpringBootTest là chạy thử cả chiếc xe trên đường (chậm, chắc). @WebMvcTest là chỉ thử vô lăng và phanh. @DataJpaTest là chỉ thử động cơ.",
+ pts:["<code class=i>@SpringBootTest</code>: full context. Use few of them","<code class=i>@WebMvcTest(Controller.class)</code>: controllers + MockMvc; services must be mocked","<code class=i>@DataJpaTest</code>: repositories + embedded DB, each test rolled back","<code class=i>@MockitoBean</code> (Boot 3.4+) replaces <code class=i>@MockBean</code>. Different from Mockito's <code class=i>@Mock</code>, which does not use Spring","<code class=i>@TestConfiguration</code>, <code class=i>@ActiveProfiles(\"test\")</code>, <code class=i>@DirtiesContext</code> (slow: reloads the context)","The context is cached between tests: different @MockitoBean combinations create new contexts and slow the build"],
+ code:["java",`@WebMvcTest(UserApi.class)
+@ActiveProfiles("test")
+class UserApiTest {
+    @Autowired MockMvc mvc;
+    @MockitoBean UserService service;      // Spring bean replaced by a mock
+
+    @Test
+    void notFound() throws Exception {
+        when(service.get(1L)).thenThrow(new NotFoundException("x"));
+        mvc.perform(get("/api/v1/users/1")).andExpect(status().isNotFound());
+    }
+}`],
+ fu:"Difference between @Mock and @MockitoBean? (@Mock is plain Mockito; @MockitoBean puts the mock in the Spring context)"},
+{q:"Lombok annotations: what do @Data, @Builder, @RequiredArgsConstructor, @Slf4j do, and what is dangerous?",
+ a:"Lombok is not part of Spring. It generates code at compile time, like getters, constructors and loggers. @RequiredArgsConstructor is very useful with Spring because it creates a constructor for all final fields, which gives us constructor injection. But @Data on a JPA entity is dangerous, because the generated equals, hashCode and toString can trigger lazy loading or infinite loops.",
+ v:"Lombok không thuộc Spring. Nó sinh code lúc biên dịch như getter, constructor và logger. @RequiredArgsConstructor rất hữu ích với Spring vì tạo constructor cho mọi field final, tức là có constructor injection. Nhưng @Data trên JPA entity thì nguy hiểm vì equals, hashCode, toString được sinh ra có thể kích hoạt lazy loading hoặc lặp vô hạn.",
+ e:"Lombok như máy photocopy tự động viết những dòng code buồn tẻ cho bạn trước khi chương trình được dịch. Rất tiện, nhưng nếu bạn bảo nó viết toString cho hai object trỏ vào nhau (cha-con), nó sẽ viết mãi không dừng.",
+ pts:["<code class=i>@Getter / @Setter</code>; <code class=i>@ToString</code>, <code class=i>@EqualsAndHashCode</code>; <code class=i>@Data</code> = all of those + required-args constructor","<code class=i>@RequiredArgsConstructor</code>: constructor for final fields = clean constructor injection","<code class=i>@Slf4j</code>: gives you a <code class=i>log</code> field","<code class=i>@Builder</code>: builder pattern. Add <code class=i>@NoArgsConstructor</code> for JPA/Jackson if needed","<b>Avoid @Data on entities</b>: use @Getter/@Setter and a hand-written equals/hashCode on the id","Lombok <code class=i>@Value</code> (immutable class) is not Spring <code class=i>@Value</code> (inject property). Different imports","Java 17 <code class=i>record</code> replaces much of @Data for DTOs"],
+ code:["java",`@Service
+@RequiredArgsConstructor          // constructor for all final fields
+@Slf4j
+class OrderService {
+    private final OrderRepository repo;    // injected through the generated constructor
+    private final PaymentClient payment;
+
+    void place(Order o) { log.info("placing {}", o.getId()); }
+}
+
+@Entity
+@Getter @Setter @NoArgsConstructor    // NOT @Data on an entity
+class Customer { @Id Long id; String name; }`],
+ fu:"Why can @Data on an entity cause problems? (toString/equals touch lazy collections; hashCode changes when fields change)"},
+{q:"Annotation cheat table: one line for each annotation you will meet",
+ a:"Here is the quick map. Stereotypes create beans, injection annotations connect them, configuration annotations decide which beans exist, web annotations read the request, data annotations map the database, and the rest add behavior through proxies.",
+ v:"Đây là bản đồ nhanh. Stereotype tạo bean, annotation tiêm nối chúng lại, annotation cấu hình quyết định bean nào tồn tại, annotation web đọc request, annotation dữ liệu ánh xạ database, phần còn lại thêm hành vi thông qua proxy.",
+ e:"Dùng bảng này để tra nhanh khi gặp một annotation lạ: tìm nhóm của nó rồi đọc một dòng giải thích. Nếu cần chi tiết, mở chủ đề phía trên.",
+ pts:["<b>Create beans:</b> @Component, @Service, @Repository, @Controller, @RestController, @Configuration, @Bean","<b>Wire beans:</b> @Autowired, @Qualifier, @Primary, @Value, @Lazy, @Resource, @Inject","<b>Decide if a bean exists:</b> @Profile, @ConditionalOnProperty, @ConditionalOnClass, @ConditionalOnMissingBean","<b>Bean details:</b> @Scope, @PostConstruct, @PreDestroy, @DependsOn, @Order","<b>Boot entry:</b> @SpringBootApplication, @EnableAutoConfiguration, @ComponentScan, @ConfigurationPropertiesScan","<b>Config values:</b> @Value, @ConfigurationProperties, @PropertySource","<b>Web read:</b> @RequestMapping, @GetMapping, @PostMapping, @PathVariable, @RequestParam, @RequestBody, @RequestHeader, @CookieValue","<b>Web reply:</b> @ResponseBody, @ResponseStatus, @ExceptionHandler, @ControllerAdvice, @CrossOrigin","<b>Validation:</b> @Valid, @Validated, @NotNull, @NotEmpty, @NotBlank, @Size, @Min, @Max, @Email, @Pattern","<b>JPA:</b> @Entity, @Table, @Id, @GeneratedValue, @Column, @Enumerated, @OneToMany, @ManyToOne, @ManyToMany, @JoinColumn, @Version, @Embedded","<b>Spring Data:</b> @Query, @Modifying, @EntityGraph, @Param, @Transactional","<b>Behavior via proxy:</b> @Transactional, @Async, @Cacheable, @CacheEvict, @Scheduled, @Retryable, @Validated, @PreAuthorize","<b>AOP:</b> @Aspect, @Around, @Before, @After, @Pointcut","<b>Feature switches:</b> @EnableAsync, @EnableCaching, @EnableScheduling, @EnableJpaRepositories, @EnableMethodSecurity","<b>Security:</b> @PreAuthorize, @PostAuthorize, @Secured, @EnableMethodSecurity","<b>Testing:</b> @SpringBootTest, @WebMvcTest, @DataJpaTest, @MockitoBean, @TestConfiguration, @ActiveProfiles, @Test, @Mock, @InjectMocks","<b>Kafka / messaging:</b> @KafkaListener, @EnableKafka, @EventListener","<b>Lombok:</b> @Getter, @Setter, @Data, @Builder, @RequiredArgsConstructor, @Slf4j, @NoArgsConstructor"]}
+]});
+
 /* base items already carry v/e; merge the rest by position */
 D.forEach(s=>{(VF[s.id]||[]).forEach((x,i)=>{if(s.items[i]){s.items[i].v=x.v;s.items[i].e=x.e;}});});
 
@@ -1010,7 +1316,7 @@ const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i)
 let READ=new Set();
 try{READ=new Set(JSON.parse(localStorage.getItem("cs-read")||"[]"))}catch(e){}
 const saveRead=()=>{try{localStorage.setItem("cs-read",JSON.stringify([...READ]))}catch(e){}};
-D.forEach((s,si)=>s.items.forEach((it,i)=>{it.key=hash(it.q);it.num=si+"."+(i+1);}));
+D.forEach((s,si)=>{s.t=si+". "+s.t.replace(/^\d+\.\s*/,"");s.items.forEach((it,i)=>{it.key=hash(it.q);it.num=si+"."+(i+1);});});
 
 function card(it){
   const k=it.key;

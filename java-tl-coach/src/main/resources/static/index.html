@@ -91,6 +91,10 @@
       </div>
     </div>
 
+    <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+      <div><h2 style="margin:0 0 4px"><i class="ic ic-book"></i>Cheat sheet Java Spring Boot</h2><p class="small mute" style="margin:0">Hơn 65 chủ đề, giải thích Annotation và Bean, đáp án tiếng Anh và tiếng Việt, giải thích dễ hiểu, code mẫu, có bảng tick đã đọc.</p></div>
+      <a class="btn pri lg" href="spring-cheatsheet.html" target="_blank" rel="noopener">Mở cheat sheet</a>
+    </div>
     <div class="row" v-if="!isOffToday && today>=S.start" style="margin-bottom:12px"><button class="btn sm" @click="go('plan')"><i class="ic ic-calendar"></i>Hôm nay tôi nghỉ (ghi lý do)</button></div>
     <div class="tip" v-if="isOffToday"><b>Hôm nay là ngày nghỉ</b> ({{offToday.why}}). Lộ trình tự lùi 1 ngày, bạn không bị mất chuỗi học. Nếu vẫn muốn học thì cứ làm bình thường.</div>
     <div class="tip" v-if="today<S.start">Ngày 1 bắt đầu vào {{S.start}} (còn {{Math.round((new Date(S.start)-new Date(today))/86400000)}} ngày). Bạn có thể làm thử các bài từ bây giờ.</div>
