@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JAVA TL READINESS · Buổi 5 — English Mock Interview</title>
+<style>
+:root{
+  --bg:#0b1120; --deep:#020617; --surface:rgba(30,41,59,.45); --line:rgba(148,163,184,.22);
+  --text:#e2e8f0; --dim:#94a3b8; --faint:#64748b;
+  --sans:"Segoe UI",Inter,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --mono:Consolas,"JetBrains Mono",Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--deep);color:var(--text);font-family:var(--sans);overflow:hidden}
+#stage{position:fixed;inset:0;display:grid;place-items:center}
+#slide{width:1280px;height:720px;position:relative;background:
+  radial-gradient(1100px 620px at var(--gx,78%) var(--gy,8%),var(--glow,rgba(56,189,248,.13)),transparent 62%),
+  linear-gradient(160deg,#0d1526 0%,var(--bg) 45%,#070d1a 100%);
+  border-radius:14px;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.6);transform-origin:center}
+.pad{position:absolute;inset:0;padding:46px 62px 58px;display:flex;flex-direction:column}
+
+/* ---- shared atoms ---- */
+.kicker{font:700 11px/1.25 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--acc);opacity:.95;margin-bottom:12px}
+h1.t{font-size:44px;line-height:1.14;font-weight:700;letter-spacing:-.015em}
+h2.t{font-size:34px;line-height:1.18;font-weight:700;letter-spacing:-.012em}
+.sub{font-size:16px;color:var(--dim);margin-top:9px;line-height:1.45}
+.foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);font-size:13.5px;color:var(--dim);line-height:1.45}
+.hl{margin-top:14px;padding:13px 17px;border-left:3px solid var(--acc);background:var(--accW);border-radius:0 8px 8px 0;font-size:15px;line-height:1.45}
+.body{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0;gap:14px;margin-top:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:17px 19px}
+.lbl{font:700 10.5px/1.25 var(--sans);letter-spacing:.085em;text-transform:uppercase;color:var(--dim);margin-bottom:7px}
+.big{font-size:18px;font-weight:650;line-height:1.28}
+.txt{font-size:15px;line-height:1.5;color:#cbd5e1}
+.sm{font-size:13.5px;line-height:1.45;color:var(--dim)}
+ul.pts{list-style:none;display:flex;flex-direction:column;gap:6px}
+ul.pts li{font-size:15px;line-height:1.42;padding-left:17px;position:relative;color:#cbd5e1}
+ul.pts li::before{content:"";position:absolute;left:3px;top:8px;width:5px;height:5px;border-radius:50%;background:var(--acc)}
+.grid{display:grid;gap:13px}
+.chip{display:inline-block;padding:4px 11px;border-radius:999px;font:600 12px var(--sans);background:var(--accW);color:var(--acc);border:1px solid var(--accB)}
+table.tb{width:100%;border-collapse:collapse;font-size:14.5px}
+table.tb th{text-align:left;font:700 11px/1.35 var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--dim);padding:0 11px 9px;border-bottom:1px solid var(--accB)}
+table.tb td{padding:11px 12px;border-bottom:1px solid rgba(148,163,184,.11);vertical-align:top;line-height:1.4;color:#cbd5e1}
+table.tb td.k{font-weight:650;color:var(--text);white-space:nowrap}
+table.tb tr:last-child td{border-bottom:none}
+
+/* ---- animation ---- */
+@keyframes fadeScale{from{opacity:0;transform:scale(.975)}to{opacity:1;transform:none}}
+@keyframes riseUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes slideL{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+@keyframes slideR{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes zoomNum{from{opacity:0;transform:scale(.72)}to{opacity:1;transform:none}}
+@keyframes popIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes drawLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes letterFade{from{opacity:0;transform:translateX(-30px)}to{opacity:.16;transform:none}}
+@keyframes growBar{from{width:0}}
+.an{animation:var(--anim,fadeScale) .5s cubic-bezier(.22,.9,.3,1) both;animation-delay:calc(var(--i,0)*70ms)}
+@media(prefers-reduced-motion:reduce){.an{animation:none!important}}
+
+/* ---- layout specifics ---- */
+.hero{height:100%;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.hero .huge{font-size:62px;font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.hero .word{font:700 20px var(--mono);letter-spacing:.3em;color:var(--acc)}
+.hero .lead{font-size:18px;color:#cbd5e1;max-width:820px;line-height:1.5}
+.hero .meta{font-size:13px;color:var(--faint);font-family:var(--mono)}
+.quotes{display:flex;flex-direction:column;gap:16px;justify-content:center;flex:1}
+.q{font-size:27px;line-height:1.34;font-weight:600;padding-left:22px;border-left:3px solid var(--acc)}
+.attr{font-size:14px;color:var(--dim);font-style:italic;margin-top:6px}
+.rl{position:absolute;left:38px;top:50%;transform:translateY(-50%);font-size:250px;font-weight:800;color:var(--acc);opacity:.16;line-height:.8;pointer-events:none}
+.rwrap{margin-left:250px;display:flex;flex-direction:column;gap:11px;flex:1;justify-content:center}
+.gold{border:1px solid var(--emB);background:var(--emW);border-radius:10px;padding:13px 16px}
+.gold .lbl{color:#34d399}
+.risk{border:1px solid rgba(251,113,133,.35);background:rgba(251,113,133,.09);border-radius:10px;padding:12px 16px}
+.selfq{background:var(--accW);border:1px solid var(--accB);border-radius:10px;padding:13px 17px;font-style:italic;font-size:16px}
+.bars{display:flex;flex-direction:column;gap:11px}
+.bar{display:grid;grid-template-columns:1fr 128px;gap:14px;align-items:center}
+.track{height:32px;border-radius:7px;background:rgba(148,163,184,.1);overflow:hidden;position:relative}
+.fill{height:100%;border-radius:7px;display:flex;align-items:center;padding:0 13px;font-size:13px;font-weight:600;color:#0b1120;animation:growBar .8s cubic-bezier(.22,.9,.3,1) both;animation-delay:calc(var(--i,0)*90ms)}
+.how{font-size:12.5px;color:var(--faint);line-height:1.35}
+.spec{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:11px;align-items:end}
+.step{border-radius:10px;border:1px solid var(--line);padding:13px;display:flex;flex-direction:column;gap:6px}
+.step .n{font:700 10.5px var(--sans);letter-spacing:.09em;color:var(--acc)}
+.step .nm{font-size:16px;font-weight:700}
+.flow{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:9px;align-items:stretch}
+.fl{position:relative;border-radius:10px;background:var(--surface);border:1px solid var(--line);padding:13px 12px;display:flex;flex-direction:column;gap:5px}
+.fl .n{width:22px;height:22px;border-radius:50%;background:var(--acc);color:#0b1120;font:700 12px var(--sans);display:grid;place-items:center}
+.tl{display:flex;align-items:flex-start;gap:0;position:relative;padding-top:24px}
+.tl::before{content:"";position:absolute;top:31px;left:5%;right:5%;height:2px;background:linear-gradient(90deg,var(--accB),var(--acc),var(--accB));transform-origin:left;animation:drawLine .9s ease both}
+.tn{flex:1;text-align:center;position:relative;padding:0 8px}
+.dot{width:15px;height:15px;border-radius:50%;background:#1e293b;border:2px solid var(--faint);margin:0 auto 13px}
+.tn.on .dot{background:var(--acc);border-color:var(--acc);box-shadow:0 0 0 6px var(--accW)}
+.tn.dn .dot{background:var(--faint);border-color:var(--faint)}
+.ice{flex:1;display:flex;flex-direction:column}
+.water{height:2px;background:linear-gradient(90deg,transparent,#38bdf8,transparent);margin:14px 0;position:relative}
+.water span{position:absolute;right:0;top:-9px;font:600 10px var(--mono);letter-spacing:.1em;color:#38bdf8;background:var(--bg);padding:0 8px}
+.stat{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px}
+.stat .num{font-size:104px;font-weight:800;letter-spacing:-.04em;line-height:1;color:var(--acc);animation:zoomNum .6s cubic-bezier(.22,.9,.3,1) both}
+.stat .cap{font-size:22px;color:#cbd5e1;max-width:760px;line-height:1.35}
+.pyr{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.apex{padding:15px 44px;border-radius:12px;background:var(--accW);border:1px solid var(--acc);text-align:center}
+.base{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;width:100%}
+.chat{border-radius:12px;border:1px solid var(--line);background:rgba(2,6,23,.55);overflow:hidden}
+.chat .hd{padding:9px 15px;background:rgba(148,163,184,.09);font:600 11px var(--mono);letter-spacing:.1em;color:var(--dim);border-bottom:1px solid var(--line)}
+.chat .ln{padding:8px 16px;font-size:14.5px;line-height:1.5;display:flex;gap:11px;color:#cbd5e1}
+.chat .ln b{color:var(--acc);font-family:var(--mono);font-size:11.5px;min-width:20px;padding-top:2px}
+.ann{display:flex;flex-direction:column;gap:6px}
+.ann li{font-size:13.5px;line-height:1.4;color:var(--dim);padding-left:16px;position:relative;list-style:none}
+.ann li::before{content:"↳";position:absolute;left:0;color:var(--acc)}
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ba .side{border-radius:11px;padding:14px 16px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;gap:8px}
+.diag{font-size:13.5px;padding:8px 11px;border-radius:7px;background:rgba(148,163,184,.1);line-height:1.4}
+.cs{flex:1;display:flex;flex-direction:column;gap:12px;justify-content:center}
+.csh{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.formula{font:700 25px var(--mono);letter-spacing:.01em}
+.bub{border:1px solid var(--accB);border-radius:11px;border-top-left-radius:2px;padding:13px 17px;font-style:italic;font-size:16px;line-height:1.42;background:rgba(2,6,23,.4)}
+.dmg{padding:11px 16px;border-radius:8px;background:rgba(251,113,133,.14);border-left:3px solid #fb7185;font-size:14.5px;line-height:1.4}
+.esc{background:var(--emW);border:1px solid var(--emB);border-radius:10px;padding:12px 16px}
+.esc li::before{content:"✓";background:none;color:#34d399;width:auto;height:auto;top:0;font-weight:700}
+.wk{flex:1;display:grid;grid-template-columns:1.35fr 1fr;gap:16px}
+.timer{font:800 40px var(--mono);color:var(--acc);letter-spacing:.02em}
+.cta{flex:1;display:flex;flex-direction:column;justify-content:center;gap:15px}
+.ctam{font-size:29px;font-weight:750;line-height:1.24;padding:19px 24px;border-radius:13px;background:var(--accW);border:1px solid var(--acc)}
+.nxt{border-top:1px dashed var(--line);padding-top:13px;font-size:14px;color:var(--dim);line-height:1.45}
+.close{font-size:19px;font-style:italic;line-height:1.4;color:#e2e8f0}
+
+/* ---- chrome ---- */
+#bar{position:fixed;left:0;right:0;bottom:0;height:3px;background:rgba(148,163,184,.14);z-index:20}
+#bar i{display:block;height:100%;background:linear-gradient(90deg,#38bdf8,#a78bfa);transition:width .3s}
+#hud{position:fixed;right:16px;bottom:14px;font:600 12px var(--mono);color:var(--faint);z-index:20;display:flex;gap:14px;align-items:center}
+#sess{position:fixed;left:16px;bottom:12px;font:600 11px var(--mono);letter-spacing:.1em;color:var(--faint);z-index:20;text-transform:uppercase}
+#clk{display:none;color:#fbbf24}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:44vh;overflow:auto;background:rgba(2,6,23,.97);border-top:2px solid #38bdf8;padding:18px 26px 26px;z-index:30;display:none}
+#notes h4{font:700 11px var(--mono);letter-spacing:.16em;color:#38bdf8;margin-bottom:10px;text-transform:uppercase}
+#notes ol{padding-left:20px;display:flex;flex-direction:column;gap:7px}
+#notes li{font-size:14px;line-height:1.5;color:#cbd5e1}
+#ov{position:fixed;inset:0;background:rgba(2,6,23,.98);z-index:40;display:none;overflow:auto;padding:26px}
+#ovg{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:11px}
+.th{border:1px solid var(--line);border-radius:8px;padding:10px;cursor:pointer;background:rgba(30,41,59,.4);transition:.15s}
+.th:hover{border-color:#38bdf8;transform:translateY(-2px)}
+.th b{display:block;font:600 9.5px var(--mono);color:#64748b;margin-bottom:5px}
+.th span{font-size:12px;line-height:1.32;color:#cbd5e1;display:block}
+#help{position:fixed;left:50%;top:14px;transform:translateX(-50%);font:600 11px var(--mono);color:var(--faint);z-index:20;letter-spacing:.06em}
+/* ============ LAYOUT MỞ RỘNG (buổi 4-6) ============ */
+/* quadrant-axes */
+.qwrap{flex:1;display:grid;grid-template-columns:26px 1fr;grid-template-rows:1fr 20px;gap:9px;min-height:0}
+.qy{writing-mode:vertical-rl;transform:rotate(180deg);display:grid;place-items:center;font:600 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.qgrid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;min-height:0}
+.qx{grid-column:2;display:grid;place-items:center;font:600 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.qc{border-radius:10px;padding:12px 15px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;gap:5px;min-height:0;overflow:hidden}
+.qc .qk{font:700 10px/1.25 var(--sans);letter-spacing:.085em;text-transform:uppercase}
+.qc .qt{font-size:15.5px;font-weight:700;line-height:1.22}
+.qc .qd{font-size:13.5px;line-height:1.42;color:#cbd5e1}
+.qc .qcase{font:600 11.5px var(--mono);color:var(--dim);margin-top:auto}
+
+/* trust-curve */
+.tcwrap{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;min-height:0}
+.tcsvg{width:100%;height:auto;aspect-ratio:1000/200;display:block}
+.tcsvg text{font:600 11px var(--mono);fill:#94a3b8;letter-spacing:.06em}
+.tcnotes{display:grid;gap:10px}
+.tcn{border-radius:9px;border:1px solid var(--line);background:var(--surface);padding:10px 13px;display:flex;flex-direction:column;gap:4px}
+.tcn b{font:700 10.5px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+.tcn span{font-size:13px;line-height:1.4;color:#cbd5e1}
+
+/* qa-pair */
+.qa{flex:1;display:flex;flex-direction:column;gap:13px;min-height:0}
+.qaq{border:1px solid var(--accB);background:rgba(2,6,23,.45);border-radius:12px;border-top-left-radius:3px;padding:14px 18px;font-size:18px;line-height:1.38;font-style:italic}
+.qaq b{display:block;font:700 10.5px var(--sans);letter-spacing:.085em;text-transform:uppercase;color:var(--acc);font-style:normal;margin-bottom:6px}
+.qacols{display:grid;grid-template-columns:1fr 1fr;gap:13px;flex:1;min-height:0}
+.qas{border-radius:11px;padding:13px 16px;display:flex;flex-direction:column;gap:7px;border:1px solid var(--line);min-height:0;overflow:hidden}
+.qas .qat{font-size:14.5px;line-height:1.45;color:#e2e8f0}
+.qas .qaw{font-size:13px;line-height:1.4;color:var(--dim);margin-top:auto;padding-top:8px;border-top:1px dashed var(--line)}
+
+/* layer-stack */
+.ls{flex:1;display:flex;flex-direction:column;gap:9px;justify-content:center;min-height:0}
+.lsr{display:grid;grid-template-columns:46px 1fr;gap:13px;align-items:stretch}
+.lsn{border-radius:9px;display:grid;place-items:center;font:800 19px var(--mono)}
+.lsb{border-radius:9px;padding:11px 15px;display:flex;flex-direction:column;gap:3px;border:1px solid var(--line)}
+.lsb .lst{font-size:15.5px;font-weight:700;line-height:1.2}
+.lsb .lsd{font-size:13.5px;line-height:1.4;color:#cbd5e1}
+.lsb .lsq{font:italic 600 13px var(--sans);color:var(--dim);margin-top:2px}
+
+/* model-card */
+.mc{display:grid;grid-template-columns:1fr 1.15fr;gap:16px;min-height:0;align-items:start}
+.mcl{display:flex;flex-direction:column;gap:11px;min-height:0}
+.mcl .selfq{margin-top:4px}
+.mcbadge{font:800 30px var(--mono);letter-spacing:.06em;color:var(--acc);line-height:1}
+.mcr{display:flex;flex-direction:column;gap:9px;min-height:0}
+.mcr .esc{margin-top:6px}
+.mca{display:grid;grid-template-columns:78px 1fr;gap:11px;align-items:start;border-left:2px solid var(--accB);padding:2px 0 2px 13px}
+.mca b{font:700 11px var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--acc);padding-top:2px}
+.mca span{font-size:13.8px;line-height:1.42;color:#cbd5e1}
+
+/* checklist */
+.cl{flex:1;display:grid;gap:13px;min-height:0}
+.clg{border:1px solid var(--line);background:var(--surface);border-radius:11px;padding:13px 16px;display:flex;flex-direction:column;gap:8px;min-height:0}
+.cli{display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:13.8px;line-height:1.4;color:#cbd5e1;user-select:none}
+.cli i{flex:0 0 auto;width:16px;height:16px;border-radius:4px;border:1.5px solid var(--faint);margin-top:2px;display:grid;place-items:center;font-size:11px;font-style:normal;color:#0b1120;transition:.15s}
+.cli.on i{background:var(--acc);border-color:var(--acc)}
+.cli.on i::after{content:"✓";font-weight:700}
+.cli.on{color:var(--faint);text-decoration:line-through}
+
+/* case-detail — tình huống mô tả đầy đủ (buổi 4) */
+.cdwrap{flex:1;display:flex;flex-direction:column;justify-content:center;gap:13px;min-height:0}
+.cdtop{display:grid;grid-template-columns:1.45fr 1fr;gap:14px;min-height:0}
+.cdcol{display:flex;flex-direction:column;gap:8px;min-height:0}
+.cdstory{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--acc);
+ border-radius:10px;padding:13px 16px;display:flex;flex-direction:column;gap:8px}
+.cdst{display:grid;grid-template-columns:15px 1fr;gap:10px;align-items:start}
+.cdst i{font:700 11px var(--mono);color:var(--acc);font-style:normal;padding-top:3px}
+.cdst span{font-size:14.5px;line-height:1.48;color:#e2e8f0}
+.cdsig{border:1px solid var(--line);background:rgba(2,6,23,.35);border-radius:10px;padding:12px 15px;
+ display:flex;flex-direction:column;gap:7px}
+.cdsig .s{font-size:13.5px;line-height:1.42;color:#cbd5e1;padding-left:15px;position:relative}
+.cdsig .s::before{content:"";position:absolute;left:2px;top:7px;width:5px;height:5px;border-radius:50%;background:var(--acc)}
+.cddiag{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cdd{border-radius:10px;padding:11px 15px;display:flex;flex-direction:column;gap:4px}
+.cdd .t{font-size:14px;line-height:1.42;color:#e2e8f0}
+
+/* ============ LAYOUT VÒNG 5 — phân chặng, hook hỏi-đáp, tình huống ============ */
+/* section-divider */
+.sdv{height:100%;display:grid;grid-template-columns:auto 1fr;gap:46px;align-items:center}
+.sdn{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.sdn .nn{font:800 116px var(--mono);line-height:.86;letter-spacing:-.045em;color:var(--acc)}
+.sdn .tot{font:700 12px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
+.sdr{display:flex;flex-direction:column;gap:13px;min-width:0}
+.sdr .st{font-size:40px;font-weight:800;line-height:1.1;letter-spacing:-.022em}
+.sdr .ss{font-size:16.5px;line-height:1.5;color:var(--dim);max-width:680px}
+.sdtk{display:flex;flex-direction:column;gap:8px;margin-top:2px}
+.sdtk div{font-size:14.5px;line-height:1.45;color:#cbd5e1;padding-left:20px;position:relative}
+.sdtk div::before{content:"\2192";position:absolute;left:0;top:0;color:var(--acc);font-weight:700}
+.sdmeta{display:flex;gap:9px;flex-wrap:wrap;margin-top:5px}
+
+/* question-hook */
+.qh{height:100%;display:flex;flex-direction:column}
+.qhtop{display:flex;align-items:center;gap:15px}
+.qh .qmark{font:800 40px var(--mono);color:var(--acc);opacity:.5;line-height:1}
+.qhmain{flex:1;display:flex;flex-direction:column;justify-content:center;gap:19px;align-items:flex-start}
+.qh .qq{font-size:35px;font-weight:750;line-height:1.25;letter-spacing:-.016em;max-width:1040px}
+.qh .qctx{font-size:16px;line-height:1.55;color:var(--dim);max-width:930px}
+.qhopt{display:flex;gap:10px;flex-wrap:wrap}
+.qhopt span{padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:14.5px;color:#cbd5e1}
+.qhnext{margin-top:auto;padding-top:13px;border-top:1px solid var(--line);font:700 12px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+
+/* answer-reveal */
+.ar{flex:1;display:flex;flex-direction:column;gap:14px;min-height:0;justify-content:center}
+.arq{font-size:15px;line-height:1.45;color:var(--faint);font-style:italic;padding-left:14px;border-left:2px solid var(--line)}
+.ara{font-size:29px;font-weight:750;line-height:1.26;letter-spacing:-.016em}
+.arw{display:grid;gap:10px}
+.arw .w{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:11px 15px;font-size:14.5px;line-height:1.46;color:#cbd5e1;display:grid;grid-template-columns:16px 1fr;gap:11px}
+.arw .w i{font:700 11.5px var(--mono);color:var(--acc);font-style:normal;padding-top:2px}
+
+/* hidden-why */
+.hw{flex:1;display:flex;flex-direction:column;gap:13px;min-height:0;justify-content:center}
+.hwp{border:1px solid var(--accB);background:var(--accW);border-radius:11px;padding:13px 17px}
+.hwp b{display:block;font:700 10.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--acc);margin-bottom:5px}
+.hwp span{font-size:17px;font-weight:650;line-height:1.34}
+.hwcols{display:grid;grid-template-columns:1fr 36px 1fr;gap:11px;align-items:stretch}
+.hwc{border-radius:11px;border:1px solid var(--line);background:var(--surface);padding:13px 16px;display:flex;flex-direction:column;gap:6px;min-height:0}
+.hwc .h{font:700 10.5px var(--sans);letter-spacing:.09em;text-transform:uppercase}
+.hwc .b{font-size:14.5px;line-height:1.48;color:#cbd5e1}
+.hwar{display:grid;place-items:center;font:700 21px var(--mono);color:var(--acc)}
+
+/* plot-twist */
+.pt{flex:1;display:grid;grid-template-columns:1.28fr 1fr;gap:16px;min-height:0;align-items:stretch}
+.ptl{display:flex;flex-direction:column;gap:9px;min-height:0;justify-content:center}
+.ptst{display:grid;grid-template-columns:17px 1fr;gap:11px;align-items:start}
+.ptst i{font:700 11.5px var(--mono);color:var(--acc);font-style:normal;padding-top:3px}
+.ptst span{font-size:15px;line-height:1.5;color:#e2e8f0}
+.ptr{display:flex;flex-direction:column;gap:10px;min-height:0;justify-content:center}
+.pttw{border-radius:11px;border:1px solid var(--accB);background:var(--accW);padding:13px 16px;display:flex;flex-direction:column;gap:6px}
+.pttw b{font:700 10.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.pttw span{font-size:16px;font-weight:650;line-height:1.36}
+.ptsay{font:italic 500 14px var(--sans);color:var(--dim);line-height:1.46;border-left:2px solid var(--line);padding-left:12px}
+
+/* open-questions */
+.oq{flex:1;display:grid;gap:11px;min-height:0;align-content:center}
+.oqi{border:1px solid var(--line);background:var(--surface);border-radius:11px;padding:12px 17px;display:grid;grid-template-columns:26px 1fr;gap:12px;align-items:start}
+.oqi i{font:800 15px var(--mono);color:var(--acc);font-style:normal;line-height:1.35;padding-top:1px}
+.oqi .q{font-size:15.5px;font-weight:600;line-height:1.4}
+.oqi .h{font-size:13.5px;line-height:1.44;color:var(--dim);margin-top:4px}
+
+
+/* ============ LAYOUT MỚI (buổi 3) ============ */
+/* freq-timeline — nhịp xuất hiện / tần suất feedback theo tuần */
+.ft{flex:1;display:flex;flex-direction:column;gap:10px;justify-content:center;min-height:0}
+.ftw{display:grid;grid-template-columns:186px 1fr 250px;gap:13px;align-items:center}
+.fth{font:700 10px var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--dim)}
+.ftl{display:flex;flex-direction:column;gap:2px}
+.ftl b{font-size:14.5px;font-weight:700;line-height:1.2}
+.ftl span{font-size:12px;color:var(--dim);line-height:1.3}
+.ftd{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px;align-items:center;
+  background:rgba(148,163,184,.07);border-radius:8px;padding:9px 10px;position:relative}
+.ftd i{height:16px;border-radius:4px;display:block;font-style:normal}
+.ftd i.m0{background:rgba(148,163,184,.16)}
+.ftd i.m1{height:16px}
+.ftd i.m2{height:26px;margin:-5px 0}
+.ftv{font-size:13px;line-height:1.38;color:#cbd5e1;border-left:2px solid var(--line);padding-left:11px}
+.ftx{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px;font:600 9.5px var(--mono);
+  color:var(--faint);text-align:center;padding:0 10px}
+
+/* info-flow — luồng thông tin hai chiều giữa member và khách */
+.ifl{flex:1;display:flex;flex-direction:column;gap:9px;justify-content:center;min-height:0}
+.iflh{display:grid;grid-template-columns:1fr 172px 1fr;gap:12px;align-items:center;margin-bottom:1px}
+.iflh span{font:700 10.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);text-align:center}
+.iflr{display:grid;grid-template-columns:1fr 172px 1fr;gap:12px;align-items:stretch}
+.ifb{border-radius:10px;border:1px solid var(--line);background:var(--surface);padding:10px 13px;
+  display:flex;flex-direction:column;gap:3px;justify-content:center}
+.ifb b{font-size:14px;font-weight:700;line-height:1.2}
+.ifb span{font-size:12.5px;line-height:1.35;color:#cbd5e1}
+.ifb.dim{background:rgba(148,163,184,.05);border-style:dashed}
+.ifa{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;position:relative}
+.ifa .lb{font:700 9.5px var(--sans);letter-spacing:.08em;text-transform:uppercase;text-align:center;line-height:1.25}
+.ifa .ln{width:100%;height:2px;border-radius:2px;position:relative}
+.ifa .ln::after{content:"";position:absolute;top:-4px;width:0;height:0;
+  border-top:5px solid transparent;border-bottom:5px solid transparent}
+.ifa.r .ln::after{right:-1px;border-left:9px solid currentColor}
+.ifa.l .ln::after{left:-1px;border-right:9px solid currentColor}
+.ifbar{display:grid;grid-template-columns:1fr;gap:5px;margin-top:3px}
+.ifbar .tr{height:24px;border-radius:7px;overflow:hidden;display:flex;background:rgba(148,163,184,.1)}
+.ifbar .tr i{display:flex;align-items:center;justify-content:center;font:700 11.5px var(--sans);
+  color:#0b1120;font-style:normal;white-space:nowrap;overflow:hidden}
+
+
+/* ===================== SHELL v2 ===================== */
+/* --- khung phủ kín màn hình ---
+   Không dùng place-items:center của #stage nữa: khi canvas rộng hơn vùng chứa,
+   grid của Chrome dồn phần tử về mép đầu nên slide bị lệch xuống phải.
+   Neo góc trên trái + transform-origin 0 0 thì luôn khít 4 mép.            */
+#slide{width:1760px;height:990px;border-radius:0;
+  position:absolute;left:0;top:0;transform-origin:0 0}
+#stage{display:block;overflow:hidden}
+.pad{padding:56px 96px 68px 118px;z-index:3}
+
+/* --- nền động --- */
+#slide .bgw{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;border-radius:14px}
+#slide .orb{position:absolute;width:640px;height:640px;border-radius:50%;filter:blur(70px);opacity:.5}
+#slide .orb.a{left:-120px;top:-180px;background:radial-gradient(circle,var(--orbA),transparent 68%);
+  animation:orbA 34s ease-in-out infinite alternate}
+#slide .orb.b{right:-160px;bottom:-220px;background:radial-gradient(circle,var(--orbB),transparent 68%);
+  animation:orbB 42s ease-in-out infinite alternate}
+#slide .mesh{position:absolute;inset:-2px;opacity:.42;
+  background-image:linear-gradient(rgba(148,163,184,.055) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(148,163,184,.055) 1px,transparent 1px);
+  background-size:80px 80px;animation:meshDrift 60s linear infinite}
+#slide.hero .orb{opacity:.85;filter:blur(60px)}
+#slide.hero .mesh{opacity:.7}
+#slide.calm .orb{opacity:.34}
+#slide.calm .mesh{opacity:.26}
+@keyframes orbA{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(90px,60px,0) scale(1.18)}}
+@keyframes orbB{from{transform:translate3d(0,0,0) scale(1.12)}to{transform:translate3d(-100px,-70px,0) scale(1)}}
+@keyframes meshDrift{to{background-position:80px 80px}}
+@media(prefers-reduced-motion:reduce){#slide .orb,#slide .mesh{animation:none!important}}
+
+/* --- cỡ chữ: tối thiểu 20px cho mọi chữ thân bài --- */
+.kicker{font-size:21px;letter-spacing:.13em;margin-bottom:16px}
+h1.t{font-size:63px}
+h2.t{font-size:52px}
+.sub{font-size:26px;margin-top:12px}
+.foot{font-size:23px;padding-top:18px;line-height:1.5}
+.hl{font-size:26px;padding:17px 22px;margin-top:18px;border-left-width:4px;line-height:1.5}
+.body{gap:18px;margin-top:22px}
+.card{padding:21px 24px;border-radius:13px}
+.lbl{font-size:17px;letter-spacing:.09em;margin-bottom:10px}
+.big{font-size:30px;line-height:1.3}
+.txt{font-size:25px;line-height:1.52}
+.sm{font-size:23px;line-height:1.48}
+ul.pts{gap:9px}
+ul.pts li{font-size:25px;line-height:1.46;padding-left:22px}
+ul.pts li::before{left:4px;top:11px;width:7px;height:7px}
+.grid{gap:16px}
+.chip{font-size:21px;padding:6px 14px}
+table.tb{font-size:24px}
+table.tb th{font-size:17px;letter-spacing:.08em;padding:0 14px 12px}
+table.tb td{font-size:24px;padding:14px 15px;line-height:1.45}
+
+/* --- các layout riêng --- */
+.hero .huge{font-size:88px}
+.hero .word{font-size:27px;letter-spacing:.32em}
+.hero .lead{font-size:30px;max-width:1100px}
+.hero .meta{font-size:21px}
+.q{font-size:39px;padding-left:28px;border-left-width:4px}
+.attr{font-size:23px}
+.rl{font-size:330px;left:46px}
+.rwrap{margin-left:330px;gap:14px}
+.gold,.risk,.esc{padding:16px 20px;border-radius:12px}
+.selfq{font-size:25px;padding:16px 21px}
+.how{font-size:17px}
+.track{height:48px;border-radius:9px}
+.fill{font-size:17px;padding:0 16px}
+.step .n{font-size:15px}
+.step .nm{font-size:25px}
+.step{padding:16px;border-radius:12px}
+.fl{padding:16px 15px;border-radius:12px}
+.fl .n{width:28px;height:28px;font-size:16px}
+.tn .big{font-size:24px}
+.dot{width:19px;height:19px}
+.tl::before{top:38px}
+.tl{padding-top:30px}
+.water span{font-size:14px}
+.stat .num{font-size:148px}
+.stat .cap{font-size:32px;max-width:1000px}
+.apex{padding:19px 56px}
+.chat .hd{font-size:16px;padding:12px 19px}
+.chat .ln{font-size:24px;padding:11px 20px;line-height:1.55}
+.chat .ln b{font-size:16px;min-width:26px}
+.ann li{font-size:19px;padding-left:21px}
+.diag{font-size:19px;padding:11px 14px}
+.bub{font-size:26px;padding:16px 21px}
+.dmg{font-size:24px;padding:14px 20px}
+.formula{font-size:36px}
+.timer{font-size:56px}
+.ctam{font-size:40px;padding:24px 30px}
+.nxt{font-size:23px;padding-top:17px}
+.close{font-size:30px}
+.qc .qk{font-size:16px}
+.qc .qt{font-size:25px}
+.qc .qd{font-size:19px}
+.qc .qcase{font-size:16px}
+.qy,.qx{font-size:15px;letter-spacing:.15em}
+.tcn b{font-size:16px}
+.tcn span{font-size:19px}
+.qaq{font-size:26px;padding:18px 23px}
+.qaq b{font-size:16px}
+.qas .qat{font-size:24px}
+.qas .qaw{font-size:19px}
+.lsn{font-size:30px}
+.lsb .lst{font-size:26px}
+.lsb .lsd{font-size:23px}
+.lsb .lsq{font-size:19px}
+.lsr{grid-template-columns:60px 1fr}
+.mcbadge{font-size:40px}
+.mc{grid-template-columns:1fr 1.15fr;gap:20px}
+.mca{grid-template-columns:110px 1fr}
+.mca b{font-size:16px}
+.mca span{font-size:23px}
+.cli{font-size:23px}
+.cli i{width:21px;height:21px;font-size:14px}
+.clg{padding:16px 20px}
+.sdn .nn{font-size:158px}
+.sdv .st{font-size:56px}
+.sdv .ss{font-size:26px}
+.sdtk div{font-size:24px}
+.qh .qq{font-size:46px}
+.qh .qctx{font-size:26px}
+.qhopt span{font-size:23px}
+.qhnext{font-size:19px}
+.ar .arq{font-size:25px}
+.ar .ara{font-size:34px}
+.arw .w span{font-size:24px}
+.hw .hwp b{font-size:16px}
+.hw .hwp span{font-size:25px}
+.hwc .h{font-size:16px}
+.hwc .b{font-size:24px}
+.pt .ptst span{font-size:24px}
+.pttw span{font-size:26px}
+.ptsay{font-size:25px}
+.oqi .q{font-size:25px}
+.oqi .h{font-size:19px}
+.cdst span,.cdsig .s{font-size:23px}
+.ftl b{font-size:24px}
+.ftl span{font-size:17px}
+.ftv{font-size:19px}
+.ftw{grid-template-columns:250px 1fr 330px;gap:17px}
+.ftx{font-size:14px}
+.ftd i{height:22px}
+.ftd i.m2{height:34px;margin:-6px 0}
+.iflh,.iflr{grid-template-columns:1fr 220px 1fr;gap:16px}
+.iflh span{font-size:16px}
+.ifb b{font-size:23px}
+.ifb span{font-size:21px}
+.ifa .lb{font-size:14px}
+.ifbar .tr{height:32px}
+.ifbar .tr i{font-size:17px}
+
+/* --- metric-bars: biểu đồ CỘT DỌC thay cho thanh ngang --- */
+.vbw{display:grid;grid-template-columns:150px 1fr;gap:18px;height:340px;flex:0 0 auto}
+.vax{position:relative}
+.vax i{position:absolute;right:0;transform:translateY(50%);font:700 17px/1 var(--mono);
+  letter-spacing:.08em;color:var(--faint);white-space:nowrap;font-style:normal}
+.vpl{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;
+  gap:34px;align-items:end;justify-items:center;padding:0 14px;
+  border-bottom:2px solid rgba(148,163,184,.28);border-left:2px solid rgba(148,163,184,.18)}
+.vgl{position:absolute;left:0;right:0;height:0;border-top:1px dashed rgba(148,163,184,.20);pointer-events:none}
+.vb{position:relative;width:100%;max-width:255px;border-radius:12px 12px 0 0;
+  display:flex;align-items:flex-start;justify-content:center;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18);
+  animation:growBarV .85s cubic-bezier(.22,.9,.3,1) both;animation-delay:calc(var(--i,0)*95ms)}
+.vb b{margin-top:12px;font:800 20px/1 var(--sans);color:#07101f;letter-spacing:.01em;white-space:nowrap}
+.vb u{position:absolute;top:-40px;left:50%;transform:translateX(-50%);text-decoration:none;
+  font:800 26px/1 var(--mono)}
+@keyframes growBarV{from{height:0!important;opacity:.25}}
+.vlg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:34px;
+  margin:20px 0 0 168px;padding:0 14px}
+.vli{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:start}
+.vli>i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
+  font:800 17px var(--mono);font-style:normal;border:2px solid currentColor}
+.vlt{display:block;font-size:22px;font-weight:700;line-height:1.34;color:var(--text)}
+.vlh{display:block;margin-top:7px;font-size:19px;line-height:1.4;color:var(--faint)}
+
+/* --- tự co nếu lỡ tràn --- */
+#pad{zoom:var(--z,1);width:calc(100% / var(--z,1));height:calc(100% / var(--z,1))}
+
+/* ===================== THANH ĐIỀU HƯỚNG (nổi, dính trái) =====================
+   Một màu duy nhất --nvA cho cả thanh: không đổi theo accent của slide.
+   Thanh nổi ĐÈ LÊN slide, không chiếm chỗ, nên slide vẫn full màn hình.      */
+:root{ --nvA:#38bdf8 }
+#rail{position:fixed;left:18px;top:50%;transform:translateY(-50%);
+  width:52px;max-height:88vh;z-index:55;
+  display:flex;flex-direction:column;align-items:center;
+  padding:12px 0;border-radius:26px;
+  background:rgba(8,14,30,.62);backdrop-filter:blur(14px) saturate(1.3);
+  -webkit-backdrop-filter:blur(14px) saturate(1.3);
+  border:1px solid rgba(148,163,184,.16);
+  box-shadow:0 18px 48px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05);
+  overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-width:none;-ms-overflow-style:none;
+  opacity:.5;transition:opacity .22s,background .22s}
+#rail:hover{opacity:1;background:rgba(8,14,30,.9)}
+#rail::-webkit-scrollbar{width:0;height:0;display:none}
+
+.nv{position:relative;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;flex:0 0 auto}
+.nv+.nv{margin-top:4px}
+.nv .cc{display:grid;place-items:center;border-radius:50%;font-family:var(--mono);
+  font-weight:700;line-height:1;transition:.16s;
+  border:1.5px solid rgba(148,163,184,.30);color:#8fa0b8;background:rgba(15,23,42,.6)}
+/* cấp 1 — có gạch ngăn phía trên cho khỏi dính vào phần trước */
+.nv.l1{margin-top:12px;padding-top:11px;width:100%}
+.nv.l1::before{content:"";position:absolute;top:0;left:13px;right:13px;height:1px;
+  background:rgba(148,163,184,.16)}
+.nv.l1:first-child{margin-top:0;padding-top:0}
+.nv.l1:first-child::before{display:none}
+.nv.l1 .cc{width:30px;height:30px;font-size:12px;border-color:rgba(203,213,225,.45);color:#dbe4f0}
+.nv.l2 .cc{width:22px;height:22px;font-size:10px}
+.nv.l3 .cc{width:13px;height:13px;font-size:0;border-width:1px;border-color:rgba(148,163,184,.26)}
+.nv:hover .cc{border-color:var(--nvA);color:var(--nvA);transform:scale(1.2)}
+.nv.on .cc{border-color:var(--nvA);background:var(--nvA);color:#07101f;
+  box-shadow:0 0 0 4px rgba(56,189,248,.20)}
+.nv.anc .cc{border-color:var(--nvA);color:var(--nvA);background:rgba(56,189,248,.10)}
+
+/* tooltip nổi ngoài vùng cuộn để không bị cắt */
+#railtip{position:fixed;left:84px;top:0;pointer-events:none;max-width:560px;
+  background:rgba(8,14,30,.96);border:1px solid rgba(56,189,248,.4);border-radius:11px;
+  padding:10px 15px;z-index:90;opacity:0;transform:translateX(-8px);
+  transition:opacity .14s,transform .14s;
+  box-shadow:0 14px 40px rgba(0,0,0,.62);backdrop-filter:blur(8px)}
+#railtip.sh{opacity:1;transform:translateX(0)}
+#railtip .tw{display:flex;align-items:baseline;gap:11px;white-space:nowrap}
+#railtip b{font-family:var(--mono);color:var(--nvA);font-size:14px;flex:0 0 auto}
+#railtip .tt{font:700 16px/1.3 var(--sans);color:#f1f5f9;
+  overflow:hidden;text-overflow:ellipsis}
+#railtip .ts{display:block;margin-top:5px;font:500 14px/1.35 var(--sans);
+  color:#94a3b8;max-width:520px;white-space:normal}
+
+#notes{padding:22px 30px 30px}
+#notes li{font-size:17px}
+#notes h4{font-size:13px}
+#help{font-size:12px}
+#hud{font-size:13px}
+
+
+/* ============ LAYOUT JAVA — code-diff / code-block ============ */
+.cdf{display:grid;grid-template-columns:1fr 1fr;gap:22px;min-height:0}
+.cpan{border-radius:12px;border:1px solid var(--line);background:rgba(2,6,23,.74);overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.cpan .ch{padding:10px 18px;font:700 20px/1.3 var(--sans);letter-spacing:.07em;text-transform:uppercase;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}
+.cpan .ch span{font:500 18px var(--mono);letter-spacing:0;text-transform:none;color:var(--faint)}
+.cpan pre{margin:0;padding:12px 0;font:20px/1.52 var(--mono);color:#e2e8f0;white-space:pre;overflow:hidden;flex:1}
+.cpan pre .l{display:block;padding:0 18px}
+.cpan pre .l.mk{background:rgba(251,191,36,.12);box-shadow:inset 3px 0 0 #fbbf24}
+.cpan.bad pre .l.mk{background:rgba(251,113,133,.13);box-shadow:inset 3px 0 0 #fb7185}
+.cpan.good pre .l.mk{background:rgba(52,211,153,.12);box-shadow:inset 3px 0 0 #34d399}
+.cpan .cn{padding:11px 18px;font-size:22px;line-height:1.45;color:#cbd5e1;border-top:1px solid var(--line)}
+.cpan pre .kw{color:#c4b5fd}.cpan pre .st{color:#86efac}.cpan pre .cm{color:#64748b;font-style:italic}.cpan pre .an2{color:#fbbf24}.cpan pre .nu{color:#7dd3fc}
+.cbk{display:grid;grid-template-columns:1.22fr 1fr;gap:24px;min-height:0}
+.cbc{display:flex;flex-direction:column;gap:12px;min-height:0}
+.cbi{display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:start;padding:12px 16px;border-radius:11px;background:var(--surface);border:1px solid var(--line)}
+.cbi i{font:700 20px var(--mono);font-style:normal;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#0b1120}
+.cbi b{display:block;font-size:24px;line-height:1.3;margin-bottom:3px}
+.cbi span{font-size:22px;line-height:1.45;color:#cbd5e1}
+/* arch-map — lanes of components (architecture on one screen) */
+.am{display:flex;flex-direction:column;gap:12px;min-height:0}
+.amr{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:stretch}
+.aml{display:flex;flex-direction:column;justify-content:center;padding:8px 14px;border-radius:10px;font:700 20px/1.25 var(--sans);letter-spacing:.04em}
+.aml span{font:500 20px/1.3 var(--sans);letter-spacing:0;color:var(--dim);margin-top:2px}
+.amn{display:flex;gap:12px;flex-wrap:wrap;align-items:stretch}
+.amb{flex:1 1 0;min-width:170px;padding:9px 14px;border-radius:10px;background:var(--surface);border:1px solid var(--line)}
+.amb b{display:block;font-size:22px;line-height:1.3}
+.amb span{display:block;font-size:20px;line-height:1.35;color:var(--dim)}
+.amarr{height:0;text-align:center;position:relative}
+b.tm{display:inline!important;font-size:inherit!important;letter-spacing:inherit!important;text-transform:none!important;margin:0!important;padding:0!important;font-weight:750;color:#f8fafc;background:linear-gradient(transparent 62%,var(--accW) 0)}
+body.clean #sess{display:none}
+</style></head><body class="clean">
+<div id="rail"></div>
+<div id="railtip"></div>
+<div id="stage"><div id="slide"><div class="bgw"><i class="orb a"></i><i class="orb b"></i><i class="mesh"></i></div><div class="pad" id="pad"></div></div></div>
+<div id="sess"></div>
+<div id="help">→ ← next/prev · N notes · G overview · T timer · F fullscreen</div>
+<div id="hud"><span id="clk">00:00</span><span id="cnt"></span></div>
+<div id="bar"><i id="prog"></i></div>
+<div id="notes"><h4>Speaker notes</h4><ol id="nlist"></ol></div>
+<div id="ov"><div id="ovg"></div></div>
+<script>
+const DECK={"title": "Java Team Lead Readiness", "series_short": "JAVA TL READINESS", "session": 5, "sessions_total": 5, "session_title": "English Mock Interview", "duration_minutes": 65, "slides": [{"id": "01-title", "section": "A · Opening", "layout": "title-hero", "accent": "emerald", "subtitle": "ENGLISH MOCK INTERVIEW · JAVA TEAM LEAD", "title": "60 Minutes to Be Scored “Fit”", "lead": "No new technology today. Today we practice the exact questions customers will ask — in English, with **sample answers** from the LearnHub project.", "meta": "65 min · Final session of the series · 4-Fit + Trust rubric · Role-play in groups of 3", "speaker_notes": ["Mở bằng giọng nhẹ: bốn buổi trước là chuẩn bị bằng chứng — Java, giải pháp, LearnHub, kỹ năng TL. Buổi này đem bằng chứng ra trước khách.", "Nói rõ quy ước ngôn ngữ: câu hỏi và câu trả lời mẫu đọc bằng tiếng Anh; phần giải thích bằng tiếng Việt. Khuyến khích cả lớp đọc to theo.", "Nhắc cuối buổi có role-play nhóm 3, mỗi người được chấm theo rubric — nên nghe để lấy câu, không chỉ nghe để biết.", "Nối sang slide sau: một phiếu chấm có thật kiểu này — đúng hết mà vẫn trượt."]}, {"id": "02-hook-not-yet", "section": "A · Opening", "layout": "question-hook", "accent": "rose", "question": "Minh answered all 6 of Mr. Daniel's Java questions correctly. The scorecard still says: “Strong engineer — not yet a Fit for lead.” Why?", "context": "Nobody faulted his knowledge. Think about what in HOW he answered made the customer unsure about giving him a team.", "options": ["His English was not fluent enough", "Only “we”, no visible role", "Not a single number", "He overclaimed; deep questions exposed it"], "next_hint": "End of session · the answer — you will see it yourself in the role-play", "speaker_notes": ["Tóm tắt (không hiện trên slide): đúng kiến thức chưa đủ để được chấm Fit; khách chấm cách trả lời.", "Đọc chậm câu phiếu chấm bằng tiếng Anh. Cho phòng 10 giây rồi mời giơ tay theo từng phương án.", "Không bác phương án nào, kể cả tiếng Anh — ghi lại số tay để so ở cuối buổi.", "Nối sang slide sau: nhắc nhanh Buổi 4 — người phỏng vấn TL tìm gì."]}, {"id": "03-recap-buoi-4", "section": "A · Opening", "layout": "four-grid", "accent": "slate", "title": "Session 4 Recap: What Interviewers Watch", "cards": [{"label": "What they look for in a TL", "text": "Depth with proof, decisions with **trade-offs**, leading a team, talking to customers, reliability.", "accent": "sky"}, {"label": "Communication", "text": "**Conclusion first**. For Ms. Linda: impact and dates; for Mr. Daniel: mechanism and numbers.", "accent": "emerald"}, {"label": "Leadership", "text": "**Delegation**, review, mentoring; handle a slow member with facts, not feelings.", "accent": "amber"}, {"label": "Production incidents", "text": "Coordinate first, fix second. Regular updates, a **blameless postmortem**.", "accent": "rose"}], "speaker_notes": ["Tóm tắt (không hiện trên slide): Buổi 4 đưa khung; Buổi 5 đưa câu chữ tiếng Anh cho từng khung.", "Hỏi nhanh phòng: ba từ trong mỗi lần update sự cố là gì? Chờ ai đó nói impact · workaround · next update.", "Không giảng lại Buổi 4. Mỗi ô chỉ đọc một câu, tổng dưới một phút.", "Chốt slide (đã bỏ khỏi slide): hôm nay biến bốn ô này thành câu trả lời tiếng Anh nói được trong 90 giây.", "Nối sang slide sau: 65 phút hôm nay đi qua những đâu."]}, {"id": "04-agenda", "section": "A · Opening", "layout": "process-flow", "accent": "slate", "title": "65 Minutes, Six Sections, Six Rounds", "steps": [{"label": "Section A", "time": "5'", "title": "Opening", "desc": "Interview format, how **Fit** is scored"}, {"label": "Section B", "time": "8'", "title": "Self-intro", "desc": "90-second version + the LearnHub story"}, {"label": "Section C", "time": "14'", "title": "Java & Spring", "desc": "6 common questions, **sample answers**"}, {"label": "Section D", "time": "11'", "title": "System design", "desc": "Video for 20k learners, monolith or micro, **DB migration**"}, {"label": "Section E", "time": "10'", "title": "Leadership", "desc": "**STAR**, incidents, disagreeing with the customer"}, {"label": "Section F", "time": "17'", "title": "Role-play", "desc": "Ask back, **rubric** ≥ 3.5, groups of 3"}], "speaker_notes": ["Tóm tắt (không hiện trên slide): thứ tự chặng B → E đi đúng thứ tự một buổi phỏng vấn thật.", "Nhấn: chặng C dài nhất vì đó là vòng Mr. Daniel quyết nhanh nhất có hỏi tiếp hay không.", "Nếu thiếu giờ: rút chặng D còn 8 phút (bỏ slide migrate DB), không bao giờ rút role-play.", "Nói thêm (đã bỏ khỏi slide): chặng F có 10 phút role-play — ai cũng được hỏi, được chấm, và chấm người khác.", "Nối sang slide sau: một buổi phỏng vấn TL 60 phút trông thế nào."]}, {"id": "05-format-60-phut", "section": "A · Opening", "layout": "timeline", "accent": "violet", "title": "One TL Interview: 60 Minutes, Fit by Fit", "steps": [{"label": "0-5'", "title": "Warm-up", "desc": "Both sides introduce · **Communication**"}, {"label": "5-15'", "title": "Intro + project", "desc": "90 seconds + LearnHub · Communication, **Trust**"}, {"label": "15-35'", "title": "Java deep-dive", "desc": "Mr. Daniel digs deep · **Technical**", "active": true}, {"label": "35-48'", "title": "System design", "desc": "Draw, estimate, trade off · **Solution**"}, {"label": "48-57'", "title": "Leadership", "desc": "Ms. Linda, STAR · **Leadership**, Trust"}, {"label": "57-60'", "title": "Your questions", "desc": "You ask back · **Trust**"}], "speaker_notes": ["Tóm tắt (không hiện trên slide): mỗi đoạn của buổi phỏng vấn chấm một Fit chính; Trust được chấm xuyên suốt.", "Thời lượng từng đoạn là minh hoạ theo format phổ biến — nói rõ đây là số minh hoạ; mỗi khách chia khác nhau, hỏi PM/sale trước.", "Nhấn đoạn 15–35': Mr. Daniel dùng 20 phút này để quyết định có tin phần còn lại hay không.", "Nhấn (đã bỏ khỏi slide): khách chấm từng tiêu chí 1–5 và chỉ nói “Fit” khi MỌI tiêu chí ≥ 3.5 — một ô thấp là đủ để “not yet”.", "Nối sang chặng B: năm phút đầu tiên — tự giới thiệu."]}, {"id": "06-div-b", "section": "B · Self-Introduction & Project Story", "layout": "section-divider", "accent": "emerald", "num": "02", "total": "06", "time": "8 min", "slides": "4 slides", "title": "Self-Introduction & Project Story", "subtitle": "The first 90 seconds decide what Mr. Daniel asks next. This section gives an English template and a way to tell the LearnHub story.", "takeaways": ["Minh's 90-second **self-intro**, to use as a frame", "The LearnHub story as **Context → Decision → Result**", "Answer “What was YOUR role?” without overclaiming"], "speaker_notes": ["Đọc tiêu đề, không đọc ba dòng. Nói: phần tự giới thiệu là phần DUY NHẤT bạn chuẩn bị được 100%.", "Nhắc pre-work: ba câu chuyện kỹ thuật đã chuẩn bị ở Buổi 1 — hôm nay chọn một câu làm project story.", "Nối sang slide sau: bản 90 giây của anh Minh."], "unit": "Section"}, {"id": "07-self-intro-90s", "section": "B · Self-Introduction & Project Story", "layout": "chat-mockup", "accent": "emerald", "title": "90-Second Self-Intro: Minh's Version", "mockup_title": "SELF-INTRO · MINH · ~90 SECONDS", "mockup_lines": [{"n": "1", "text": "Hi, I'm Minh — five years in backend, the last three in Java and Spring Boot at Kaopiz."}, {"n": "2", "text": "Most recently I was team lead on LearnHub, an e-learning platform with about 500,000 learners."}, {"n": "3", "text": "Java 21, Spring Boot 3 on AWS, a team of 12 to 15. I owned the architecture and code review."}, {"n": "4", "text": "The hardest part was exam peak — 20,000 concurrent learners. I led the fix: submit p99 back under 400 ms."}, {"n": "5", "text": "I also ran the move from a PHP/MySQL system to Aurora PostgreSQL, reconciled table by table."}, {"n": "6", "text": "That's why your billing upgrade and the Kafka retry issue caught my eye. Happy to go deep on either."}], "annotations": ["Lines 1–2 — who, how many years, latest project. Don't re-read the CV", "Line 3 — stack, team size, real role: “**owned**”, not “helped”", "Lines 4–5 — two wins with numbers; each number must support 2 more minutes", "Line 6 — link to the customer's problem; lead Mr. Daniel to your strong spot"], "speaker_notes": ["Tóm tắt (không hiện trên slide): sáu dòng, khoảng 100 từ, đọc thong thả vừa 90 giây.", "Đọc to một lượt, bấm giờ trước lớp. 400 ms là số minh hoạ (khớp Buổi 3) — nói rõ đây là số minh hoạ; học viên thay bằng số thật của mình.", "Nhấn dòng 6: câu mời “happy to go deep” là cách bạn chọn trước câu hỏi tiếp theo.", "Cảnh báo: chưa từng là lead thì không nói “team lead” — nói “technical owner of…”. Chặng F sẽ quay lại lỗi nói quá.", "Nối sang slide sau: khi Mr. Daniel nói “tell me more about LearnHub”."]}, {"id": "08-learnhub-story", "section": "B · Self-Introduction & Project Story", "layout": "layer-stack", "accent": "violet", "title": "LearnHub Story: Context → Decision → Result", "layers": [{"n": 1, "title": "Context", "desc": "“500k learners, exam peaks of 20k concurrent, and a legacy PHP system to replace.”", "question": "A scale the customer can compare to NorthStar", "accent": "sky"}, {"n": 2, "title": "Architecture", "desc": "“Seven **Spring Boot** services on **EKS**, Aurora PostgreSQL, MSK for events, CloudFront for video.”", "question": "Can be drawn on a whiteboard in one minute", "accent": "violet"}, {"n": 3, "title": "My decision", "desc": "“I chose **keyset pagination** and a **read replica** over a bigger Aurora instance.”", "question": "One decision that is YOURS, with the rejected option", "accent": "emerald"}, {"n": 4, "title": "Hard problem", "desc": "“Exam peak drained **Hikari**: transactions held connections over HTTP. I led the fix.”", "question": "Symptom → cause → fix", "accent": "amber"}, {"n": 5, "title": "Result & lesson", "desc": "“Next season: **p99** under 400 ms at 21k. We now load-test 2x peak before exams.”", "question": "A measured number + what you now do differently", "accent": "rose"}], "speaker_notes": ["Tóm tắt (không hiện trên slide): năm tầng = Context → Decision → Result, mỗi tầng một câu tiếng Anh.", "400 ms và 21k là số minh hoạ, khớp Buổi 3 — nói rõ đây là số minh hoạ. Quy mô 500k / 20k / 12–15 người lấy từ case study Buổi 3.", "Nhấn tầng 3: phần lớn ứng viên kể kiến trúc của TEAM rồi dừng. Tầng “My decision” mới là chỗ khách chấm Solution Fit.", "Nói thêm (đã bỏ khỏi slide): chuẩn bị bản 2 phút và bản 5 phút. Mr. Daniel ngắt ở tầng 3 hoặc 4 là tín hiệu tốt.", "Nối sang slide sau: câu hỏi xoáy chắc chắn đến sau câu chuyện này."]}, {"id": "09-hx-your-role", "section": "B · Self-Introduction & Project Story", "layout": "qa-pair", "accent": "rose", "title": "“What Exactly Was YOUR Role?”", "q_label": "Mr. Daniel asks", "question": "You keep saying “we”. What exactly did YOU do on LearnHub, and what did others own?", "weak": {"label": "All “we”", "text": "We designed the microservices, we migrated the database and we fixed the performance issues. It was a real team effort.", "why": "The customer can't separate your part. It sounds like a member, not a lead; “team effort” even suggests you are hiding something."}, "strong": {"label": "Clear I / they split", "text": "I owned the service boundaries and reviewed every PR on enrollment and quiz. Our DBA designed the DMS migration — my part was reconciliation and the cutover plan. Two seniors owned video; I set its SLOs.", "why": "“I” for your part, role names for other people's parts. A clear **boundary** makes the customer trust even the parts you don't mention."}, "speaker_notes": ["Tóm tắt (không hiện trên slide): câu hỏi xoáy về vai trò thật — trả lời bằng ranh giới I / they.", "Đọc to cả hai câu. Hỏi phòng: câu strong có làm anh Minh nhỏ đi không? Thường là ngược lại — khách tin hơn.", "Nhắc: câu strong phải khớp với điều đồng nghiệp cũ sẽ xác nhận nếu khách hỏi reference.", "Quy tắc (đã bỏ khỏi slide): “I” cho quyết định và việc mình làm · “we” cho kết quả của team · tên vai trò cho phần người khác.", "Nối sang chặng C: Mr. Daniel bắt đầu hỏi Java."]}, {"id": "10-div-c", "section": "C · Java & Spring Technical Questions", "layout": "section-divider", "accent": "sky", "num": "03", "total": "06", "time": "14 min", "slides": "6 slides", "title": "Java & Spring Technical Questions", "subtitle": "Mr. Daniel doesn't ask for definitions. He asks “when does it fail?” — the answer needs the mechanism, a real incident and the prevention.", "takeaways": ["6 **Java/Spring** questions that come up in almost every round", "Answer pattern: **mechanism** → real incident → prevention", "Each answer links back to NorthStar: **Java 8** billing and PR #142"], "speaker_notes": ["Nói rõ: chặng này không dạy lại Java — kiến thức đã có ở Buổi 1–2. Chặng này dạy cách NÓI nó trong 60–90 giây.", "Nhắc cấu trúc ba nhịp sẽ lặp lại ở mọi câu: cơ chế, lần gặp thật, cách phòng lại.", "Nối sang slide sau: bộ 6 câu và điều người hỏi thật sự kiểm tra."], "unit": "Section"}, {"id": "11-question-bank", "section": "C · Java & Spring Technical Questions", "layout": "summary-table", "accent": "sky", "title": "Java/Spring Questions: What They Test", "headers": ["Question", "What it tests", "Words of someone who did it"], "rows": [{"label": "@Transactional — when does it fail?", "accent": "sky", "cells": ["Knows the **proxy**, not just the annotation", "self-invocation · checked exception"]}, {"label": "N+1 — how did you fix it?", "accent": "violet", "cells": ["Has measured real **query counts**", "query-count test · entity graph · DTO"]}, {"label": "HashMap vs ConcurrentHashMap", "accent": "emerald", "cells": ["**Concurrency** at the per-key level", "compute() atomic · no nulls"]}, {"label": "When would you use virtual threads?", "accent": "amber", "cells": ["Knows when NOT to use them", "I/O-bound · DB pool is the limit"]}, {"label": "How do you tune the JVM in K8s?", "accent": "rose", "cells": ["Has been **OOMKilled** before", "MaxRAMPercentage · exit 137"]}, {"label": "How do you handle Kafka duplicates?", "accent": "slate", "cells": ["Doesn't blindly trust “**exactly-once**”", "idempotency key · unique constraint"]}], "speaker_notes": ["Tóm tắt (không hiện trên slide): sáu câu phổ biến nhất vòng Java deep-dive, kèm thứ người hỏi thật sự đo.", "Đọc cột giữa trước cột phải: người hỏi không đếm từ khoá, họ nghe xem bạn đã từng bị nó cắn chưa.", "Mời phòng chọn câu mình sợ nhất, giơ tay theo hàng. Hàng nhiều tay nhất: dừng lâu hơn ở slide tương ứng.", "Nói thêm (đã bỏ khỏi slide): bốn slide tiếp là câu trả lời mẫu; mỗi câu kết bằng một câu nối về NorthStar.", "Nối sang slide sau: câu số 1, @Transactional."]}, {"id": "12-hx-transactional", "section": "C · Java & Spring Technical Questions", "layout": "qa-pair", "accent": "sky", "title": "@Transactional: Mechanism, Then Real Bug", "q_label": "Mr. Daniel asks", "question": "How does @Transactional work — and when does it silently not work?", "weak": {"label": "Definition", "text": "It starts a transaction before the method and commits after. If there's an exception, Spring rolls back automatically.", "why": "Half wrong: by default, **checked exceptions** do NOT roll back. No mention of the proxy, so it can't explain why it fails “silently”."}, "strong": {"label": "Mechanism + incident", "text": "It's a proxy: the transaction opens only if the call goes through it. So this.save() in the same bean gets none, and checked exceptions commit unless you set rollbackFor. A LearnHub batch job hit exactly that — we moved the method to its own bean and added a rollback test.", "why": "One **mechanism** explains both bugs. A real case, and a test to prevent it — the signal of someone who runs production."}, "speaker_notes": ["Tóm tắt (không hiện trên slide): trả lời @Transactional bằng proxy → hai lỗi im lặng → lần gặp thật → test.", "Nếu bị hỏi thêm: private method cũng không qua proxy; từ Spring 6, method protected/package-private được hỗ trợ với class-based proxy.", "Đọc chậm cụm “silently not work” trong câu hỏi — đó là cách Mr. Daniel báo trước anh muốn nghe bẫy, không nghe định nghĩa.", "Câu nối (đã bỏ khỏi slide): “In your billing upgrade, I'd search for self-invocation and checked exceptions first.”", "Nối sang slide sau: câu Hibernate kinh điển — N+1."]}, {"id": "13-hx-n-plus-1", "section": "C · Java & Spring Technical Questions", "layout": "qa-pair", "accent": "sky", "title": "N+1: Tell It in Query Counts", "q_label": "Mr. Daniel asks", "question": "Explain the N+1 problem — and tell me how you actually found and fixed one.", "weak": {"label": "Textbook", "text": "N+1 is when Hibernate runs one query for the parent and N queries for the children. The fix is to switch to EAGER fetching.", "why": "**EAGER** is the wrong fix: it pushes N+1 onto every other screen. No word on how it was found, no numbers."}, "strong": {"label": "Measured and fixed", "text": "On LearnHub's course list each card lazily loaded its instructor and tags — 801 queries for a 400-course org, p95 from 180 ms to 2.4 s. QA had ten courses. We switched to a DTO projection and assert query counts in CI. For paged lists I avoid collection fetch joins.", "why": "Numbers, how it was found, how it's prevented. Knows that a collection **fetch join** + paging makes Hibernate page in memory."}, "speaker_notes": ["Tóm tắt (không hiện trên slide): N+1 kể bằng số query, triệu chứng production và cách chặn trong CI.", "801 query, 2,4 s là số minh hoạ của sự cố 1 ở Buổi 3 — giữ nhất quán giữa các câu trả lời.", "Nếu Mr. Daniel hỏi tiếp “why not fetch join?”: fetch join collection kèm phân trang làm Hibernate 6 cảnh báo và phân trang trong bộ nhớ.", "Câu nối (đã bỏ khỏi slide): “For your monthly freight report, I'd skip entities entirely — projections or jOOQ.”", "Nối sang slide sau: ba câu ngắn hơn, mỗi câu dưới 60 giây."]}, {"id": "14-quick-answers", "section": "C · Java & Spring Technical Questions", "layout": "three-columns", "accent": "sky", "title": "Three Quick Answers, Under 60 s Each", "columns": [{"title": "HashMap vs ConcurrentHashMap", "accent": "sky", "items": ["“HashMap isn't thread-safe: concurrent puts can lose updates or corrupt a resize.”", "“CHM has lock-free reads, per-bin locks on writes, and no null keys or values.”", "“compute() is atomic per key — so never call a remote service inside it.”"]}, {"title": "When virtual threads?", "accent": "violet", "items": ["“For blocking I/O at high concurrency — thread-per-request without WebFlux.”", "“Not for CPU-bound work. The DB pool becomes the limit, so size it on purpose.”", "“On 21, synchronized could pin the carrier; JDK 24 fixed that with JEP 491.”"]}, {"title": "JVM in Kubernetes", "accent": "emerald", "items": ["“I set MaxRAMPercentage around 75 instead of a fixed -Xmx that ignores the pod.”", "“Exit 137 is the OOM killer on RSS, not heap: metaspace, threads, buffers.”", "“Tight CPU limits throttle GC and JIT, so I watch p99 during warm-up.”"]}], "speaker_notes": ["Tóm tắt (không hiện trên slide): ba câu hay gặp, mỗi câu ba nhịp, tổng dưới 60 giây.", "Cột 2: Spring Boot 3.2+ bật bằng spring.threads.virtual.enabled. Nếu bị hỏi pinning trên Java 21: soi bằng JFR event jdk.VirtualThreadPinned.", "Cột 3: số 75% là điểm xuất phát phổ biến, không phải công thức — nói rõ đây là số minh hoạ, tuỳ lượng off-heap của service.", "Mời hai học viên đọc to một cột bằng tiếng Anh, bấm giờ. Quá 60 giây là đang giảng bài.", "Khung (đã bỏ khỏi slide): mỗi câu gồm một câu cơ chế · một câu bẫy · một câu “I set / I watch”. Không cần hơn.", "Nối sang slide sau: câu Kafka — và nó chính là sự cố của NorthStar."]}, {"id": "15-hx-kafka-duplicates", "section": "C · Java & Spring Technical Questions", "layout": "qa-pair", "accent": "sky", "title": "Kafka Duplicates: This Is PR #142", "q_label": "Mr. Daniel asks", "question": "Our consumer retried and charged a customer twice. How do you handle Kafka duplicates?", "weak": {"label": "Trusting the config", "text": "Turn on exactly-once — enable.idempotence and transactions on the producer — and duplicates can't happen anymore.", "why": "An **idempotent producer** and transactions only protect the Kafka side. The charge lives in the DB and the payment gateway — outside that scope."}, "strong": {"label": "At-least-once + idempotent", "text": "I assume at-least-once: a rebalance will replay messages. So the consumer is idempotent — insert the event ID into a processed table with a unique constraint, in the same DB transaction as the charge, and pass that key to the payment provider. Failures go to a dead-letter topic via a DeadLetterPublishingRecoverer.", "why": "States the real limit of **exactly-once**, puts **idempotency** in the right place (DB + gateway) and has a path for failed messages."}, "speaker_notes": ["Tóm tắt (không hiện trên slide): trùng lặp Kafka xử lý ở consumer bằng idempotency key, không bằng cấu hình.", "Đây là câu gần NorthStar nhất (T2). Trả lời tốt câu này thì Mr. Daniel thường chuyển sang “how would you review PR #142?”.", "Nếu bị hỏi “why not Kafka transactions?”: chúng chỉ nguyên tử cho read-process-write trong Kafka; ghi DB và gọi thanh toán nằm ngoài.", "Câu nối (đã bỏ khỏi slide): “For PR #142, I'd first check whether the offset is committed before or after the charge.”", "Nối sang chặng D: từ một câu hỏi sang một bản vẽ."]}, {"id": "16-div-d", "section": "D · System Design & Architecture", "layout": "section-divider", "accent": "violet", "num": "04", "total": "06", "time": "11 min", "slides": "5 slides", "title": "System Design & Architecture", "subtitle": "There is no right answer — only the right clarifying questions, estimated numbers, and trade-offs said out loud.", "takeaways": ["A 6-step frame for 35 minutes of **system design**", "Sample drawing: video for 20k concurrent learners on **AWS**", "Monolith or **microservices**, DB migration — based on customer context"], "speaker_notes": ["Nói rõ: vòng này chấm Solution Fit — khách xem cách bạn nghĩ, không xem bạn thuộc bao nhiêu dịch vụ AWS.", "Nhắc lại Buổi 3: bản vẽ mẫu hôm nay chính là phần video của LearnHub, kể lại dưới dạng đề bài.", "Nối sang slide sau: khung 6 bước."], "unit": "Section"}, {"id": "17-design-6-buoc", "section": "D · System Design & Architecture", "layout": "process-flow", "accent": "violet", "title": "System Design: 6 Steps, One Line Each", "steps": [{"label": "Clarify", "time": "3'", "title": "Ask for NFRs", "desc": "“How many concurrent viewers, and what must never fail?”"}, {"label": "Estimate", "time": "3'", "title": "Estimate", "desc": "“20k viewers at ~2 Mbps is ~40 Gbps — a **CDN** job.”"}, {"label": "Draw", "time": "7'", "title": "Big picture", "desc": "“Edge, services, async, data — whole picture first.”"}, {"label": "Deep dive", "time": "10'", "title": "The risky part", "desc": "“The risky part is **entitlement** at peak — let's go there.”"}, {"label": "Trade-offs", "time": "7'", "title": "Trade-offs", "desc": "“**Signed cookies** over signed URLs: fewer signatures, one refresh path.”"}, {"label": "Evolve", "time": "5'", "title": "Evolve", "desc": "“At 10x I'd add a second region — not before we need it.”"}], "speaker_notes": ["Tóm tắt (không hiện trên slide): 35 phút system design chia 6 bước, mỗi bước có một câu tiếng Anh mở đầu.", "2 Mbps và 40 Gbps là số minh hoạ — nói rõ đây là số minh hoạ; quan trọng là ước lượng thành tiếng, không phải con số chính xác.", "Nhấn bước 4: chủ động chọn chỗ đào sâu là tín hiệu lead. Đừng để người hỏi phải kéo.", "Nhấn (đã bỏ khỏi slide): bước 1 là bước ứng viên hay bỏ nhất — và là bước Mr. Daniel dùng để tách Senior với Lead.", "Nối sang slide sau: áp 6 bước vào đề video 20k learners."]}, {"id": "18-video-20k", "section": "D · System Design & Architecture", "layout": "arch-map", "accent": "violet", "title": "“Design Video Streaming for 20k Learners”", "lanes": [{"label": "Edge", "sub": "viewers", "nodes": [{"name": "CloudFront", "desc": "HLS segments, signed cookies"}, {"name": "AWS WAF", "desc": "rate limit, bot control"}]}, {"label": "Services", "sub": "EKS · Spring Boot 3", "nodes": [{"name": "upload-api", "desc": "S3 multipart presigned URL"}, {"name": "playback-api", "desc": "entitlement → set cookies"}, {"name": "progress-api", "desc": "heartbeat every 30 s"}]}, {"label": "Async", "sub": "events", "nodes": [{"name": "EventBridge", "desc": "S3 upload → start job"}, {"name": "MediaConvert", "desc": "HLS ABR 360p–1080p"}, {"name": "Amazon MSK", "desc": "progress events, batched"}]}, {"label": "Data", "sub": "storage", "nodes": [{"name": "S3", "desc": "HLS on Intelligent-Tiering"}, {"name": "Aurora PostgreSQL", "desc": "courses, entitlements"}, {"name": "ElastiCache Redis", "desc": "entitlements, resume point"}]}], "speaker_notes": ["Tóm tắt (không hiện trên slide): bản vẽ mẫu 4 tầng; JVM chỉ xử lý quyền xem và tiến độ, CDN gánh băng thông.", "Deep dive nên chọn progress: 20k người, heartbeat 30 giây ≈ 670 ghi/giây — đẩy qua MSK rồi ghi batch, không ghi thẳng Aurora. Số minh hoạ.", "Trade-off nên nói: signed cookies thay vì signed URL vì HLS có hàng trăm segment; cookie phải sống qua bài giảng dài nhất (TTL + refresh) — sự cố hết hạn giữa bài ở Buổi 3.", "Câu mở bản vẽ (đã bỏ khỏi slide): “Video bytes never touch our JVMs. At 20k viewers, the hard parts are entitlement checks and progress writes.”", "Nối sang slide sau: Mr. Daniel hỏi — vậy NorthStar có nên tách microservices như LearnHub?"]}, {"id": "19-hx-monolith-micro", "section": "D · System Design & Architecture", "layout": "qa-pair", "accent": "violet", "title": "“Monolith or Microservices for Us?”", "q_label": "Mr. Daniel asks", "question": "You ran microservices at LearnHub. Would you split our platform the same way?", "weak": {"label": "Copy the old project", "text": "Yes. Microservices scale independently and let teams deploy separately. It worked really well for us on LearnHub.", "why": "Answers before asking for context. NorthStar has a team of 5, not 15 — LearnHub's reasons no longer hold."}, "strong": {"label": "Based on context", "text": "First, how often do your services have to deploy together? LearnHub had 15 people and exam peaks on two services, so splitting paid off. With five developers I'd keep fewer deployables with Spring Modulith boundaries, and treat billing separately — it has its own Java 8 runtime and release cycle.", "why": "Uses the old project as proof of HOW you think, not as a template. Clear **split criteria** and a concrete proposal for this customer."}, "speaker_notes": ["Tóm tắt (không hiện trên slide): câu kiến trúc trả lời bằng câu hỏi ngược + tiêu chí + đề xuất cho đúng khách.", "Nhấn câu mở “First, how often…”: một câu hỏi làm rõ, rồi mới đưa quan điểm. Không hỏi quá hai câu liên tiếp.", "Nếu Mr. Daniel phản bác: đồng ý điểm đúng, giữ tiêu chí. Đừng đổi đáp án chỉ vì người hỏi là CTO.", "Mẫu câu (đã bỏ khỏi slide): “Here's what I'd decide with what I know — and the one fact that would change my mind.”", "Nối sang slide sau: câu thứ ba của vòng design — migrate legacy DB."]}, {"id": "20-migrate-legacy-db", "section": "D · System Design & Architecture", "layout": "timeline", "accent": "violet", "title": "“How Would You Migrate Our DB?” — 6 Phases", "steps": [{"label": "Phase 1", "title": "Schema", "desc": "Flyway baseline on the target; map types, IDs, time zones"}, {"label": "Phase 2", "title": "Full load + CDC", "desc": "AWS DMS full load, then CDC keeps both sides in sync"}, {"label": "Phase 3", "title": "Reconcile", "desc": "Row counts, checksums per id range, business invariants", "active": true}, {"label": "Phase 4", "title": "Shadow reads", "desc": "Read from the new DB behind a flag, compare results"}, {"label": "Phase 5", "title": "Cutover", "desc": "Short write freeze, drain CDC, flip config, smoke test"}, {"label": "Phase 6", "title": "Rollback", "desc": "Reverse sync until an agreed no-return point"}], "speaker_notes": ["Tóm tắt (không hiện trên slide): migrate DB trả lời bằng 6 pha, trọng tâm là đối soát và đường lui.", "Pha 3 được tô sáng: lệch dữ liệu ở Buổi 3 bị phát hiện ở đây. Kể thêm một câu nếu còn thời gian.", "Phương án thay thế nên nhắc một câu: Debezium CDC nếu khách không ở trên AWS. LearnHub giữ cửa rollback 24 giờ (Buổi 3); với NorthStar, chốt mốc với khách.", "Câu mở (đã bỏ khỏi slide): “At LearnHub we moved PHP/MySQL to Aurora PostgreSQL. Copying was easy — proving the data matched was the project.”", "Nối sang chặng E: Ms. Linda vào phòng."]}, {"id": "21-div-e", "section": "E · Leadership, Behavioral & Customer-Facing", "layout": "section-divider", "accent": "amber", "num": "05", "total": "06", "time": "10 min", "slides": "5 slides", "title": "Leadership, Behavioral & Customer-Facing", "subtitle": "Ms. Linda doesn't score how hard the fix was. She scores this: when things go wrong, does this person make her feel safe?", "takeaways": ["**STAR** for every “Tell me about a time…” question", "A sample dialogue about a **production incident**", "Disagreeing with the customer: say it once, with data, then **commit**"], "speaker_notes": ["Đổi giọng: vòng này người hỏi không rành tech. Mọi thuật ngữ phải dịch thành tác động tới người dùng, ngày, tiền.", "Nhắc Buổi 4: đây là nơi các case leadership đã chuẩn bị được đem ra dùng.", "Nối sang slide sau: khung STAR, áp vào câu missed deadline."], "unit": "Section"}, {"id": "22-star-missed-deadline", "section": "E · Leadership, Behavioral & Customer-Facing", "layout": "model-card", "accent": "amber", "word": "STAR", "title": "“A Missed Deadline?” — Answer with STAR", "when_to_use": "Every “Tell me about a time…”: missed deadline, conflict, slow member, incident. On the right: a sample answer for a missed deadline.", "principle": "Tell ONE real time. Give ~60% of the time to **Action**, use “I”, and end with a number and a change.", "risk": "Telling a general habit (“We usually…”). They will say “Give me one specific time” — and you lose **Trust**.", "actions": [{"when": "S · Situation", "do": "“Before exam season, LearnHub reporting was due in three weeks. At day ten we were a week behind.”"}, {"when": "T · Task", "do": "“My job was to protect the exam date and tell the client early — not on the last day.”"}, {"when": "A · Action", "do": "“I split scope with the PO: CSV exports first, dashboards after exams. I moved two devs over.”"}, {"when": "R · Result", "do": "“Exports shipped on time, dashboards two weeks later. Now I flag risk at 30% of any timeline.”"}], "guardrail": "Under 2 minutes, no blaming the customer or team members. Follow-up questions are a good sign.", "speaker_notes": ["Tóm tắt (không hiện trên slide): STAR là khung cho câu behavioral; câu mẫu missed deadline từ LearnHub.", "Các mốc “three weeks”, “day ten”, “30%” là số minh hoạ — nói rõ đây là số minh hoạ.", "Nhấn R: câu cuối “Now I flag risk at 30%…” là phần thay đổi hành vi — Ms. Linda nhớ câu này hơn cả kết quả.", "Nối sang slide sau: một đoạn hội thoại mẫu, khi Ms. Linda hỏi về sự cố."]}, {"id": "23-incident-dialogue", "section": "E · Leadership, Behavioral & Customer-Facing", "layout": "chat-mockup", "accent": "amber", "title": "Sample Dialogue: Production Incident", "mockup_title": "MOCK ROUND · MS. LINDA x MINH · INCIDENT", "mockup_lines": [{"n": "LINDA", "text": "Tell me about a production incident you handled. What did you tell the business?"}, {"n": "MINH", "text": "Final-exam morning on LearnHub: at 9:02, quiz submits started timing out for thousands of learners."}, {"n": "MINH", "text": "I took incident lead: one dev on the DB pool, one preparing rollback, and I owned communication."}, {"n": "LINDA", "text": "What exactly did you tell the client?"}, {"n": "MINH", "text": "Every 15 minutes: impact, workaround, next update. We asked them to extend the exam by 30 minutes."}, {"n": "MINH", "text": "Within 48 hours, a blameless postmortem. Now every release is load-tested before exams."}], "annotations": ["Line 2 — open with the time and the user impact; no tech yet", "Line 3 — the TL role: delegate the work, keep the **communication** channel yourself", "Line 5 — the three words Ms. Linda needs: **impact · workaround · next update**", "Line 6 — a **process change**, no blame on anyone"], "speaker_notes": ["Tóm tắt (không hiện trên slide): trả lời câu sự cố cho người không rành tech — thời điểm, vai trò, cách báo tin, thay đổi.", "Đây là cùng sự cố cạn HikariCP sáng thi ở chặng B và Buổi 4. Nhất quán giữa ba vòng là điều khách để ý nhất.", "Mời hai học viên đọc phân vai. 9:02, 15 phút, 30 phút là số minh hoạ — nói rõ đây là số minh hoạ.", "Nối sang slide sau: câu khó nhất vòng này — khi bạn không đồng ý với khách."]}, {"id": "24-hx-disagree-client", "section": "E · Leadership, Behavioral & Customer-Facing", "layout": "qa-pair", "accent": "emerald", "title": "Disagree with the Client: Once, with Data", "q_label": "Ms. Linda asks", "question": "What would you do if our CTO made a technical decision you disagreed with?", "weak": {"label": "Two extremes", "text": "I'd just follow it — the customer is always right. Or, if I'm sure he's wrong, I'd keep pushing until he changes his mind.", "why": "Both lose points: silence wastes the TL's value, endless pushing loses **Trust**. No data, no options."}, "strong": {"label": "Disagree and commit", "text": "I'd raise it once, early, in writing: two options with the cost and risk of each. If Mr. Daniel still prefers his, I commit fully, record it in an ADR with the risk, and add a metric so we see early if the risk shows up.", "why": "Has timing (early), form (written, with options), commitment and a way to track the risk. The customer hears someone safe to trust."}, "speaker_notes": ["Tóm tắt (không hiện trên slide): bất đồng với khách = nói một lần, bằng văn bản, rồi commit và theo dõi rủi ro.", "Lưu ý: Ms. Linda hỏi về Mr. Daniel. Câu strong nhắc tên anh ấy với thái độ tôn trọng — đó cũng là một phần điểm.", "Ngoại lệ phải nói nếu bị hỏi: rủi ro bảo mật hoặc mất dữ liệu thì escalate qua PM, không chỉ ghi ADR.", "Câu vàng (đã bỏ khỏi slide): “My job is to make sure you decide with the full picture — then to make your decision work.”", "Nối sang slide sau: bảng tổng hợp năm câu leadership."]}, {"id": "25-leadership-bank", "section": "E · Leadership, Behavioral & Customer-Facing", "layout": "summary-table", "accent": "amber", "title": "Five Leadership Questions: Weak vs Strong", "headers": ["Question", "Weak", "Strong"], "rows": [{"label": "Conflict in the team", "accent": "sky", "cells": ["“I let them sort it out.”", "“I put both designs side by side against one NFR.”"]}, {"label": "Underperformer", "accent": "violet", "cells": ["“I reported him to the manager.”", "“1:1 first, smaller tasks, pairing, review in 2 weeks.”"]}, {"label": "Missed deadline", "accent": "emerald", "cells": ["“The requirements kept changing.”", "“I flagged it at day ten and cut scope with the PO.”"]}, {"label": "Production incident", "accent": "amber", "cells": ["“I stayed up all night and fixed it.”", "“I led, delegated, updated every 15 minutes.”"]}, {"label": "Disagree with client", "accent": "rose", "cells": ["“The customer is always right.”", "“Raise it once with data, commit, record an ADR.”"]}], "speaker_notes": ["Tóm tắt (không hiện trên slide): năm câu leadership phổ biến nhất, mỗi câu một cặp yếu/mạnh để thuộc.", "Hàng 1 và 2 chưa có slide riêng: kể mỗi hàng bằng một case Buổi 4, theo STAR. Hàng underperformer: nhấn 1:1 trước, dữ kiện trước, báo cấp trên sau.", "Mời phòng chọn một hàng, viết câu strong của chính mình trong 30 giây — sẽ dùng ngay ở role-play.", "Nói thêm (đã bỏ khỏi slide): câu yếu không sai về đạo đức — chúng chỉ không cho khách thấy bạn DẪN DẮT điều gì.", "Nối sang chặng F: năm phút cuối buổi phỏng vấn là của bạn."]}, {"id": "26-div-f", "section": "F · Ask Back, Common Mistakes & Role-Play", "layout": "section-divider", "accent": "rose", "num": "06", "total": "06", "time": "17 min", "slides": "6 slides", "title": "Ask Back, Common Mistakes & Role-Play", "subtitle": "The last five minutes of the interview are yours. Then ten minutes of role-play: real questions, real scores.", "takeaways": ["Five questions back that show you already think like a TL", "The **4-Fit + Trust** rubric, threshold ≥ 3.5 on every criterion", "Role-play in groups of 3 — and the answer to the opening question"], "speaker_notes": ["Nói rõ nhịp chặng: 2 phút câu hỏi ngược, 2 phút rubric, 10 phút role-play, 3 phút chốt.", "Chia nhóm 3 ngay bây giờ, trước khi sang slide sau, để không mất thời gian ở workshop.", "Nối sang slide sau: câu hỏi ngược lại khách."], "unit": "Section"}, {"id": "27-questions-back", "section": "F · Ask Back, Common Mistakes & Role-Play", "layout": "chat-mockup", "accent": "emerald", "title": "Questions to Ask Back: Pick 2–3", "mockup_title": "QUESTIONS TO ASK BACK · PICK 2-3", "mockup_lines": [{"n": "1", "text": "Three months from now, what would make you say this was the right lead?"}, {"n": "2", "text": "Where does the billing upgrade stand today, and who owns that code on your side?"}, {"n": "3", "text": "How are technical decisions made — who approves an ADR, who merges to main?"}, {"n": "4", "text": "What is the most painful part of the order flow for your users right now?"}, {"n": "5", "text": "How does the team handle incidents today — is there an on-call rotation?"}], "annotations": ["Q1 — defines success: ask Ms. Linda, then turn it into a **90-day goal**", "Q2 — shows you read the T1 context and think about **Knowledge Transfer**", "Q3 — the decision process: whose rules you will review and merge by", "Q4–5 — pain points and operations: where your first **early win** is", "Don't ask about salary, OT or remote work in this round — leave it to PM/sales"], "speaker_notes": ["Tóm tắt (không hiện trên slide): 2–3 câu hỏi ngược, mỗi câu thu về một loại thông tin cho 90 ngày đầu.", "Đọc to câu 1 và câu 3. Câu 1 hỏi Ms. Linda, câu 3 hỏi Mr. Daniel — chọn câu theo người đang ngồi đối diện.", "Nhắc: ghi lại nguyên văn câu trả lời của khách. Đó là đầu vào cho follow-up email và kế hoạch KT.", "Nối sang slide sau: rubric người quan sát sẽ dùng."]}, {"id": "28-rubric", "section": "F · Ask Back, Common Mistakes & Role-Play", "layout": "rubric-table", "accent": "slate", "title": "Rubric: 4-Fit + Trust, ≥ 3.5 on Each", "headers": ["Criterion", "1 point", "3 points", "5 points"], "rows": [{"label": "Technical", "accent": "sky", "cells": ["Textbook definition", "Did it for real, missing numbers or traps", "**Mechanism** + real incident + numbers + prevention"]}, {"label": "Solution", "accent": "violet", "cells": ["Picks tech before asking", "Has options; **trade-offs** not tied to the customer", "Asks **NFRs**, estimates, proposes for the context"]}, {"label": "Communication", "accent": "emerald", "cells": ["Rambles, no conclusion", "Clear, but one voice for everyone", "**Conclusion first**, right listener, ≤ 2 minutes"]}, {"label": "Leadership", "accent": "amber", "cells": ["All “we”, no visible role", "Has a role, little leading", "**STAR**, a clear “I”, takes responsibility"]}, {"label": "Trust", "accent": "rose", "cells": ["Overclaims; deep questions expose it", "Consistent, sometimes a bit overstated", "Corrects at once: “Let me be precise…”"]}], "speaker_notes": ["Tóm tắt (không hiện trên slide): rubric 1–5 cho bốn Fit và Trust; điểm 2 và 4 nằm giữa hai mô tả.", "Quy tắc cho observer: mỗi điểm dưới 3.5 phải kèm một câu nguyên văn candidate đã nói. Không có câu thì không trừ.", "Nhấn “không lấy trung bình” — đó chính là lý do phiếu chấm của anh Minh ở đầu buổi ghi “not yet”.", "Ngưỡng đề cử (đã bỏ khỏi slide): ≥ 3.5 ở MỖI tiêu chí, không lấy trung bình. Technical 5 không bù được Trust 2.", "Nối sang slide sau: luật chơi role-play."]}, {"id": "29-roleplay", "section": "F · Ask Back, Common Mistakes & Role-Play", "layout": "workshop", "accent": "amber", "title": "Role-Play in 3s: 7 Min Q&A, 3 Min Feedback", "instructions": ["Roles: Interviewer (Mr. Daniel or Ms. Linda) · Candidate · Observer.", "Interviewer asks: self-intro, 2 questions from section C, 1 from D, 1 from E.", "Candidate answers in English, without slides, and ends with 2 questions back.", "Observer scores with the **rubric** and writes one exact quote for each score below 3.5."], "scoring": "In class we run 1 round. The other two role rotations happen in the first week after the course.", "checklist": ["Did the interviewer dig deep at least once: “What exactly did YOU do?”", "Did the candidate give at least 2 numbers and use “I” for their own decisions?", "Does the observer have exact quotes as evidence, not scores by feeling?"], "warning": "Easy questions make a 3.5 meaningless. Ask like Mr. Daniel: “Why not…?”", "speaker_notes": ["Tóm tắt (không hiện trên slide): một vòng role-play 10 phút theo nhóm 3, chấm bằng rubric slide trước.", "Bấm T để chạy đồng hồ. Báo mốc phút thứ 7 để chuyển sang feedback. Trainer đi vòng, ưu tiên nghe câu hỏi xoáy.", "Gợi ý cho interviewer: câu Kafka / PR #142, câu “monolith or microservices for us?” và câu missed deadline.", "Hết giờ, hỏi nhanh: nhóm nào có ít nhất một tiêu chí dưới 3.5? Tiêu chí nào? Ghi lên bảng.", "Nối sang slide sau: quay lại phiếu chấm của anh Minh ở đầu buổi."]}, {"id": "30-ar-not-yet", "section": "F · Ask Back, Common Mistakes & Role-Play", "layout": "answer-reveal", "accent": "rose", "question": "Minh got all 6 Java questions right. Why is he still “not yet a Fit”?", "answer": "Not missing knowledge. Four delivery mistakes — and all four can be fixed in one week.", "why": ["**Overclaiming**: “I led the Kafka redesign” → “Let me be precise: my part was the consumer.”", "**Rambling**: four minutes, no conclusion → “Short answer: it's a proxy. Here's why.”", "**No numbers**: “much faster” → “p99 stayed under 400 ms at 21k.”", "**“We” everywhere** → “I” for your own decisions, role names for other people's parts."], "speaker_notes": ["Tóm tắt (không hiện trên slide): đóng vòng hook — bốn lỗi trình bày hay gặp nhất và câu sửa cho từng lỗi.", "So với số tay đầu buổi: thường nhiều người chọn “tiếng Anh”. Nói rõ: tiếng Anh vừa đủ nhưng có số và có “I” thắng tiếng Anh hay mà mơ hồ.", "Hỏi phòng: trong role-play vừa rồi, lỗi nào xuất hiện nhiều nhất? Thường là lỗi 3 — không có số.", "Chốt (đã bỏ khỏi slide): khách không chấm bạn biết bao nhiêu. Khách chấm họ có dám giao team cho bạn — bằng chứng nằm trong cách bạn trả lời.", "Nối sang slide sau: kế hoạch tự luyện sau khóa."]}, {"id": "31-cta-self-practice", "section": "F · Ask Back, Common Mistakes & Role-Play", "layout": "cta-final", "accent": "emerald", "title": "After the Course: 4 Weeks, Then a Real Mock", "cta_main": "Within 7 days: record your own 90-second **self-intro** and project story, listen once, cut 20%.", "cta_sub": "Every week, one role-play round in groups of 3, rotating roles, scored with today's rubric.", "optional": ["Weeks 1–2: the six section C questions, each under 60 seconds, each with one real number.", "Week 3: one 35-minute **system design** on a whiteboard, with someone asking “why not…?”.", "Week 4: official mock with the trainer — ≥ 3.5 on every criterion puts you on the shortlist."], "next_label": "After the course · ", "next_session": "Official mock interview at the end of week 4: the trainer plays Mr. Daniel and Ms. Linda, and the result goes into the **Evidence Portfolio**.", "closing_quote": "Customers don't hire people who know Java. They hire people they trust with the whole system and the whole team.", "speaker_notes": ["Tóm tắt (không hiện trên slide): một việc trong 7 ngày, lộ trình 4 tuần, mock chính thức để vào danh sách đề cử.", "Cam kết là MỘT việc: ghi âm và nghe lại. Hầu hết lỗi ở slide trước chỉ lộ ra khi tự nghe giọng mình.", "Nhắc Evidence Portfolio: 3 câu chuyện, ADR, review PR, kế hoạch KT, và điểm mock — đủ năm thứ là sẵn sàng.", "Đọc chậm câu kết — đó là one-line pitch của cả khóa. Cảm ơn lớp và dừng ở đó."]}], "lang": "en", "clean": true};
+const AC={sky:"#38bdf8",violet:"#a78bfa",emerald:"#34d399",amber:"#fbbf24",rose:"#fb7185",slate:"#94a3b8"};
+const RGB={sky:"56,189,248",violet:"167,139,250",emerald:"52,211,153",amber:"251,191,36",rose:"251,113,133",slate:"148,163,184"};
+const ANIM={"title-hero":"fadeScale","shocking-quote":"riseUp","two-column":"slideL","timeline":"fadeScale",
+"process-flow":"slideL","iceberg":"fadeScale","statistic-focus":"zoomNum","five-grid":"popIn","pyramid-5r":"riseUp",
+"r-definition":"slideR","r-definition-compare":"slideR","metric-bars":"fadeScale","role-spectrum":"slideL",
+"summary-table":"riseUp","rubric-table":"riseUp","three-columns":"popIn","case-study":"riseUp",
+"case-study-mirror":"slideL","grid-2x2":"slideR","chat-mockup":"popIn","before-after":"slideR",
+"four-grid":"popIn","workshop":"fadeScale","cta-final":"riseUp"};
+Object.assign(ANIM,{"quadrant-axes":"slideR","trust-curve":"riseUp","qa-pair":"popIn","layer-stack":"slideL","model-card":"slideR","checklist":"popIn","case-detail":"riseUp","section-divider":"slideL","question-hook":"fadeScale","answer-reveal":"riseUp","hidden-why":"popIn","plot-twist":"slideR","open-questions":"riseUp"});
+const PRI={"Cao":92,"Trung bình":62,"Thấp":36};
+const e=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/\*\*(.+?)\*\*/g,"<b class=\"tm\">$1</b>");
+const li=(a,cls="pts")=>`<ul class="${cls}">${(a||[]).map((x,i)=>`<li class="an" style="--i:${i}">${e(x)}</li>`).join("")}</ul>`;
+const hd=d=>`${d.kicker?`<div class="kicker an">${e(d.kicker)}</div>`:""}${d.title?`<h2 class="t an" style="--i:1">${e(d.title)}</h2>`:""}`;
+const ft=d=>d.footer?`<div class="foot an">${e(d.footer)}</div>`:"";
+const hlt=d=>d.highlight?`<div class="hl an">${e(d.highlight)}</div>`:"";
+const A=k=>AC[k]||AC.sky, W=(k,a)=>`rgba(${RGB[k]||RGB.sky},${a})`;
+
+const R={};
+R["title-hero"]=d=>`<div class="hero">${d.kicker?`<div class="kicker an">${e(d.kicker)}</div>`:""}
+ ${d.subtitle?`<div class="word an" style="--i:1">${e(d.subtitle)}</div>`:""}
+ <div class="huge an" style="--i:2">${e(d.title)}</div>
+ ${d.lead?`<div class="lead an" style="--i:3">${e(d.lead)}</div>`:""}
+ ${d.meta?`<div class="meta an" style="--i:4">${e(d.meta)}</div>`:""}</div>`;
+R["shocking-quote"]=d=>`${d.kicker?`<div class="kicker an">${e(d.kicker)}</div>`:""}${d.title?`<h2 class="t an" style="--i:1">${e(d.title)}</h2>`:""}
+ <div class="quotes">${(d.quotes||[]).map((q,i)=>`<div class="q an" style="--i:${i+2}">${e(q)}</div>`).join("")}</div>
+ ${d.attribution?`<div class="attr an">${e(d.attribution)}</div>`:""}`;
+const PAL=["sky","violet","emerald","amber","rose","slate"];
+const cols=(d,n)=>`${hd(d)}<div class="body"><div class="grid" style="grid-template-columns:repeat(${n},1fr)">
+ ${(d.columns||[]).map((c,i)=>{const k=c.accent||PAL[i%PAL.length];return `<div class="card an" style="--i:${i};border-top:3px solid ${A(k)}">
+   <div class="big" style="color:${A(k)};margin-bottom:9px">${e(c.title)}</div>${li(c.items)}</div>`}).join("")}
+ </div></div>${ft(d)}`;
+R["two-column"]=d=>cols(d,2); R["three-columns"]=d=>cols(d,3);
+R["timeline"]=d=>`${hd(d)}<div class="body"><div class="tl">
+ ${(d.steps||[]).map((s,i)=>`<div class="tn ${s.active?"on":""} ${s.done?"dn":""} an" style="--i:${i}"><div class="dot"></div>
+  <div class="lbl" style="${s.active?`color:${A(d.accent)}`:""}">${e(s.label)}</div>
+  <div class="big" style="font-size:15px;margin-bottom:5px">${e(s.title)}</div><div class="sm">${e(s.desc)}</div></div>`).join("")}
+ </div></div>${ft(d)}`;
+R["process-flow"]=d=>`${hd(d)}<div class="body"><div class="flow">
+ ${(d.steps||[]).map((s,i)=>`<div class="fl an" style="--i:${i}"><div class="n">${i+1}</div>
+  <div class="lbl" style="margin:2px 0 0">${e(s.label||"")}${s.time?` · ${e(s.time)}`:""}</div>
+  ${s.title?`<div class="big" style="font-size:14.5px">${e(s.title)}</div>`:""}<div class="sm">${e(s.desc)}</div></div>`).join("")}
+ </div>${hlt(d)}</div>${ft(d)}`;
+R["iceberg"]=d=>`${hd(d)}<div class="body ice">
+ <div class="lbl">${e(d.above_label||"Above the surface")}</div>${li(d.above)}
+ <div class="water"><span>WATERLINE</span></div>
+ <div class="lbl" style="color:#38bdf8">${e(d.below_label||"Below the surface")}</div>${li(d.below)}
+ ${d.punchline?`<div class="hl an" style="margin-top:16px;font-size:16px;font-weight:600">${e(d.punchline)}</div>`:""}</div>`;
+R["statistic-focus"]=d=>`${d.kicker?`<div class="kicker an">${e(d.kicker)}</div>`:""}<div class="stat">
+ <div class="num">${e(d.metric)}</div><div class="cap">${e(d.metric_label)}</div>
+ <div class="grid an" style="grid-template-columns:repeat(${Math.min(3,(d.supports||[]).length)},1fr);margin-top:8px;width:100%">
+  ${(d.supports||[]).map((s,i)=>`<div class="card an" style="--i:${i};text-align:left"><div class="txt">${e(s)}</div></div>`).join("")}</div>
+ </div>${ft(d)}`;
+const cards=(d,n)=>`${hd(d)}<div class="body"><div class="grid" style="grid-template-columns:repeat(${n},1fr)">
+ ${(d.cards||[]).map((c,i)=>{const k=c.accent||PAL[i%PAL.length];return`<div class="card an" style="--i:${i};border-left:3px solid ${A(k)}">
+  <div class="lbl" style="color:${A(k)}">${e(c.label)}</div><div class="txt">${e(c.text)}</div></div>`}).join("")}
+ </div></div>${ft(d)}`;
+R["four-grid"]=d=>cards(d,2); R["five-grid"]=d=>cards(d,3);
+R["grid-2x2"]=d=>`${hd(d)}<div class="body"><div class="grid" style="grid-template-columns:1fr 1fr">
+ ${(d.cells||[]).map((c,i)=>{const k=c.accent||PAL[i%PAL.length];return `<div class="card an" style="--i:${i};border-top:3px solid ${A(k)}">
+  <div class="big" style="margin-bottom:7px;color:${A(k)}">${e(c.title)}</div><div class="txt" style="margin-bottom:9px">${e(c.desc)}</div>${li(c.items)}</div>`}).join("")}
+ </div></div>${ft(d)}`;
+R["pyramid-5r"]=d=>`${hd(d)}<div class="body pyr">
+ <div class="apex an"><div class="lbl" style="color:var(--acc)">Top</div><div class="big" style="font-size:22px">${e(d.apex.word)}</div><div class="sm">${e(d.apex.desc)}</div></div>
+ <div class="base">${(d.base||[]).map((b,i)=>`<div class="card an" style="--i:${i};border-bottom:3px solid ${A(b.accent)}">
+  <div class="big" style="font-size:15px;color:${A(b.accent)}">${e(b.word)}</div><div class="sm">${e(b.desc)}</div></div>`).join("")}</div>
+ ${d.formula?`<div class="an" style="font:700 19px var(--mono);color:var(--acc)">${e(d.formula)}</div>`:""}
+ ${d.punchline?`<div class="an" style="font-size:16px;font-style:italic;text-align:center;max-width:900px">${e(d.punchline)}</div>`:""}</div>`;
+const rdef=(d,extra)=>`<div class="rl">${e(d.letter||"R")}</div><div class="pad" style="position:static;padding:0;display:block">
+ <div class="rwrap">${d.kicker?`<div class="kicker an">${e(d.kicker)}</div>`:""}
+ <div class="an" style="--i:1"><span style="font:700 27px var(--mono);letter-spacing:.14em;color:var(--acc)">${e(d.word)}</span></div>
+ <h2 class="t an" style="--i:2;font-size:26px">${e(d.title)}</h2>
+ <div class="card an" style="--i:3"><div class="lbl">Definition</div><div class="txt">${e(d.definition)}</div></div>
+ <div class="gold an" style="--i:4"><div class="lbl">✓ Good enough</div><div class="txt" style="font-weight:600;color:#e2e8f0">${e(d.gold_standard)}</div></div>
+ ${extra}
+ ${d.self_question?`<div class="selfq an" style="--i:7">Self-check: ${e(d.self_question)}</div>`:""}</div></div>`;
+R["r-definition"]=d=>rdef(d,`${d.warning?`<div class="dmg an" style="--i:5">${e(d.warning)}</div>`:""}
+ ${d.risks?`<div class="risk an" style="--i:6"><div class="lbl" style="color:#fb7185">Two wrong turns</div>
+  ${d.risks.map(r=>`<div class="txt" style="margin-top:4px"><b>${e(r.label)}</b> → ${e(r.effect)}</div>`).join("")}</div>`:""}`);
+R["r-definition-compare"]=d=>rdef(d,`<div class="card an" style="--i:5;padding:11px 14px"><table class="tb"><thead><tr><th></th><th>RESULT</th><th>REACH</th></tr></thead><tbody>
+ ${(d.compare||[]).map(c=>`<tr><td class="k">${e(c.aspect)}</td><td>${e(c.result)}</td><td style="color:#34d399">${e(c.reach)}</td></tr>`).join("")}</tbody></table></div>`);
+R["metric-bars"]=d=>{const MS=(d.metrics||[]),PP=["Cao","Trung bình","Thấp"];
+ return `${hd(d)}${d.note?`<div class="sm an" style="margin-top:6px;font-style:italic">${e(d.note)}</div>`:""}
+ <div class="body">
+  <div class="vbw an" style="--i:1">
+   <div class="vax">${PP.map(p=>`<i style="bottom:${PRI[p]}%">${e(p.toUpperCase())}</i>`).join("")}</div>
+   <div class="vpl">${PP.map(p=>`<span class="vgl" style="bottom:${PRI[p]}%"></span>`).join("")}
+    ${MS.map((m,i)=>`<div class="vb" style="--i:${i};height:${PRI[m.priority]||50}%;background:linear-gradient(180deg,${A(PAL[i%PAL.length])},${W(PAL[i%PAL.length],.42)})"><u style="color:${A(PAL[i%PAL.length])}">${i+1}</u><b>${e(m.priority)}</b></div>`).join("")}</div>
+  </div>
+  <div class="vlg an" style="--i:2">${MS.map((m,i)=>`<div class="vli"><i style="color:${A(PAL[i%PAL.length])}">${i+1}</i><div><span class="vlt">${e(m.label)}</span><span class="vlh">${e(m.how)}</span></div></div>`).join("")}</div>
+ ${hlt(d)}</div>`;};
+R["role-spectrum"]=d=>`${d.kicker?`<div class="kicker an">${e(d.kicker)}</div>`:""}
+ <div class="an" style="--i:1"><span style="font:700 15px var(--mono);letter-spacing:.2em;color:var(--acc)">${e(d.word||"")}</span></div>
+ <h2 class="t an" style="--i:2">${e(d.title)}</h2>${d.definition?`<div class="sub an" style="--i:3">${e(d.definition)}</div>`:""}
+ <div class="body"><div class="spec">${(d.spectrum||[]).map((s,i)=>`<div class="step an" style="--i:${i};background:${W(d.accent,.05+i*.05)};border-color:${W(d.accent,.2+i*.14)};min-height:${152+i*26}px">
+  <div class="n">${e(s.step)}</div><div class="nm">${e(s.label)}</div><div class="sm">${e(s.sign)}</div>
+  <div class="sm" style="margin-top:auto;color:${A(d.accent)};opacity:.9">👁 ${e(s.next)}</div></div>`).join("")}</div>
+ ${d.self_question?`<div class="selfq an">${e(d.self_question)}</div>`:""}</div>
+ ${d.punchline?`<div class="foot an" style="font-size:15px;color:#e2e8f0;font-weight:600">${e(d.punchline)}</div>`:""}`;
+const tbl=d=>`${hd(d)}<div class="body"><table class="tb an"><thead><tr>${(d.headers||[]).map(h=>`<th>${e(h)}</th>`).join("")}</tr></thead>
+ <tbody>${(d.rows||[]).map((r,i)=>`<tr class="an" style="--i:${i}"><td class="k" style="color:${A(r.accent||PAL[i%PAL.length])}">${e(r.label)}</td>${(r.cells||[]).map(c=>`<td>${e(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${ft(d)}`;
+R["summary-table"]=tbl; R["rubric-table"]=tbl;
+const cs=(d,mir)=>`<div class="cs"><div class="csh an">${d.kicker?`<span class="lbl" style="margin:0">${e(d.kicker)}</span>`:""}</div>
+ <div class="csh an" style="--i:1"><div class="formula">${e(d.formula)}</div><span class="chip">${e(d.label)}</span></div>
+ <div class="card an" style="--i:2"><div class="lbl">1 · Scenario</div><div class="txt">${e(d.scenario)}</div></div>
+ <div class="an" style="--i:3"><div class="lbl">2 · What the customer thinks</div><div class="bub">${e(d.customer_thought)}</div></div>
+ <div class="dmg an" style="--i:4"><b>Damage:</b> ${e(d.damage)}</div>
+ <div class="esc an" style="--i:5"><div class="lbl" style="color:#34d399">3 · Way out</div>${li(d.escape)}</div></div>`;
+R["case-study"]=d=>cs(d,0); R["case-study-mirror"]=d=>cs(d,1);
+R["chat-mockup"]=d=>`${hd(d)}<div class="body"><div class="chat an">
+ <div class="hd">${e(d.mockup_title)}</div>
+ ${(d.mockup_lines||[]).map((l,i)=>`<div class="ln an" style="--i:${i}"><b>${e(l.n)}</b><span>${e(l.text)}</span></div>`).join("")}</div>
+ <ul class="ann">${(d.annotations||[]).map((a,i)=>`<li class="an" style="--i:${i}">${e(a)}</li>`).join("")}</ul></div>`;
+R["before-after"]=d=>`${d.kicker?`<div class="kicker an">${e(d.kicker)}</div>`:""}<h2 class="t an" style="--i:1">${e(d.title)}</h2>
+ ${d.formula?`<div class="an" style="--i:2;font:700 17px var(--mono);color:var(--acc);margin-top:7px">${e(d.formula)}</div>`:""}
+ <div class="body"><div class="ba">${[["before","rose"],["after","emerald"]].map(([k,c],i)=>{const s=d[k];if(!s)return"";return`
+  <div class="side an" style="--i:${i};border-color:${W(c,.34)};background:rgba(${RGB[c]},.07)">
+   <div class="lbl" style="color:${A(c)}">${e(s.label)}</div><div class="big">${e(s.title)}</div>${li(s.points)}
+   <div class="diag">${e(s.diagnosis)}</div><div class="sm" style="color:${A(c)}">→ ${e(s.fix)}</div></div>`}).join("")}</div>
+ ${d.punchline?`<div class="hl an" style="font-size:16px;font-weight:600">${e(d.punchline)}</div>`:""}</div>`;
+R["workshop"]=d=>`${hd(d)}<div class="body wk">
+ <div class="card an"><div class="lbl">Tasks</div>${li(d.instructions)}
+  ${d.scoring?`<div class="diag" style="margin-top:11px">${e(d.scoring)}</div>`:""}</div>
+ <div style="display:flex;flex-direction:column;gap:12px">
+  <div class="card an" style="--i:1;text-align:center"><div class="lbl">Timer — press T</div><div class="timer" id="wkt">--:--</div></div>
+  <div class="esc an" style="--i:2"><div class="lbl" style="color:#34d399">Self-check</div>${li(d.checklist)}</div>
+  ${d.warning?`<div class="dmg an" style="--i:3">${e(d.warning)}</div>`:""}</div></div>`;
+R["cta-final"]=d=>`${d.kicker?`<div class="kicker an">${e(d.kicker)}</div>`:""}<h2 class="t an" style="--i:1">${e(d.title)}</h2>
+ <div class="cta"><div class="ctam an" style="--i:2">${e(d.cta_main)}</div>
+ ${d.cta_sub?`<div class="txt an" style="--i:3">${e(d.cta_sub)}</div>`:""}
+ ${d.optional?`<div class="an" style="--i:4"><div class="lbl">Optional</div>${li(d.optional)}</div>`:""}
+ ${d.next_session?`<div class="nxt an" style="--i:5"><b style="color:var(--acc)">${e(d.next_label||"Next session · ")}</b>${e(d.next_session)}</div>`:""}
+ ${d.closing_quote?`<div class="close an" style="--i:6">"${e(d.closing_quote)}"</div>`:""}</div>`;
+
+/* ===== layout mở rộng (buổi 4-6) ===== */
+R["quadrant-axes"]=d=>`${hd(d)}<div class="body"><div class="qwrap">
+ <div class="qy">${e(d.y_label||"")}</div>
+ <div class="qgrid">${(d.quadrants||[]).map((q,i)=>{const k=q.accent||PAL[i%PAL.length];return`<div class="qc an" style="--i:${i};border-top:3px solid ${A(k)};background:${W(k,.07)}">
+  <div class="qk" style="color:${A(k)}">${e(q.label)}</div>
+  <div class="qt">${e(q.title)}</div>
+  <div class="qd">${e(q.desc)}</div>
+  ${q.case?`<div class="qcase">${e(q.case)}</div>`:""}</div>`}).join("")}</div>
+ <div></div><div class="qx">${e(d.x_label||"")}</div>
+ </div>${hlt(d)}</div>${ft(d)}`;
+
+R["trust-curve"]=d=>{const p=d.points||[],n=Math.max(1,p.length-1),W0=1000,H0=200,
+ X=i=>52+i*((W0-84)/n), Y=v=>H0-22-(Math.max(0,Math.min(100,v))/100)*(H0-52),
+ line=p.map((q,i)=>`${X(i)},${Y(q.level)}`).join(" "),
+ area=`52,${H0-22} ${line} ${X(n)},${H0-22}`, c=A(d.accent||"sky");
+ return `${hd(d)}<div class="body"><div class="tcwrap">
+ <svg class="tcsvg an" viewBox="0 0 ${W0} ${H0}" role="img">
+  <defs><linearGradient id="tcg" x1="0" y1="0" x2="0" y2="1">
+   <stop offset="0%" stop-color="${c}" stop-opacity="0.34"/><stop offset="100%" stop-color="${c}" stop-opacity="0.02"/></linearGradient></defs>
+  <line x1="52" y1="${H0-22}" x2="${W0-32}" y2="${H0-22}" stroke="rgba(148,163,184,.28)" stroke-width="1"/>
+  <line x1="52" y1="14" x2="52" y2="${H0-22}" stroke="rgba(148,163,184,.28)" stroke-width="1"/>
+  <text x="6" y="26">HIGH</text><text x="6" y="${H0-26}">LOW</text>
+  <polygon points="${area}" fill="url(#tcg)"/>
+  <polyline points="${line}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  ${p.map((q,i)=>`<circle cx="${X(i)}" cy="${Y(q.level)}" r="${q.mark?6.5:4.5}" fill="${q.mark?c:"#0b1120"}" stroke="${c}" stroke-width="2.5"/>
+   <text x="${X(i)}" y="${H0-6}" text-anchor="${i===0?"start":i===n?"end":"middle"}">${e(q.label)}</text>`).join("")}
+ </svg>
+ <div class="tcnotes" style="grid-template-columns:repeat(${Math.min(4,(d.notes||[]).length)||1},1fr)">
+  ${(d.notes||[]).map((q,i)=>`<div class="tcn an" style="--i:${i}"><b>${e(q.label)}</b><span>${e(q.text)}</span></div>`).join("")}</div>
+ </div>${hlt(d)}</div>${ft(d)}`};
+
+R["qa-pair"]=d=>`${hd(d)}<div class="body"><div class="qa">
+ <div class="qaq an"><b>${e(d.q_label||"Question")}</b>${e(d.question)}</div>
+ <div class="qacols">${[["weak","rose"],["strong","emerald"]].map(([kk,cc],i)=>{const s=d[kk];if(!s)return"";
+  return`<div class="qas an" style="--i:${i+1};border-color:${W(cc,.34)};background:${W(cc,.07)}">
+   <div class="lbl" style="color:${A(cc)};margin:0">${e(s.label)}</div>
+   <div class="qat">"${e(s.text)}"</div>
+   <div class="qaw">${e(s.why)}</div></div>`}).join("")}</div>
+ ${d.punchline?`<div class="hl an" style="font-size:15.5px;font-weight:600;margin:0">${e(d.punchline)}</div>`:""}
+ </div></div>${ft(d)}`;
+
+R["layer-stack"]=d=>`${hd(d)}<div class="body"><div class="ls">
+ ${(d.layers||[]).map((l,i)=>{const k=l.accent||PAL[i%PAL.length];return`<div class="lsr an" style="--i:${i}">
+  <div class="lsn" style="background:${W(k,.16)};color:${A(k)};border:1px solid ${W(k,.34)}">${e(l.n||i+1)}</div>
+  <div class="lsb" style="border-left:3px solid ${A(k)};background:${W(k,.06)}">
+   <div class="lst">${e(l.title)}</div><div class="lsd">${e(l.desc)}</div>
+   ${l.question?`<div class="lsq">${e(l.question)}</div>`:""}</div></div>`}).join("")}
+ </div>${hlt(d)}</div>${ft(d)}`;
+
+R["model-card"]=d=>`${d.kicker?`<div class="kicker an">${e(d.kicker)}</div>`:""}
+ <div class="an" style="--i:1;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap">
+  <span class="mcbadge">${e(d.word||"")}</span><h2 class="t" style="font-size:29px">${e(d.title)}</h2></div>
+ <div class="body"><div class="mc">
+  <div class="mcl">
+   <div class="card an" style="--i:2"><div class="lbl">When to use</div><div class="txt">${e(d.when_to_use)}</div></div>
+   <div class="hl an" style="--i:3;margin:0"><b>Core rule:</b> ${e(d.principle)}</div>
+   ${d.risk?`<div class="dmg an" style="--i:4"><b>Typical mistake:</b> ${e(d.risk)}</div>`:""}
+   ${d.self_question?`<div class="selfq an" style="--i:5">${e(d.self_question)}</div>`:""}</div>
+  <div class="mcr"><div class="lbl an" style="margin:0">Concrete actions</div>
+   ${(d.actions||[]).map((a,i)=>`<div class="mca an" style="--i:${i+2}"><b>${e(a.when)}</b><span>${e(a.do)}</span></div>`).join("")}
+   ${d.guardrail?`<div class="esc an"><div class="lbl" style="color:#34d399">Guardrail</div><div class="txt">${e(d.guardrail)}</div></div>`:""}</div>
+ </div></div>${ft(d)}`;
+
+R["checklist"]=d=>`${hd(d)}<div class="body"><div class="cl" style="grid-template-columns:repeat(${(d.groups||[]).length||1},1fr)">
+ ${(d.groups||[]).map((g,i)=>{const k=g.accent||PAL[i%PAL.length];return`<div class="clg an" style="--i:${i};border-top:3px solid ${A(k)}">
+  <div class="lbl" style="color:${A(k)};margin:0">${e(g.label)}</div>
+  ${(g.items||[]).map(it=>`<label class="cli"><i></i><span>${e(it)}</span></label>`).join("")}</div>`}).join("")}
+ </div>${hlt(d)}</div>${ft(d)}`;
+
+R["case-detail"]=d=>`${d.kicker?`<div class="kicker an">${e(d.kicker)}</div>`:""}
+ <div class="an" style="--i:1;display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin-bottom:2px">
+  <span class="formula" style="font-size:21px">${e(d.formula||"")}</span>
+  <span class="chip">${e(d.label||"")}</span></div>
+ <div class="body" style="margin-top:12px"><div class="cdwrap">
+  <div class="cdtop">
+   <div class="cdcol">
+    <div class="lbl an" style="margin:0">1 · What is happening</div>
+    <div class="cdstory an" style="--i:2">${(d.story||[]).map((x,i)=>`<div class="cdst"><i>${i+1}</i><span>${e(x)}</span></div>`).join("")}</div>
+   </div>
+   <div class="cdcol">
+    <div class="lbl an" style="margin:0">2 · Signals</div>
+    <div class="cdsig an" style="--i:3">${(d.signals||[]).map(x=>`<div class="s">${e(x)}</div>`).join("")}</div>
+    ${d.customer_thought?`<div class="bub an" style="--i:4;font-size:14.5px;padding:11px 15px">${e(d.customer_thought)}</div>`:""}
+   </div>
+  </div>
+  ${d.damage?`<div class="dmg an" style="--i:5"><b>Damage if ignored: </b>${e(d.damage)}</div>`:""}
+  ${d.diagnosis?`<div class="cddiag an" style="--i:6">
+   <div class="cdd" style="background:${W(d.accent||"rose",.1)};border:1px solid ${W(d.accent||"rose",.32)}">
+    <div class="lbl" style="color:${A(d.accent||"rose")};margin:0">3 · Diagnosis</div>
+    <div class="t">${e(d.diagnosis.letters)}</div></div>
+   <div class="cdd" style="background:rgba(251,191,36,.09);border:1px solid rgba(251,191,36,.3)">
+    <div class="lbl" style="color:#fbbf24;margin:0">4 · Customer concern</div>
+    <div class="t">${e(d.diagnosis.motive)}</div></div></div>`:""}
+ </div></div>${ft(d)}`;
+
+/* ---- vòng 5: phân chặng, hook hỏi-đáp, tình huống ---- */
+R["section-divider"]=d=>`<div class="sdv">
+ <div class="sdn an"><div class="nn">${e(d.num||"")}</div><div class="tot">${e(d.unit||"Section")} ${e(d.num||"")} / ${e(d.total||"6")}</div></div>
+ <div class="sdr">
+  ${d.kicker?`<div class="kicker an" style="margin:0">${e(d.kicker)}</div>`:""}
+  <div class="st an" style="--i:1">${e(d.title||"")}</div>
+  ${d.subtitle?`<div class="ss an" style="--i:2">${e(d.subtitle)}</div>`:""}
+  ${(d.takeaways||[]).length?`<div class="sdtk an" style="--i:3">${(d.takeaways||[]).map(x=>`<div>${e(x)}</div>`).join("")}</div>`:""}
+  <div class="sdmeta an" style="--i:4">${d.time?`<span class="chip">${e(d.time)}</span>`:""}${d.slides?`<span class="chip">${e(d.slides)}</span>`:""}</div>
+ </div></div>`;
+
+R["question-hook"]=d=>`<div class="qh">
+ <div class="qhtop an">${d.kicker?`<div class="kicker" style="margin:0">${e(d.kicker)}</div>`:""}<div class="qmark">?</div></div>
+ <div class="qhmain">
+  <div class="qq an" style="--i:1">${e(d.question||"")}</div>
+  ${d.context?`<div class="qctx an" style="--i:2">${e(d.context)}</div>`:""}
+  ${(d.options||[]).length?`<div class="qhopt an" style="--i:3">${(d.options||[]).map(x=>`<span>${e(x)}</span>`).join("")}</div>`:""}
+ </div>
+ <div class="qhnext an" style="--i:4;margin-top:0">${e(d.next_hint||"Answer on the next slide")}</div></div>`;
+
+R["answer-reveal"]=d=>`${d.kicker?`<div class="kicker an">${e(d.kicker)}</div>`:""}
+ <div class="body" style="margin-top:10px"><div class="ar">
+  ${d.question?`<div class="arq an">${e(d.question)}</div>`:""}
+  <div class="ara an" style="--i:1">${e(d.answer||"")}</div>
+  ${(d.why||[]).length?`<div class="arw an" style="--i:2">${(d.why||[]).map((x,i)=>`<div class="w"><i>${i+1}</i><span>${e(x)}</span></div>`).join("")}</div>`:""}
+  ${d.takeaway?`<div class="hl an" style="--i:3;margin-top:2px">${e(d.takeaway)}</div>`:""}
+ </div></div>${ft(d)}`;
+
+R["hidden-why"]=d=>`${hd(d)}<div class="body"><div class="hw">
+ <div class="hwp an"><b>${e(d.practice_label||"Common practice")}</b><span>${e(d.practice||"")}</span></div>
+ <div class="hwcols">
+  <div class="hwc an" style="--i:1;border-color:rgba(148,163,184,.28)">
+   <div class="h" style="color:var(--dim)">${e((d.assumed&&d.assumed.label)||"What people assume")}</div>
+   <div class="b">${e((d.assumed&&d.assumed.text)||"")}</div></div>
+  <div class="hwar an" style="--i:2">&rarr;</div>
+  <div class="hwc an" style="--i:3;border-color:var(--accB);background:var(--accW)">
+   <div class="h" style="color:var(--acc)">${e((d.actual&&d.actual.label)||"What it actually does")}</div>
+   <div class="b">${e((d.actual&&d.actual.text)||"")}</div></div>
+ </div>
+ ${d.implication?`<div class="hl an" style="--i:4;margin-top:2px">${e(d.implication)}</div>`:""}
+</div></div>${ft(d)}`;
+
+R["plot-twist"]=d=>`${hd(d)}<div class="body"><div class="pt">
+ <div class="ptl">
+  <div class="lbl an" style="margin:0">${e(d.setup_label||"What happened")}</div>
+  ${(d.setup||[]).map((x,i)=>`<div class="ptst an" style="--i:${i+1}"><i>${i+1}</i><span>${e(x)}</span></div>`).join("")}
+ </div>
+ <div class="ptr">
+  <div class="pttw an" style="--i:4"><b>${e(d.twist_label||"The twist")}</b><span>${e(d.twist||"")}</span></div>
+  ${d.said?`<div class="ptsay an" style="--i:5">${e(d.said)}</div>`:""}
+  ${d.r_tag?`<div class="an" style="--i:6"><span class="chip">${e(d.r_tag)}</span></div>`:""}
+ </div></div>
+ ${d.question?`<div class="hl an" style="--i:7">${e(d.question)}</div>`:""}
+</div>${ft(d)}`;
+
+R["open-questions"]=d=>`${hd(d)}<div class="body"><div class="oq">
+ ${(d.questions||[]).map((q,i)=>`<div class="oqi an" style="--i:${i}"><i>${String(i+1).padStart(2,"0")}</i>
+  <div><div class="q">${e(q.q)}</div>${q.hint?`<div class="h">${e(q.hint)}</div>`:""}</div></div>`).join("")}
+</div></div>${ft(d)}`;
+
+
+Object.assign(ANIM,{"freq-timeline":"slideL","info-flow":"popIn"});
+
+R["freq-timeline"]=d=>`${hd(d)}<div class="body"><div class="ft">
+ ${(d.periods||[]).length?`<div class="ftw"><div></div><div class="ftx">${(d.periods||[]).map(p=>`<span>${e(p)}</span>`).join("")}</div><div></div></div>`:""}
+ ${(d.tracks||[]).map((t,i)=>{const k=t.accent||d.accent||"sky";return `<div class="ftw an" style="--i:${i}">
+  <div class="ftl"><b style="color:${A(k)}">${e(t.label)}</b>${t.sub?`<span>${e(t.sub)}</span>`:""}</div>
+  <div class="ftd">${(t.marks||[]).map(m=>`<i class="m${m}" style="${m?`background:linear-gradient(180deg,${A(k)},${W(k,.55)})`:""}"></i>`).join("")}</div>
+  <div class="ftv" style="border-left-color:${W(k,.45)}">${e(t.verdict)}</div>
+ </div>`}).join("")}
+ </div>${hlt(d)}</div>${ft(d)}`;
+
+R["info-flow"]=d=>`${hd(d)}<div class="body"><div class="ifl">
+ <div class="iflh"><span>${e(d.left_label||"YOU")}</span><span></span><span>${e(d.right_label||"CUSTOMER")}</span></div>
+ ${(d.flows||[]).map((f,i)=>{const k=f.accent||d.accent||"sky",dir=(f.dir==="left")?"l":"r";
+  const L=dir==="r"?f.from:f.to, Rr=dir==="r"?f.to:f.from;
+  return `<div class="iflr an" style="--i:${i}">
+   <div class="ifb${dir==="l"?" dim":""}"><b>${e((L||{}).title||"")}</b><span>${e((L||{}).text||"")}</span></div>
+   <div class="ifa ${dir}" style="color:${A(k)}"><div class="lb" style="color:${A(k)}">${e(f.label||"")}</div>
+    <div class="ln" style="background:linear-gradient(${dir==="r"?"90deg":"270deg"},${W(k,.15)},${A(k)})"></div></div>
+   <div class="ifb${dir==="r"?"":" dim"}"><b>${e((Rr||{}).title||"")}</b><span>${e((Rr||{}).text||"")}</span></div>
+  </div>`}).join("")}
+ ${d.ratio?`<div class="ifbar an"><div class="tr">
+   <i style="width:${d.ratio.push}%;background:linear-gradient(90deg,${A("emerald")},${W("emerald",.6)})">${e(d.ratio.push_label||"")}</i>
+   <i style="width:${100-d.ratio.push}%;background:linear-gradient(90deg,${W("rose",.55)},${A("rose")});color:#0b1120">${e(d.ratio.pull_label||"")}</i>
+ </div></div>`:""}
+ </div>${hlt(d)}</div>${ft(d)}`;
+
+
+/* ===== layout Java: code-diff / code-block ===== */
+Object.assign(ANIM,{"code-diff":"slideR","code-block":"slideL"});
+const KW=/\b(public|private|protected|static|final|class|record|sealed|permits|interface|enum|void|return|new|if|else|for|while|try|catch|finally|throw|throws|synchronized|volatile|var|null|true|false|this|extends|implements|import|package|switch|case|default|yield|instanceof|int|long|boolean|double|String)\b/;
+const ec=x=>String(x==null?"":x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function hlJava(src){
+ const re=/((?<![:"\w])\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*")|(@[A-Za-z]+)|\b(\d+[LlDdFf]?)\b|\b([A-Za-z_]\w*)\b/g;
+ let out="",last=0,m;
+ while((m=re.exec(src))){out+=ec(src.slice(last,m.index));
+  if(m[1])out+=`<span class="cm">${ec(m[1])}</span>`;
+  else if(m[2])out+=`<span class="st">${ec(m[2])}</span>`;
+  else if(m[3])out+=`<span class="an2">${ec(m[3])}</span>`;
+  else if(m[4])out+=`<span class="nu">${ec(m[4])}</span>`;
+  else if(KW.test(m[5])&&m[5].match(KW)[0]===m[5])out+=`<span class="kw">${ec(m[5])}</span>`;
+  else out+=ec(m[5]);
+  last=re.lastIndex;}
+ return out+ec(src.slice(last));}
+const codePre=(code,mark)=>{const M=new Set(mark||[]);return `<pre>${String(code||"").split("\n").map((ln,i)=>`<span class="l${M.has(i+1)?" mk":""}">${hlJava(ln)||" "}</span>`).join("")}</pre>`;};
+const cpan=(s,cls,col)=>s?`<div class="cpan ${cls} an" style="--i:${cls==="good"?2:1}">
+ <div class="ch" style="color:${A(col)}">${e(s.label||"")}${s.file?`<span>${e(s.file)}</span>`:""}</div>
+ ${codePre(s.code,s.mark)}${s.note?`<div class="cn">${e(s.note)}</div>`:""}</div>`:"";
+R["arch-map"]=d=>`${hd(d)}<div class="body"><div class="am">
+ ${(d.lanes||[]).map((l,i)=>{const k=l.accent||PAL[i%PAL.length];return `<div class="amr an" style="--i:${i}">
+  <div class="aml" style="background:${W(k,.12)};border:1px solid ${W(k,.34)};color:${A(k)}">${e(l.label)}${l.sub?`<span>${e(l.sub)}</span>`:""}</div>
+  <div class="amn">${(l.nodes||[]).map(n=>`<div class="amb" style="border-top:3px solid ${A(k)}"><b>${e(n.name)}</b>${n.desc?`<span>${e(n.desc)}</span>`:""}</div>`).join("")}</div></div>`}).join("")}
+ </div>${hlt(d)}</div>${ft(d)}`;
+Object.assign(ANIM,{"arch-map":"riseUp"});
+R["code-diff"]=d=>`${hd(d)}<div class="body"><div class="cdf">${cpan(d.before,"bad","rose")}${cpan(d.after,"good","emerald")}</div>${hlt(d)}</div>${ft(d)}`;
+R["code-block"]=d=>`${hd(d)}<div class="body"><div class="cbk">
+ ${cpan({label:d.code_label||"Code",file:d.file,code:d.code,mark:d.mark},"mid","amber")}
+ <div class="cbc">${(d.callouts||[]).map((c,i)=>{const k=c.accent||PAL[i%PAL.length];return `<div class="cbi an" style="--i:${i+2}"><i style="background:${A(k)}">${e(c.n||i+1)}</i><div><b style="color:${A(k)}">${e(c.title||"")}</b><span>${e(c.text||"")}</span></div></div>`}).join("")}</div>
+ </div>${hlt(d)}</div>${ft(d)}`;
+
+let cur=0,tSec=0,tH=null;
+const S=DECK.slides, pad=document.getElementById("pad"), slide=document.getElementById("slide");
+const SEC=[...new Set(S.map(s=>s.section||""))];
+function draw(){
+  const d=S[cur], k=d.accent||"sky";
+  slide.style.setProperty("--acc",A(k));
+  slide.style.setProperty("--accW",W(k,.13));
+  slide.style.setProperty("--accB",W(k,.34));
+  slide.style.setProperty("--emW","rgba(52,211,153,.1)");
+  slide.style.setProperty("--emB","rgba(52,211,153,.32)");
+  slide.style.setProperty("--glow",W(k,.15));
+  pad.style.setProperty("--anim",ANIM[d.layout]||"fadeScale");
+  pad.innerHTML=(R[d.layout]||tbl)(d);
+  const si=SEC.indexOf(d.section||"")+1;
+  document.getElementById("cnt").textContent=(si&&!DECK.clean?((DECK.cnt_label||"Section")+" "+si+"/"+SEC.length+"  ·  "):"")+(cur+1)+" / "+S.length;
+  document.getElementById("prog").style.width=((cur+1)/S.length*100)+"%";
+  document.getElementById("sess").textContent=DECK.series_short+" · Session "+DECK.session+"/"+DECK.sessions_total+" — "+String(d.section||DECK.session_title).replace(/^\s*\d+\s*·\s*/,"");
+  document.getElementById("nlist").innerHTML=(d.speaker_notes||[]).map(n=>`<li>${e(n)}</li>`).join("");
+  bgSync(d,k);autofit();navSync();
+}
+function go(n){cur=Math.max(0,Math.min(S.length-1,n));draw();location.hash=cur+1}
+/* Khung thiết kế 1760x990 nhưng LUÔN phủ kín màn hình: giãn canvas theo tỉ lệ
+   màn hình rồi scale cho khít, không chừa viền, không lệch. */
+function fit(){const s=Math.min(innerWidth/1760,innerHeight/990);
+  slide.style.width=(innerWidth/s)+"px";slide.style.height=(innerHeight/s)+"px";
+  slide.style.transform="scale("+s+")";
+  if(typeof autofit==="function"&&typeof cur==="number") autofit();}
+function tick(){tSec++;const m=String(Math.floor(tSec/60)).padStart(2,"0"),x=String(tSec%60).padStart(2,"0");
+  document.getElementById("clk").textContent=m+":"+x;const w=document.getElementById("wkt");if(w)w.textContent=m+":"+x}
+addEventListener("keydown",ev=>{
+  const K=ev.key;
+  if(K==="ArrowRight"||K===" "||K==="PageDown"){ev.preventDefault();go(cur+1)}
+  else if(K==="ArrowLeft"||K==="PageUp")go(cur-1);
+  else if(K==="Home")go(0); else if(K==="End")go(S.length-1);
+  else if(K==="n"||K==="N"){const n=document.getElementById("notes");n.style.display=n.style.display==="block"?"none":"block"}
+  else if(K==="g"||K==="G"){const o=document.getElementById("ov");o.style.display=o.style.display==="block"?"none":"block"}
+  else if(K==="t"||K==="T"){const c=document.getElementById("clk");
+    if(tH){clearInterval(tH);tH=null;c.style.display="none";tSec=0}else{c.style.display="inline";tH=setInterval(tick,1000)}}
+  else if(K==="f"||K==="F"){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+  else if(K==="Escape"){document.getElementById("ov").style.display="none";document.getElementById("notes").style.display="none"}
+});
+document.getElementById("ovg").innerHTML=S.map((s,i)=>`<div class="th" data-i="${i}"><b>${String(i+1).padStart(2,"0")} · ${e(s.layout)}</b><span>${e(s.title||s.question||s.answer||s.word||s.label||s.formula||s.metric_label||"—")}</span></div>`).join("");
+document.getElementById("ovg").addEventListener("click",ev=>{const t=ev.target.closest(".th");if(t){go(+t.dataset.i);document.getElementById("ov").style.display="none"}});
+pad.addEventListener("click",ev=>{const c=ev.target.closest(".cli");if(c)c.classList.toggle("on")});
+addEventListener("resize",fit);
+
+/* ===================== THANH ĐIỀU HƯỚNG SKELETON ===================== */
+const RAIL=document.getElementById("rail");
+const NAV=[];
+/* Bỏ tiền tố đánh số có sẵn trong tên phần/mục ("1 · ", "A · ", "2.3 — ")
+   để tiêu đề trên thanh nav khớp với số của thanh, không bị lặp hai lần. */
+function navTitle(t){
+  return String(t||"").replace(/^\s*(?:[0-9]+(?:\.[0-9]+)*|[A-HＡ-Ｈ])\s*[·.\-–—:)]\s*/,"").trim();
+}
+function slideTitle(s){
+  return navTitle(s.title||s.word||s.label||s.question||s.answer||s.metric_label||"");
+}
+(function buildNav(){
+  const useParts=S.some(s=>s.part);
+  let pn=0,sn=0,i3=0,lastP=null,lastS=null,curSec="";
+  S.forEach((s,i)=>{
+    const P=useParts?(s.part||""):(s.section||"");
+    const SEC=useParts?(s.section||""):null;
+    if(P!==lastP){ lastP=P; lastS=null; pn++; sn=0; i3=0; curSec=navTitle(P);
+      NAV.push({level:1,num:String(pn),title:navTitle(P),slide:i}); }
+    if(useParts){
+      if(SEC!==lastS){ lastS=SEC; sn++; i3=0; curSec=navTitle(SEC);
+        NAV.push({level:2,num:pn+"."+sn,title:navTitle(SEC),slide:i}); }
+      i3++;
+      NAV.push({level:3,num:pn+"."+sn+"."+i3,short:"",title:curSec,sub:slideTitle(s),slide:i});
+    }else{
+      sn++;
+      NAV.push({level:2,num:pn+"."+sn,short:String(sn),title:curSec,sub:slideTitle(s),slide:i});
+    }
+  });
+  RAIL.innerHTML=NAV.map((n,k)=>`<div class="nv l${n.level}" data-k="${k}" data-i="${n.slide}"
+     ><div class="cc">${e(n.short===""?"":(n.short||n.num))}</div></div>`).join("");
+  RAIL.addEventListener("click",ev=>{const t=ev.target.closest(".nv");if(t)go(+t.dataset.i)});
+  const TIP=document.getElementById("railtip");
+  RAIL.addEventListener("mousemove",ev=>{
+    const t=ev.target.closest(".nv");
+    if(!t){ TIP.classList.remove("sh"); return; }
+    const n=NAV[+t.dataset.k]; if(!n) return;
+    TIP.innerHTML=`<div class="tw"><b>${e(n.num)}</b><span class="tt">${e(n.title)}</span></div>`
+      +(n.sub?`<span class="ts">${e(n.sub)}</span>`:"");
+    TIP.classList.add("sh");
+    const r=t.getBoundingClientRect();
+    let y=r.top+r.height/2-TIP.offsetHeight/2;
+    y=Math.max(10,Math.min(innerHeight-TIP.offsetHeight-10,y));
+    TIP.style.top=y+"px";
+  });
+  RAIL.addEventListener("mouseleave",()=>TIP.classList.remove("sh"));
+})();
+function navSync(){
+  const items=RAIL.children;
+  let onK=-1;
+  for(let k=0;k<NAV.length;k++){ if(NAV[k].slide===cur && (onK<0||NAV[k].level>NAV[onK].level)) onK=k; }
+  for(let k=0;k<items.length;k++){
+    const el=items[k], n=NAV[k];
+    el.classList.remove("on","anc");
+    if(k===onK){ el.classList.add("on"); continue; }
+    if(onK>=0 && k<onK && n.level<NAV[onK].level){
+      let ok=true;
+      for(let j=k+1;j<onK;j++){ if(NAV[j].level<=n.level){ ok=false; break; } }
+      if(ok) el.classList.add("anc");
+    }
+  }
+  const act=items[onK];
+  if(act){ const r=act.getBoundingClientRect(), rr=RAIL.getBoundingClientRect();
+    if(r.top<rr.top+46||r.bottom>rr.bottom-46) act.scrollIntoView({block:"center",behavior:"smooth"}); }
+}
+
+/* ===================== NỀN ĐỘNG ===================== */
+const HERO=["title-hero","section-divider","shocking-quote","statistic-focus","question-hook","cta-final","answer-reveal"];
+const CALM=["summary-table","rubric-table","checklist","chat-mockup","five-grid","four-grid"];
+function bgSync(d,k){
+  slide.style.setProperty("--orbA",W(k,.30));
+  slide.style.setProperty("--orbB",W(k==="sky"?"violet":"sky",.22));
+  slide.classList.toggle("hero",HERO.indexOf(d.layout)>=0);
+  slide.classList.toggle("calm",CALM.indexOf(d.layout)>=0);
+}
+
+/* ===================== TỰ CO KHI TRÀN ===================== */
+const CHK={am:1,amr:1,amn:1,amb:1,cdf:1,cpan:1,cbk:1,cbc:1,cbi:1,body:1,grid:1,bars:1,spec:1,flow:1,ls:1,cl:1,clg:1,ba:1,side:1,qa:1,qacols:1,qas:1,mc:1,mcl:1,mcr:1,cs:1,wk:1,pyr:1,base:1,quotes:1,ice:1,ftw:1,ftv:1,ifl:1,iflr:1,ifb:1,tcnotes:1,tcwrap:1,ann:1,chat:1,qwrap:1,qgrid:1,qc:1,cdwrap:1,vbw:1,vpl:1,vlg:1,vli:1,cdtop:1,cdcol:1,oq:1,pt:1,ptl:1,ptr:1,hw:1,hwcols:1,hwc:1,ar:1,arw:1,rwrap:1,hero:1,cta:1,sdr:1,card:1,step:1,fl:1,lsb:1,tn:1};
+/* Chromium tính dư đúng một "gap" khi đo scrollHeight của grid/flex có gap,
+   nên bỏ qua sai số dưới ngưỡng dưới đây thay vì thu nhỏ chữ vô ích. */
+const TOLH=26, TOLW=48;
+function ovAmt(){
+  let m = pad.scrollHeight-pad.clientHeight-TOLH;
+  const els=pad.querySelectorAll("*");
+  for(let x=0;x<els.length;x++){
+    const el=els[x], c=(((el.getAttribute&&el.getAttribute("class"))||"")+"").split(" ")[0];
+    if(CHK[c]){
+      const dh=el.scrollHeight-el.clientHeight-TOLH, dw=el.scrollWidth-el.clientWidth-TOLW;
+      if(dh>m)m=dh; if(dw>m)m=dw;
+    }
+  }
+  return m>0?m:0;
+}
+function autofit(){
+  const steps=[1,.95,.9,.86,.82,.78,.74,.7];
+  pad.style.setProperty("--z",1);
+  let best=ovAmt();
+  if(best<=0) return;            // vừa khung ở cỡ chữ gốc
+  let bestZ=1;
+  for(let si=1;si<steps.length;si++){
+    pad.style.setProperty("--z",steps[si]);
+    const a=ovAmt();
+    if(a<=0) return;             // đã vừa
+    if(a<best-2){ best=a; bestZ=steps[si]; }
+    else break;                  // thu nhỏ thêm cũng không đỡ — giữ cỡ chữ lớn nhất
+  }
+  pad.style.setProperty("--z",bestZ);
+}
+
+const h=parseInt(location.hash.slice(1));if(h>0)cur=h-1;
+fit();draw();
+</script></body></html>

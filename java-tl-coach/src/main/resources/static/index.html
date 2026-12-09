@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luyện phỏng vấn Java Team Lead · 30 ngày</title>
+<link rel="stylesheet" href="icons.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" v-cloak>
+
+  <!-- ============ ĐĂNG NHẬP / ĐĂNG KÝ ============ -->
+  <div v-if="booting" class="auth-form" style="min-height:100vh"><span class="mute">Đang tải…</span></div>
+  <div v-else-if="!user" class="auth">
+    <div class="auth-art">
+      <div class="brand" style="padding:0"><div class="logo">J</div><div><b>Java TL Coach</b><small>JAVA - 1Month</small></div></div>
+      <h1>Luyện phỏng vấn Java Team Lead</h1>
+      <p>30 ngày luyện nghe, nói và từ vựng cho người học từ A2. Tiến độ được lưu riêng theo tài khoản của bạn.</p>
+      <ul>
+        <li><i class="ic ic-headphones"></i><div><b>Luyện nghe chủ động</b><br><span class="small" style="color:#9fb0d8">Nhận dạng câu hỏi, nghe chép, nghe câu nói nhanh</span></div></li>
+        <li><i class="ic ic-mic"></i><div><b>Nói và mock phỏng vấn</b><br><span class="small" style="color:#9fb0d8">Ghi âm, tự chấm, gợi ý lỗi ngữ pháp</span></div></li>
+        <li><i class="ic ic-layers"></i><div><b>Từ vựng lặp lại cách quãng</b><br><span class="small" style="color:#9fb0d8">210 thẻ nhắc ôn đúng lúc</span></div></li>
+      </ul>
+    </div>
+    <div class="auth-form">
+      <form class="auth-card" @submit.prevent="submitAuth">
+        <h2>{{auth.mode==='login'?'Đăng nhập':'Tạo tài khoản'}}</h2>
+        <p class="mute">{{auth.mode==='login'?'Chào mừng bạn quay lại.':'Chỉ cần tên tài khoản và mật khẩu.'}}</p>
+        <div class="field"><label class="lbl">Tên tài khoản</label><input type="text" v-model="auth.username" autocomplete="username" placeholder="ví dụ: thomas" autofocus></div>
+        <div class="field"><label class="lbl">Mật khẩu</label><input type="password" v-model="auth.password" :autocomplete="auth.mode==='login'?'current-password':'new-password'" placeholder="ít nhất 6 ký tự"></div>
+        <div class="err" v-if="auth.err">{{auth.err}}</div>
+        <button class="btn pri lg" type="submit" :disabled="auth.busy">{{auth.busy?'Đang xử lý…':(auth.mode==='login'?'Đăng nhập':'Tạo tài khoản')}}</button>
+        <p class="small mute" style="text-align:center;margin-top:18px">
+          {{auth.mode==='login'?'Chưa có tài khoản?':'Đã có tài khoản?'}}
+          <a href="#" @click.prevent="auth.mode=auth.mode==='login'?'register':'login';auth.err=''" style="color:var(--pri-d);font-weight:600">{{auth.mode==='login'?'Tạo tài khoản':'Đăng nhập'}}</a>
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <div v-else class="layout">
+
+  <!-- ============ MENU ============ -->
+  <aside class="side">
+    <div class="brand"><div class="logo">J</div><div><b>Phỏng vấn Java TL</b><small>JAVA - 1Month</small></div></div>
+    <nav class="nav">
+      <button :class="{on:page==='home'}" @click="go('home')"><i class="ic ic-home"></i>Hôm nay</button>
+      <button :class="{on:page==='listen'}" @click="go('listen')"><i class="ic ic-headphones"></i>Luyện nghe</button>
+      <button :class="{on:page==='link'}" @click="go('link')"><i class="ic ic-link"></i>Nối âm &amp; viết tắt</button>
+      <button :class="{on:page==='vocab'}" @click="go('vocab')"><i class="ic ic-layers"></i>Từ vựng<span class="badge" v-if="dueCount">{{dueCount}}</span></button>
+      <button :class="{on:page==='compose'}" @click="go('compose')"><i class="ic ic-pen"></i>Tự đặt câu</button>
+      <button :class="{on:page==='speak'}" @click="go('speak');spNext()"><i class="ic ic-mic"></i>Luyện nói</button>
+      <button :class="{on:page==='bank'}" @click="go('bank')"><i class="ic ic-book"></i>Câu hỏi &amp; đáp án</button>
+      <button :class="{on:page==='profile'}" @click="go('profile')"><i class="ic ic-user"></i>Hồ sơ của tôi</button>
+      <button :class="{on:page==='mock'}" @click="go('mock')"><i class="ic ic-users"></i>Mock phỏng vấn</button>
+      <button :class="{on:page==='recordings'}" @click="go('recordings')"><i class="ic ic-music"></i>Bản ghi âm</button>
+      <button :class="{on:page==='grammar'}" @click="go('grammar')"><i class="ic ic-pen"></i>Ngữ pháp</button>
+      <button :class="{on:page==='plan'}" @click="go('plan')"><i class="ic ic-calendar"></i>Lộ trình 30 ngày</button>
+      <button :class="{on:page==='progress'}" @click="go('progress')"><i class="ic ic-chart"></i>Tiến độ</button>
+    </nav>
+    <div class="side-foot">
+      <div class="small" style="color:#8b9ac2;padding:0 6px 12px">Ngày {{curDay}}/30 · {{minutes}} phút hôm nay</div>
+      <div class="user">
+        <div class="avatar">{{user.username.charAt(0)}}</div>
+        <div class="nm"><b>{{user.username}}</b><span><i class="dot" :class="saveState"></i>{{saveState==='saving'?'Đang lưu…':saveState==='error'?'Chưa lưu được':'Đã lưu'}}</span></div>
+        <button class="iconbtn" title="Đăng xuất" @click="logout"><i class="ic ic-logout"></i></button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+
+  <!-- ============ HÔM NAY ============ -->
+  <section v-if="page==='home'">
+    <div class="page-head">
+      <div>
+        <h1>Ngày {{curDay}} / 30 · Tuần {{todayPlan.week}}</h1>
+        <p class="sub">{{WEEKS[todayPlan.week].t}}. Mục tiêu tuần: {{WEEKS[todayPlan.week].m}}</p>
+      </div>
+      <div class="datebox">
+        <div class="db-info">
+          <span class="db-label">Ngày phỏng vấn</span>
+          <b class="db-count" v-if="daysToInterview===null">Chưa chọn ngày</b>
+          <b class="db-count" v-else-if="daysToInterview>0">Còn {{daysToInterview}} ngày</b>
+          <b class="db-count" v-else-if="daysToInterview===0">Hôm nay! Chúc bạn tự tin</b>
+          <b class="db-count" v-else>Đã qua ngày phỏng vấn</b>
+        </div>
+        <input type="date" v-model="S.interview" aria-label="Ngày phỏng vấn">
+      </div>
+    </div>
+
+    <div class="row" v-if="!isOffToday && today>=S.start" style="margin-bottom:12px"><button class="btn sm" @click="go('plan')"><i class="ic ic-calendar"></i>Hôm nay tôi nghỉ (ghi lý do)</button></div>
+    <div class="tip" v-if="isOffToday"><b>Hôm nay là ngày nghỉ</b> ({{offToday.why}}). Lộ trình tự lùi 1 ngày, bạn không bị mất chuỗi học. Nếu vẫn muốn học thì cứ làm bình thường.</div>
+    <div class="tip" v-if="today<S.start">Ngày 1 bắt đầu vào {{S.start}} (còn {{Math.round((new Date(S.start)-new Date(today))/86400000)}} ngày). Bạn có thể làm thử các bài từ bây giờ.</div>
+    <div class="tip" v-if="activeDay!==curDay"><b>Đang học {{curDay>activeDay?'bù ':'trước '}}ngày {{activeDay}}.</b> Hôm nay theo lịch là ngày {{curDay}}. Mọi bài bạn làm lúc này được ghi vào ngày {{activeDay}}. <button class="btn sm" @click="studyDay(curDay)">Quay về ngày {{curDay}}</button></div>
+    <div class="card" v-if="catchUp.length">
+      <h2>Còn thiếu từ các ngày trước ({{catchUp.length}} ngày)</h2>
+      <div v-for="c in catchUp" :key="c.day" style="margin:10px 0;padding:10px;border:1px solid #fde68a;background:#fffbeb;border-radius:10px">
+        <div class="row spread"><span class="bold">Ngày {{c.day}}: {{c.focus}}</span><button class="btn sm pri" :disabled="activeDay===c.day" @click="studyDay(c.day)">{{activeDay===c.day?'Đang học bù':'Học bù ngày '+c.day}}</button></div>
+        <div class="small mute" style="margin-top:4px">Thiếu: <span v-for="(m,i) in c.miss" :key="i">{{i?' · ':''}}{{m.label}} {{m.n}}/{{m.goal}}</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2><i class="ic ic-target"></i>Trọng tâm {{activeDay===curDay?'hôm nay':'ngày '+activeDay+(curDay>activeDay?' (học bù)':' (học trước)')}}: {{plan.focus}}</h2>
+      <p style="margin:0">{{plan.note}}</p>
+    </div>
+
+    <div class="grid g4">
+      <div class="card"><div class="stat-n">{{activeDay===curDay?minutes:dayMinutes}}'</div><div class="mute small">{{activeDay===curDay?'đã học hôm nay':'đã học trong ngày '+activeDay}} (mục tiêu {{S.cfg.dayMin||120}}')</div></div>
+      <div class="card"><div class="stat-n">{{streak}}</div><div class="mute small">ngày học liên tiếp. Đủ chỉ tiêu: {{completedDays}}/30 ngày</div></div>
+      <div class="card" v-if="activeDay!==curDay"><div class="stat-n">{{dayStat.vocab||0}}/{{plan.goals.vocab}}</div><div class="mute small">thẻ từ vựng đã học trong ngày {{activeDay}} (mục tiêu ngày đó)</div></div>
+      <div class="card" v-else><div class="stat-n">{{dueCount + newLeft}}</div><div class="mute small">thẻ từ cần học hôm nay<template v-if="dueCount+newLeft>0"> ({{dueCount}} ôn lại + {{newLeft}} mới)</template><template v-else>: đã xong mục tiêu từ vựng hôm nay, ngày mai sẽ có thẻ ôn lại</template></div></div>
+      <div class="card"><div class="stat-n">{{known}}/{{VOCAB.length}}</div><div class="mute small">từ đã nhớ vững (nhớ đúng 3 lần, qua nhiều ngày)</div></div>
+    </div>
+
+    <div class="card">
+      <h2>Việc cần làm {{activeDay===curDay?'hôm nay':'ngày '+activeDay}}</h2>
+      <div v-for="g in goalRows" :key="g.k" style="margin:12px 0">
+        <div class="row spread small">
+          <span class="bold">{{g.label}} <span class="mute" style="font-weight:400">({{g.n}}/{{g.goal}})</span></span>
+          <button class="btn sm pri" @click="go(g.page,g.mode)">{{g.done?'Làm thêm':'Làm ngay'}}</button>
+        </div>
+        <div class="bar" :class="{full:g.done}" style="margin-top:6px"><i :style="{width:g.pct+'%'}"></i></div>
+        <label v-if="g.real<100" class="checkline small" style="margin-top:4px"><input type="checkbox" :checked="g.checked" @change="toggleGoal(g)"> Đánh dấu đã xong (khi không làm được, ví dụ không có mic)</label>
+      </div>
+      <p class="small mute" style="margin-bottom:0">Số liệu tự cập nhật khi bạn làm bài trong ứng dụng.</p>
+    </div>
+
+    <div class="card">
+      <details open>
+        <summary>Cách nghe chủ động (đọc 1 phút, áp dụng mỗi ngày)</summary>
+        <ol class="steps" style="margin-top:10px">
+          <li><b>Nghe không nhìn chữ.</b> Cố bắt 2–3 từ đầu câu (What / How / Why / Have you / Tell me / What would you do if). Từ đầu câu cho biết dạng câu hỏi.</li>
+          <li><b>Đoán trước, kiểm tra sau.</b> Chọn đáp án rồi mới xem chữ. Nghe sai không sao, vì chính chỗ sai là chỗ học.</li>
+          <li><b>Nghe lại tối đa 3 lần</b>, rồi mới nghe bản chậm (0.6x), sau cùng mới đọc chữ.</li>
+          <li><b>Nhại theo (shadowing):</b> nghe 1 câu và nhắc lại ngay, bắt chước nhịp và trọng âm.</li>
+          <li><b>Tăng tốc dần:</b> tuần 1 dùng 0.8x, cuối tuần 1 lên 1x, tuần 4 thử 1.25x.</li>
+          <li><b>Học cách xin nhắc lại:</b> "Could you say that again, please?" Người phỏng vấn thật sự không bị phiền khi bạn hỏi lại.</li>
+          <li><b>Ngoài ứng dụng:</b> nghe thêm 20–30 phút video phỏng vấn Java bằng tiếng Anh (có phụ đề) khi đi lại hoặc ăn.</li>
+        </ol>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2>Ghi chú nhanh (lỗi lặp, từ mới, điều cần sửa)</h2>
+      <div class="row"><input type="text" v-model="note" placeholder="Ví dụ: Hay quên -s: Spring creates" @keyup.enter="addLog" style="flex:1"><button class="btn pri" @click="addLog">Lưu</button></div>
+      <div v-if="S.log.length" class="small" style="margin-top:10px"><div v-for="(l,i) in S.log.slice(0,4)" :key="i"><span class="mute">{{l.d}}</span> · {{l.t}}</div></div>
+    </div>
+  </section>
+
+  <!-- ============ LUYỆN NGHE ============ -->
+  <section v-if="page==='compose'">
+    <h1>Tự đặt câu</h1>
+    <p class="sub">Đọc câu tiếng Việt, tự nghĩ và gõ câu tiếng Anh. Đừng dùng Google Dịch trước, vì bài này luyện chính khả năng tự nghĩ câu. Không cần giống hệt đáp án, chỉ cần có ý và các từ khóa chính.</p>
+    <div class="card">
+      <div class="grid g3">
+        <div><label class="small mute">Nhóm câu</label>
+          <select v-model="cp.group" @change="cpNext()"><option value="all">Tất cả</option><option value="core">Câu hỏi cơ bản</option><option value="lead">Team Lead</option><option value="tech">Kỹ thuật bổ sung</option></select></div>
+        <div class="row" style="align-items:flex-end"><span class="small mute">Đã làm: <b>{{cp.n}}</b> câu · đạt từ khóa ≥50%: <b>{{cp.ok}}</b></span></div>
+      </div>
+    </div>
+    <div class="card" v-if="cp.it">
+      <div class="small mute">Câu hỏi gốc: {{cp.it.q}}</div>
+      <p class="cp-vi">{{cp.it.vi}}</p>
+      <textarea v-model="cp.input" rows="3" placeholder="Gõ câu tiếng Anh của bạn ở đây…" :disabled="!!cp.res"></textarea>
+      <div class="btns" style="margin-top:12px">
+        <button class="btn pri" v-if="!cp.res" @click="cpCheck()">Kiểm tra &amp; xem đáp án mẫu</button>
+        <button class="btn" v-if="cp.res" @click="cp.res=null">Viết lại</button>
+        <button class="btn" @click="cpNext()">Câu khác</button>
+      </div>
+      <div v-if="cp.res" class="cp-res">
+        <div v-if="cp.res.empty" class="small mute">Bạn chưa gõ gì. Lần sau hãy thử viết trước khi xem đáp án, dù chỉ vài từ.</div>
+        <div v-else><b>Từ khóa bạn đã dùng: {{cp.res.hit.length}}/{{cp.res.hit.length+cp.res.miss.length}}</b>
+          <span class="kw ok" v-for="k in cp.res.hit" :key="'h'+k">{{k}}</span><span class="kw miss" v-for="k in cp.res.miss" :key="'m'+k">{{k}}</span></div>
+        <div class="cp-en"><div class="small mute">Đáp án mẫu (cách nói khác vẫn đúng nếu đủ ý)</div>{{cp.it.en}}</div>
+        <div class="btns"><button class="btn" @click="speak(cp.it.en)"><i class="ic ic-volume"></i>Nghe</button><button class="btn" @click="slow(cp.it.en)">Nghe chậm</button><button class="btn pri" @click="cpNext()">Câu tiếp</button></div>
+      </div>
+    </div>
+    <div class="card" v-else><p class="mute">Không có câu phù hợp trong nhóm này.</p></div>
+  </section>
+
+  <section v-if="page==='listen'">
+    <h1>Luyện nghe</h1>
+    <p class="sub">Nghe câu hỏi bằng giọng đọc của trình duyệt. Chữ được ẩn để bạn tập nghe thật.</p>
+
+    <div class="card">
+      <div class="grid g3">
+        <div><label class="small mute">Tốc độ đọc: <b>{{S.cfg.rate.toFixed(2)}}x</b></label>
+          <input type="range" min="0.6" max="1.4" step="0.05" v-model.number="S.cfg.rate" style="width:100%"></div>
+        <div><label class="small mute">Giọng đọc (tiếng Anh)</label>
+          <select v-model="S.cfg.voice"><option value="">Tự chọn giọng tốt nhất</option><option v-for="v in vsel" :key="v.voiceURI" :value="v.voiceURI">{{v.name}}</option></select></div>
+        <div class="row" style="align-items:flex-end"><button class="btn" @click="speak('Hello. Could you say that again, please?')"><i class="ic ic-volume"></i>Thử giọng</button></div>
+      </div>
+      <p class="small mute" style="margin:8px 0 0">Mẹo: trên Edge, chọn giọng có chữ "Natural" cho nghe tự nhiên nhất.</p>
+    </div>
+
+    <details class="card srcs">
+      <summary class="bold">Nghe thêm bài dài hơn (miễn phí, có chữ để đối chiếu)</summary>
+      <p class="small mute" style="margin:8px 0">Mỗi ngày dành 15–20 phút cho MỘT nguồn dưới đây, ngoài các bài trong ứng dụng. Cách nghe: nghe lần 1 không nhìn chữ, ghi lại 3 từ nghe được, nghe lần 2, rồi mới xem chữ và nghe lần 3 theo từng câu. Trên YouTube, đặt tốc độ 0.75x và bật phụ đề tiếng Anh.</p>
+      <ul class="srclist">
+        <li><a href="https://learningenglish.voanews.com/" target="_blank" rel="noopener noreferrer"><b>VOA Learning English</b></a>: tin tức đọc chậm, từ đơn giản, có chữ và bản tải về. <span class="mute">Hợp trình độ A2–B1, nên bắt đầu từ đây.</span></li>
+        <li><a href="https://breakingnewsenglish.com/" target="_blank" rel="noopener noreferrer"><b>Breaking News English</b></a>: bài ngắn có nhiều mức độ (chọn level 1–3), có audio và bài tập nghe điền từ.</li>
+        <li><a href="https://elllo.org/" target="_blank" rel="noopener noreferrer"><b>ELLLO</b></a>: hội thoại ngắn nhiều giọng khác nhau, có chữ. Tốt để quen giọng người nước ngoài thật.</li>
+        <li><a href="https://www.esl-lab.com/" target="_blank" rel="noopener noreferrer"><b>ESL Lab</b></a>: bài nghe theo mức độ kèm câu hỏi kiểm tra, có cả chủ đề công việc.</li>
+        <li><a href="https://www.youtube.com/@BBCLearningEnglish" target="_blank" rel="noopener noreferrer"><b>BBC Learning English (YouTube)</b></a>: video ngắn, có phụ đề. Tìm các loạt "6 Minute English" và "English at Work" cho chủ đề công việc.</li>
+        <li><a href="https://www.youtube.com/@VOALearningEnglish" target="_blank" rel="noopener noreferrer"><b>VOA Learning English (YouTube)</b></a>: video bài nói chậm, có phụ đề.</li>
+        <li><a href="https://www.ted.com/topics/technology" target="_blank" rel="noopener noreferrer"><b>TED, chủ đề công nghệ</b></a>: khó hơn (B1–B2). Chọn bài ngắn dưới 8 phút, bật transcript tiếng Anh, đây là bước thử sức ở tuần 3–4.</li>
+      </ul>
+      <p class="small mute" style="margin:6px 0 0">Mình không nhúng các trang này vào ứng dụng vì nhiều trang chặn việc nhúng, nên các liên kết mở ở tab mới.</p>
+    </details>
+
+    <div class="tabs">
+      <button :class="{on:lmode==='type'}" @click="setLmode('type')">1. Nhận dạng câu hỏi</button>
+      <button :class="{on:lmode==='dict'}" @click="setLmode('dict')">2. Nghe chép</button>
+      <button :class="{on:lmode==='gist'}" @click="setLmode('gist')">3. Nghe ý chính</button>
+      <button :class="{on:lmode==='shadow'}" @click="setLmode('shadow')">4. Nhại theo</button>
+      <button :class="{on:lmode==='flow'}" @click="setLmode('flow')">5. Nghe liền mạch</button>
+    </div>
+
+    <!-- 5. nghe liền mạch -->
+    <div v-if="lmode==='flow'">
+      <div class="card">
+        <p class="small mute" style="margin:0 0 10px">App tự đọc nối tiếp: câu hỏi, rồi một khoảng lặng để bạn tự nghĩ câu trả lời, rồi đáp án mẫu. Bạn chỉ cần bấm Bắt đầu và nghe. Hợp để nghe lúc làm việc khác (giữ tab này mở).</p>
+        <div class="grid g3">
+          <div><label class="small mute">Nhóm câu hỏi</label>
+            <select v-model="fl.group" :disabled="fl.on"><option value="all">Tất cả</option><option value="core">Câu hỏi cơ bản</option><option value="lead">Team Lead</option><option value="tech">Kỹ thuật bổ sung</option></select></div>
+          <div><label class="small mute">Chờ bạn tự trả lời: <b>{{fl.gap}} giây</b></label>
+            <input type="range" min="0" max="20" step="1" v-model.number="fl.gap" style="width:100%"></div>
+          <div><label class="small mute">Đáp án</label>
+            <select v-model="fl.ans"><option value="full">Đầy đủ</option><option value="short">Rút gọn</option></select></div>
+          <div><label class="small mute">Đọc đáp án mấy lần</label>
+            <select v-model.number="fl.rep"><option :value="1">1 lần</option><option :value="2">2 lần</option></select></div>
+          <div class="row" style="align-items:flex-end"><label class="checkline"><input type="checkbox" v-model="fl.showText"> Hiện chữ khi nghe</label></div>
+        </div>
+      </div>
+      <div class="card listenbox">
+        <div v-if="!fl.on">
+          <p class="hint" style="margin-bottom:14px">{{flPool().length}} câu hỏi, thứ tự ngẫu nhiên.</p>
+          <button class="btn primary" @click="flStart()"><i class="ic ic-play"></i>Bắt đầu nghe liền mạch</button>
+        </div>
+        <div v-else>
+          <div class="mute small">Câu {{fl.i+1}}/{{fl.order.length}} · {{fl.phase==='q'?'đang đọc câu hỏi':fl.phase==='think'?'tới lượt bạn tự trả lời (nói thành tiếng)':fl.phase==='a'?'đang đọc đáp án mẫu':fl.paused?'đã tạm dừng':'chuyển câu'}}</div>
+          <div v-if="fl.showText && flCur()" style="margin:14px 0;text-align:left">
+            <div class="bold">{{flCur().q}}</div>
+            <p v-if="fl.phase==='a' || fl.paused" style="margin:8px 0 0">{{flText(flCur().q)}}</p>
+          </div>
+          <div class="row" style="justify-content:center;margin-top:14px">
+            <button class="btn" @click="flGo(-1)">Câu trước</button>
+            <button class="btn primary" @click="flTogglePause()">{{fl.paused?'Tiếp tục':'Tạm dừng'}}</button>
+            <button class="btn" @click="flGo(1)">Câu sau</button>
+            <button class="btn" @click="flStop()">Dừng</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1. nhận dạng dạng câu hỏi -->
+    <div v-if="lmode==='type' && ty.q">
+      <div class="card listenbox">
+        <div class="mute small">Nghe câu hỏi, rồi chọn người phỏng vấn muốn bạn trả lời kiểu gì</div>
+        <div style="margin:16px 0"><button class="bigplay" @click="tyPlay()"><i class="ic ic-play"></i></button></div>
+        <div class="row" style="justify-content:center">
+          <button class="btn sm" @click="tyPlay(true)"><i class="ic ic-slow"></i>Nghe chậm</button>
+          <label class="checkline"><input type="checkbox" v-model="ty.opener"> Chỉ nghe 3 từ đầu (khó hơn)</label>
+          <span class="small mute">Đã nghe {{ty.plays}} lần</span>
+        </div>
+        <div v-if="!ty.done && !ty.show" class="hidden-q">• • • • • • • •</div>
+        <div v-if="!ty.done && !ty.show"><button class="btn sm" @click="ty.show=true">Hiện chữ</button></div>
+        <div class="qtext" v-if="ty.done || ty.show">{{ty.q.q}}</div>
+        <ipa v-if="ty.done || ty.show" :t="ty.q.q"></ipa>
+        <div class="opts">
+          <button v-for="t in TYPES" :key="t.id" class="opt" :disabled="ty.done"
+            :class="{right:ty.done&&t.id===ty.q.t, wrong:ty.done&&t.id===ty.picked&&t.id!==ty.q.t}" @click="tyPick(t.id)">
+            <span class="t">{{t.name}}</span><span class="s">{{t.trig.split(' / ')[0]}}</span></button>
+        </div>
+        <div v-if="ty.done" class="result" :class="ty.picked===ty.q.t?'ok':'bad'">
+          <div class="bold">{{ty.picked===ty.q.t?'Đúng rồi!':'Chưa đúng. Đáp án: '+typeOf(ty.q.t).name}}</div>
+          <div class="small" style="margin-top:6px">Người hỏi muốn: <b>{{typeOf(ty.q.t).want}}</b>. Thì dùng: <b>{{typeOf(ty.q.t).tense}}</b>.</div>
+          <div class="small mute" style="margin-top:6px">Nghe từ đầu câu: {{typeOf(ty.q.t).trig}}</div>
+          <div class="frame">{{typeOf(ty.q.t).frame.join('\n')}}</div>
+          <div class="row"><button class="btn sm" @click="tyPlay()"><i class="ic ic-volume"></i>Nghe lại cả câu</button><button class="btn sm pri" @click="tyNext()">Câu tiếp<i class="ic ic-arrow"></i></button></div>
+        </div>
+        <details class="ansdet" :key="ty.q.q" :open="ty.done"><summary>Đáp án mẫu cho câu này</summary><ans-box :q="ty.q.q"></ans-box></details>
+      </div>
+    </div>
+
+    <!-- 2. dictation -->
+    <div v-if="lmode==='dict' && di.q">
+      <div class="card listenbox">
+        <div class="mute small">Nghe và gõ lại đúng những gì bạn nghe được (không cần dấu câu)</div>
+        <div style="margin:16px 0"><button class="bigplay" @click="diPlay()"><i class="ic ic-play"></i></button></div>
+        <div class="row" style="justify-content:center"><button class="btn sm" @click="diPlay(true)"><i class="ic ic-slow"></i>Nghe chậm</button><span class="small mute">Đã nghe {{di.plays}} lần (nên nghe tối đa 3 lần)</span></div>
+        <textarea v-model="di.input" placeholder="Gõ câu bạn nghe được..." style="margin-top:16px;min-height:80px" @keydown.enter.exact.prevent="di.input.trim() && diCheck()"></textarea>
+        <div class="row" style="justify-content:center;margin-top:12px">
+          <button class="btn pri" v-if="!di.res" @click="diCheck" :disabled="!di.input.trim()">Kiểm tra</button>
+          <template v-else>
+            <button class="btn" v-if="di.res.score<100" @click="di.input=''">Xóa để gõ lại</button>
+            <button class="btn" :class="{pri:di.res.score<100}" v-if="di.res.score<100" @click="diCheck" :disabled="!di.input.trim()">Kiểm tra lại</button>
+            <button class="btn" :class="{pri:di.res.score>=100}" @click="diNext">Câu tiếp<i class="ic ic-arrow"></i></button>
+          </template>
+        </div>
+        <div v-if="di.res" class="result" :class="di.res.score>=80?'ok':'bad'">
+          <div class="bold">Đúng {{di.res.score}}% số từ</div>
+          <div class="dtoks" style="margin-top:8px"><span v-for="(t,i) in di.res.tokens" :key="i" :class="t.st">{{t.w}}</span></div>
+          <div class="small mute">Xanh: đúng · Đỏ gạch chân: bạn nghe thiếu/sai · Vàng gạch ngang: bạn gõ thừa</div>
+          <div v-if="di.res.score<100" class="small bold" style="margin-top:6px">Bạn có thể sửa ô gõ ở trên và bấm Kiểm tra lại (hoặc nhấn Enter) cho đến khi đúng 100%.</div><div v-else class="small bold" style="margin-top:6px;color:#16a34a">Chính xác! Bấm Câu tiếp để sang câu khác.</div>
+          <div class="qtext" style="font-size:1.1rem">{{di.q}}</div>
+          <ipa :t="di.q"></ipa>
+          <button class="btn sm" @click="diPlay()"><i class="ic ic-volume"></i>Nghe lại</button>
+        </div>
+        <details class="ansdet" :key="di.q" :open="!!di.res"><summary>Đáp án mẫu cho câu này</summary><ans-box :q="di.q"></ans-box></details>
+      </div>
+    </div>
+
+    <!-- 3. nghe ý chính -->
+    <div v-if="lmode==='gist' && gi.it">
+      <div class="card listenbox">
+        <div class="mute small">Nghe 2–3 câu như người phỏng vấn thật nói. Không cần hiểu từng từ, chỉ cần hiểu họ hỏi gì.</div>
+        <div style="margin:16px 0"><button class="bigplay" @click="giPlay()"><i class="ic ic-play"></i></button></div>
+        <div class="row" style="justify-content:center"><button class="btn sm" @click="giPlay(true)"><i class="ic ic-slow"></i>Nghe chậm</button></div>
+        <div style="text-align:left;margin-top:14px">
+          <button v-for="(o,i) in gi.opts" :key="i" class="optw" :disabled="gi.picked>=0"
+            :class="{right:gi.picked>=0&&o.ok, wrong:gi.picked===i&&!o.ok}" @click="giPick(i)">{{o.o}}</button>
+        </div>
+        <div v-if="gi.picked>=0" class="result" :class="gi.opts[gi.picked].ok?'ok':'bad'">
+          <div class="bold">{{gi.opts[gi.picked].ok?'Đúng!':'Chưa đúng'}} · Dạng câu hỏi: {{typeOf(gi.it.t).name}}</div>
+          <div class="quote">{{gi.it.text}}</div>
+          <div class="small">Trả lời bằng khung:</div>
+          <div class="frame">{{typeOf(gi.it.t).frame.join('\n')}}</div>
+          <details class="ansdet" :key="gi.it.text" open><summary>Đáp án mẫu cho câu này</summary><ans-box :q="gi.it.text"></ans-box></details>
+          <div class="row"><button class="btn sm" @click="giPlay()"><i class="ic ic-volume"></i>Nghe lại</button><button class="btn sm pri" @click="giNext">Câu tiếp<i class="ic ic-arrow"></i></button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. shadowing -->
+    <div v-if="lmode==='shadow' && sh.cur">
+      <div class="card listenbox">
+        <div class="mute small">Nghe 1 câu, rồi nhắc lại ngay, bắt chước nhịp và trọng âm.</div>
+        <div class="row" style="justify-content:center;margin-top:10px">
+          <select v-model="sh.kind" @change="shNext" style="width:auto"><option>Tất cả</option><option>Câu hỏi</option><option>Câu trả lời mẫu</option><option>Câu cứu nguy</option><option>Câu hỏi ngược</option></select>
+        </div>
+        <div class="qtext">{{sh.cur.text}}</div>
+        <ipa :t="sh.cur.text"></ipa>
+        <div class="mute small">{{sh.cur.kind}}</div>
+        <!-- đáp án / câu trả lời đi kèm, tuỳ loại câu -->
+        <details v-if="sh.cur.kind==='Câu hỏi'" :key="'q'+sh.cur.text" open><summary class="small bold">Đáp án mẫu cho câu hỏi này (nhại theo luôn cả đáp án)</summary><ans-box :q="sh.cur.text"></ans-box></details>
+        <template v-else-if="sh.cur.kind==='Câu trả lời mẫu'">
+          <div v-if="sh.cur.src" class="quote" style="text-align:left"><div class="small mute">Đây là một câu trong đáp án của câu hỏi:</div><div class="bold" style="margin-top:4px">{{sh.cur.src}}</div>
+            <button class="btn sm" style="margin-top:6px" @click="speak(sh.cur.src)"><i class="ic ic-volume"></i>Nghe câu hỏi</button></div>
+          <div v-else-if="sh.cur.tid" class="quote" style="text-align:left"><div class="small mute">Câu mẫu cho dạng câu hỏi:</div><div class="bold" style="margin-top:4px">{{typeOf(sh.cur.tid).name}}</div><div class="frame">{{typeOf(sh.cur.tid).frame.join('\n')}}</div></div>
+          <details v-if="sh.cur.src" :key="'a'+sh.cur.text"><summary class="small bold">Xem toàn bộ đáp án mẫu</summary><ans-box :q="sh.cur.src"></ans-box></details>
+        </template>
+        <div v-else-if="sh.cur.kind==='Câu cứu nguy'" class="quote" style="text-align:left"><div><b>Nghĩa:</b> {{sh.cur.vi}}</div><div v-if="sh.cur.ex" style="margin-top:6px"><b>Ví dụ:</b> {{sh.cur.ex}} <button class="btn sm" @click="speak(sh.cur.ex)"><i class="ic ic-volume"></i></button></div><div class="small mute" style="margin-top:6px">Dùng khi bạn không nghe rõ hoặc cần thêm thời gian nghĩ. Nói câu này thay vì im lặng.</div></div>
+        <div v-else-if="sh.cur.kind==='Câu hỏi ngược'" class="quote" style="text-align:left"><div><b>Nghĩa:</b> {{sh.cur.vi}}</div><div class="small mute" style="margin-top:6px">Hỏi vào cuối buổi, khi người phỏng vấn nói "Do you have any questions for us?". Đây là câu bạn hỏi họ, không phải câu bạn trả lời.</div></div>
+        <div class="row" style="justify-content:center;margin:14px 0">
+          <button class="btn pri" @click="shPlay()"><i class="ic ic-play"></i> Nghe</button><button class="btn" @click="shPlay(true)"><i class="ic ic-slow"></i>Chậm</button>
+          <button v-if="!R.rec" class="btn bad" @click="shRec"><i class="ic ic-rec"></i>Ghi âm nhại theo</button>
+          <button v-else class="btn" @click="recStop"><span class="rec"></span>Dừng ({{fmt(R.secs)}})</button>
+        </div>
+        <div v-if="R.err" class="lint">{{R.err}}</div>
+        <div v-if="R.url" class="result">
+          <div class="small bold">Bản ghi của bạn:</div><audio :src="R.url" controls style="width:100%"></audio><div class="row" style="margin-top:8px"><button class="btn sm" @click="saveRec('Nhại · '+sh.cur.text.slice(0,80))" :disabled="R.saving||R.saved"><i class="ic ic-save"></i>{{R.saved?'Đã lưu':R.saving?'Đang lưu…':'Lưu bản ghi'}}</button><span class="small mute" v-if="R.saveMsg">{{R.saveMsg}}</span></div>
+          <div v-if="R.heard" class="small" style="margin-top:8px">Máy nghe được: <i>{{R.heard}}</i></div>
+          <div v-if="sh.score!==null && sh.score>=0" style="margin-top:6px"><span class="pill" :class="sh.score>=80?'ok':sh.score>=50?'warn':'bad'">Khớp {{sh.score}}%</span>
+            <span class="small mute"> (đây là điểm gợi ý từ nhận giọng của trình duyệt)</span></div>
+          <div v-else-if="sh.score===-1" class="small mute" style="margin-top:6px">Chưa nhận được giọng nói. Hãy tự so bản ghi với bản gốc.</div>
+        </div>
+        <div style="margin-top:12px"><button class="btn pri" @click="shNext">Câu tiếp<i class="ic ic-arrow"></i></button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ NỐI ÂM ============ -->
+  <section v-if="page==='link'">
+    <h1>Nối âm, rút gọn và viết tắt</h1>
+    <p class="sub">Vì sao bạn nghe không ra dù biết từ? Vì người bản xứ nối âm và nuốt âm khi nói nhanh. Trang này giúp tai quen với điều đó.</p>
+    <div class="tabs"><button :class="{on:lk.tab==='tips'}" @click="lk.tab='tips'">Mẹo và bảng mẫu</button><button :class="{on:lk.tab==='drill'}" @click="lk.tab='drill'">Nghe câu nói nhanh</button><button :class="{on:lk.tab==='abbr'}" @click="lk.tab='abbr'">Viết tắt IT</button></div>
+
+    <div v-if="lk.tab==='tips'">
+      <div class="card" v-for="t in TIPS" :key="t.t">
+        <h2>{{t.t}}</h2><p style="margin-top:0">{{t.body}}</p>
+        <table class="table" v-if="t.ex.length"><tr><th style="width:96px"></th><th>Viết</th><th>Nghe như</th><th>Nghĩa</th></tr>
+          <tr v-for="(e,i) in t.ex" :key="i"><td style="white-space:nowrap"><button class="btn sm" @click="speak(e[0],1.2)" title="Nghe nhanh"><i class="ic ic-bolt"></i></button> <button class="btn sm" @click="speak(e[0],0.7)" title="Nghe chậm"><i class="ic ic-slow"></i></button></td><td><b>{{e[0]}}</b></td><td style="color:var(--pri-d)">{{e[1]}}</td><td class="mute">{{e[2]}}</td></tr></table>
+      </div>
+    </div>
+
+    <div v-if="lk.tab==='drill' && lk.it">
+      <div class="card listenbox">
+        <div class="mute small">Nghe câu ở tốc độ nhanh rồi gõ lại câu đầy đủ (viết rõ từng từ, kể cả chỗ người nói đã rút gọn).</div>
+        <div style="margin:16px 0"><button class="bigplay" @click="lkPlay(1.2)"><i class="ic ic-play"></i></button></div>
+        <div class="row" style="justify-content:center"><button class="btn sm" @click="lkPlay(0.75)"><i class="ic ic-slow"></i>Chậm</button><button class="btn sm" @click="lkPlay(1.5)"><i class="ic ic-bolt"></i>Rất nhanh</button><span class="small mute">Đã nghe {{lk.plays}} lần</span></div>
+        <textarea v-model="lk.input" placeholder="Gõ câu bạn nghe được..." style="margin-top:16px;min-height:70px" :disabled="!!lk.res"></textarea>
+        <div class="row" style="justify-content:center;margin-top:12px">
+          <button class="btn pri" v-if="!lk.res" @click="lkCheck" :disabled="!lk.input.trim()">Kiểm tra</button>
+          <button class="btn pri" v-else @click="lkNext">Câu tiếp<i class="ic ic-arrow"></i></button>
+        </div>
+        <div v-if="lk.res" class="result" :class="lk.res.score>=80?'ok':'bad'">
+          <div class="bold">Đúng {{lk.res.score}}% số từ</div>
+          <div class="dtoks" style="margin-top:8px"><span v-for="(t,i) in lk.res.tokens" :key="i" :class="t.st">{{t.w}}</span></div>
+          <div style="margin-top:8px"><b>Cách nói nhanh:</b> <span style="color:var(--pri-d)">{{lk.it.spoken}}</span></div>
+          <div class="mute small">Nghĩa: {{lk.it.vi}}</div>
+          <div class="row" style="margin-top:8px"><button class="btn sm" @click="lkPlay(1.2)"><i class="ic ic-volume"></i>Nghe lại</button><button class="btn sm" @click="speak(lk.it.spoken,1)"><i class="ic ic-volume"></i>Đọc theo cách nói nhanh</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div v-if="lk.tab==='abbr' && lk.ab">
+      <div class="card listenbox">
+        <div class="mute small">Viết tắt này nghĩa là gì?</div>
+        <div class="qtext" style="font-size:2.2rem">{{lk.ab[0]}} <button class="btn sm" @click="speak(lk.ab[0].split('').join(' '),0.7)"><i class="ic ic-volume"></i>Đọc chữ cái</button></div>
+        <div style="text-align:left;margin-top:14px">
+          <button v-for="(o,i) in lk.opts" :key="o[0]" class="optw" :disabled="lk.picked>=0" :class="{right:lk.picked>=0&&o===lk.ab, wrong:lk.picked===i&&o!==lk.ab}" @click="abPick(i)">{{o[1]}}</button>
+        </div>
+        <div v-if="lk.picked>=0" class="result" :class="lk.opts[lk.picked]===lk.ab?'ok':'bad'">
+          <b>{{lk.ab[0]}}</b> = {{lk.ab[1]}} · <span class="mute">{{lk.ab[2]}}</span>
+          <div style="margin-top:8px"><button class="btn sm" @click="speak(lk.ab[1])"><i class="ic ic-volume"></i>Nghe cách đọc đầy đủ</button> <button class="btn sm pri" @click="abNext">Từ tiếp<i class="ic ic-arrow"></i></button></div>
+        </div>
+      </div>
+      <div class="card"><h2>Danh sách</h2><div class="scroll"><table class="table"><tr><th>Viết tắt</th><th>Đầy đủ</th><th>Nghĩa</th></tr><tr v-for="a in ABBR" :key="a[0]"><td><b>{{a[0]}}</b></td><td>{{a[1]}}</td><td class="mute">{{a[2]}}</td></tr></table></div></div>
+    </div>
+  </section>
+
+  <!-- ============ TỪ VỰNG ============ -->
+  <section v-if="page==='vocab'">
+    <h1>Từ vựng và cụm câu</h1>
+    <p class="sub">{{VOCAB.length}} thẻ từ tài liệu của bạn. Ứng dụng tự nhắc ôn đúng lúc (sau 1, 3, 7, 14 ngày).</p>
+    <div class="tabs"><button :class="{on:v.tab==='study'}" @click="v.tab='study'">Học thẻ</button><button :class="{on:v.tab==='list'}" @click="v.tab='list'">Danh sách</button></div>
+
+    <div v-if="v.tab==='study'">
+      <div class="card" v-if="!v.active">
+        <div class="grid g3">
+          <div><div class="stat-n">{{dueCount}}</div><div class="mute small">thẻ đến hạn ôn</div></div>
+          <div><div class="stat-n">{{newLeft}}</div><div class="mute small">thẻ mới hôm nay</div></div>
+          <div><div class="stat-n">{{known}}</div><div class="mute small">đã nhớ vững</div></div>
+        </div>
+        <div class="grid g3" style="margin-top:16px">
+          <div><label class="small mute">Nhóm từ</label><select v-model="v.group"><option v-for="g in groups" :key="g">{{g}}</option></select></div>
+          <div><label class="small mute">Mục tiêu học mỗi ngày (phút)</label><input type="number" min="15" max="480" v-model.number="S.cfg.dayMin"></div>
+          <div><label class="small mute">Số thẻ mới mỗi ngày</label><input type="number" min="0" max="60" v-model.number="S.cfg.newPerDay"></div>
+          <div class="row" style="align-items:flex-end"><label class="checkline"><input type="checkbox" v-model="v.listenFirst"> Nghe trước, ẩn chữ</label></div>
+        </div>
+        <div v-if="v.done" class="result ok" style="margin-top:14px">Vừa học xong {{v.done}} thẻ. Giỏi lắm!</div>
+        <div style="margin-top:16px"><button class="btn pri lg" @click="vStart">Bắt đầu học</button></div>
+      </div>
+
+      <div class="card fc" v-else-if="vcard">
+        <div class="fc-top"><span class="pill">{{vcard.group}}</span><span class="small mute">{{v.i+1}} / {{v.queue.length}}</span></div>
+        <div class="bar" style="margin-top:14px"><i :style="{width:(v.i/v.queue.length*100)+'%'}"></i></div>
+        <div class="fc-body">
+          <div class="en" v-if="!v.listenFirst || v.flip">{{vcard.en}}</div>
+          <div class="hidden-q" v-else>• • • •</div>
+          <button class="btn sm soft" @click="vSpeak"><i class="ic ic-volume"></i>Nghe</button>
+          <template v-if="v.flip">
+            <div class="vi">{{vcard.vi}}</div>
+            <div class="ex" v-if="vcard.ex">{{vcard.ex}}</div>
+          </template>
+        </div>
+        <div class="fc-actions" v-if="!v.flip"><button class="btn pri lg" @click="vFlip"><i class="ic ic-eye"></i>Xem nghĩa</button></div>
+        <div class="fc-actions" v-else>
+          <button class="btn bad lg" @click="vRate('again')">Chưa nhớ</button>
+          <button class="btn lg" @click="vRate('hard')">Hơi nhớ</button>
+          <button class="btn ok lg" @click="vRate('good')">Nhớ rõ</button>
+        </div>
+      </div>
+      <div v-if="v.active" class="btns"><button class="btn sm" @click="v.active=false">Dừng buổi học</button></div>
+    </div>
+
+    <div v-else class="card">
+      <div class="grid g2"><input type="text" v-model="v.search" placeholder="Tìm từ hoặc nghĩa..."><select v-model="v.group"><option v-for="g in groups" :key="g">{{g}}</option></select></div>
+      <div class="scroll" style="margin-top:10px">
+        <table class="table"><tr><th style="width:64px"></th><th>Tiếng Anh</th><th>Nghĩa</th></tr>
+          <tr v-for="c in vocabList" :key="c.id"><td><button class="btn sm" @click="speak(c.en.replace(/ \/ /g,', '),0.85)"><i class="ic ic-volume"></i></button></td><td><b>{{c.en}}</b></td><td>{{c.vi}}</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LUYỆN NÓI ============ -->
+  <section v-if="page==='speak'">
+    <h1>Luyện nói</h1>
+    <p class="sub">Nghe câu hỏi, viết câu trả lời theo khung, đọc to và ghi âm. Ứng dụng nhắc các lỗi ngữ pháp hay gặp.</p>
+    <div class="tabs"><button :class="{on:sp.tab==='frame'}" @click="sp.tab='frame'">Trả lời theo khung</button><button :class="{on:sp.tab==='star'}" @click="sp.tab='star'">Kho câu chuyện STAR ({{starCount}}/10)</button></div>
+
+    <div v-if="sp.tab==='frame' && sp.q">
+      <div class="tabs"><button v-for="t in TYPES" :key="t.id" :class="{on:sp.tid===t.id}" @click="spPick(t.id)">{{t.name}}</button></div>
+      <div class="card">
+        <div class="mute small">Câu hỏi · {{spType.name}} · thì: {{spType.tense}}</div>
+        <div class="qtext">{{sp.q.q}} <button class="btn sm" @click="speak(sp.q.q)"><i class="ic ic-volume"></i></button></div>
+        <div class="frame">{{spType.frame.join('\n')}}</div>
+        <div class="tip"><i class="ic ic-bulb"></i><span>{{spType.tip}}</span></div>
+        <textarea v-model="spText" placeholder="Viết câu trả lời của bạn bằng tiếng Anh (dùng kinh nghiệm thật)..."></textarea>
+        <div v-if="spLint.length" class="lint"><b>Cần xem lại:</b><div v-for="m in spLint" :key="m">• {{m}}</div></div>
+        <div v-else-if="spText.trim().length>20" class="lint good">Chưa thấy lỗi quen thuộc. Hãy đọc to để kiểm tra tiếp.</div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn" @click="speak(spText)" :disabled="!spText.trim()"><i class="ic ic-volume"></i>Nghe câu trả lời của tôi</button>
+          <button v-if="!R.rec" class="btn bad" @click="spRec"><i class="ic ic-rec"></i>Ghi âm đọc to</button>
+          <button v-else class="btn" @click="recStop"><span class="rec"></span>Dừng ({{fmt(R.secs)}})</button>
+          <button class="btn" @click="sp.showEx=!sp.showEx">{{sp.showEx?'Ẩn':'Xem'}} câu mẫu</button>
+          <button class="btn pri" @click="spNext">Câu khác<i class="ic ic-arrow"></i></button>
+        </div>
+        <div v-if="R.err" class="lint">{{R.err}}</div>
+        <div v-if="R.url" class="result"><audio :src="R.url" controls style="width:100%"></audio><div class="row" style="margin-top:8px"><button class="btn sm" @click="saveRec('Nói · '+sp.q.q)" :disabled="R.saving||R.saved"><i class="ic ic-save"></i>{{R.saved?'Đã lưu':R.saving?'Đang lưu…':'Lưu bản ghi'}}</button><span class="small mute" v-if="R.saveMsg">{{R.saveMsg}}</span></div><div v-if="R.heard" class="small" style="margin-top:6px">Máy nghe được: <i>{{R.heard}}</i></div></div>
+        <div v-if="sp.showEx"><div class="small mute" style="margin-bottom:6px">Câu mẫu cho câu hỏi này. Chỉ để tham khảo: hãy thay bằng kinh nghiệm thật của bạn.</div><ans-box v-if="ansText(sp.q.q)" :q="sp.q.q"></ans-box><div v-else class="quote"><div>{{spType.example}}</div><div class="row" style="margin-top:8px"><button class="btn sm" @click="speak(spType.example)"><i class="ic ic-volume"></i>Nghe</button></div></div></div>
+      </div>
+    </div>
+
+    <div v-if="sp.tab==='star'" class="card">
+      <h2><i class="ic ic-user"></i>Câu chuyện STAR đã chuyển sang "Hồ sơ của tôi"</h2>
+      <p class="mute">Ở đó bạn viết 10 câu chuyện của mình, xem câu mẫu, nghe lại, đọc to rồi ghi âm và lưu bản ghi. Nội dung bạn đã viết ở đây vẫn được giữ nguyên.</p>
+      <button class="btn pri" @click="go('profile');pfSelect('s:'+sp.starIdx)">Mở Hồ sơ của tôi<i class="ic ic-arrow"></i></button>
+    </div>
+  </section>
+
+  <!-- ============ MOCK ============ -->
+  <section v-if="page==='mock'">
+    <h1>Mock phỏng vấn</h1>
+    <p class="sub">Mô phỏng buổi phỏng vấn thật: câu hỏi được đọc bằng giọng nói, bạn trả lời và ghi âm, sau đó tự chấm.</p>
+
+    <div class="card" v-if="!M.on || M.phase==='setup'">
+      <div class="grid g3">
+        <div><label class="small mute">Số câu</label><select v-model.number="M.n"><option :value="5">5 câu (~15 phút)</option><option :value="8">8 câu (~25 phút)</option><option :value="12">12 câu (~40 phút)</option><option :value="15">15 câu (~50 phút)</option></select></div>
+        <div><label class="small mute">Nội dung</label><select v-model="M.mix"><option value="all">Tất cả</option><option value="tech">Kỹ thuật</option><option value="beh">Hành vi, tình huống</option><option value="lead">Team Lead (quản lý team)</option></select></div>
+        <div><label class="small mute">Tốc độ: {{M.rate.toFixed(2)}}x</label><input type="range" min="0.7" max="1.4" step="0.05" v-model.number="M.rate" style="width:100%"></div>
+      </div>
+      <label class="checkline" style="margin-top:12px"><input type="checkbox" v-model="M.show"> Hiện chữ câu hỏi (bỏ chọn để nghe như thật)</label>
+      <label class="checkline"><input type="checkbox" v-model="M.autosave"> Tự lưu bản ghi âm từng câu (xem lại ở mục "Bản ghi âm")</label>
+      <p class="small mute">Câu đầu luôn là tự giới thiệu, câu cuối là "Do you have any questions for us?". Bạn có thể bấm "Nghe lại" và "Nghe chậm", giống như xin người phỏng vấn nhắc lại.</p>
+      <button class="btn pri lg" @click="mockStart">Bắt đầu</button>
+    </div>
+
+    <div class="card" v-else-if="M.phase==='answer' || M.phase==='rate'">
+      <div class="row spread"><span class="pill">Câu {{M.i+1}} / {{M.qs.length}}</span><span class="timer">{{fmt(M.t)}}</span><button class="btn sm" @click="mockQuit">Thoát</button></div>
+      <div class="listenbox" style="padding:14px 0">
+        <button class="bigplay" @click="mockPlay()"><i class="ic ic-play"></i></button>
+        <div class="row" style="justify-content:center;margin-top:12px"><button class="btn sm" @click="mockPlay(true)"><i class="ic ic-slow"></i>Nghe chậm</button><button class="btn sm" @click="M.show=!M.show">{{M.show?'Ẩn chữ':'Hiện chữ'}}</button><span class="small mute">Nghe {{M.plays}} lần</span></div>
+        <div class="qtext" v-if="M.show || M.phase==='rate'">{{M.qs[M.i].q}}</div>
+        <div class="hidden-q" v-else>• • • • • • • •</div>
+      </div>
+      <div v-if="M.phase==='answer'" class="row" style="justify-content:center">
+        <button v-if="!R.rec" class="btn bad lg" @click="mockRec"><i class="ic ic-rec"></i>Bắt đầu trả lời (ghi âm)</button>
+        <button v-else class="btn lg" @click="recStop"><span class="rec"></span>Dừng ghi ({{fmt(R.secs)}})</button>
+        <button class="btn pri lg" @click="mockDone">Xong<i class="ic ic-arrow"></i></button>
+      </div>
+      <div v-if="R.err && M.phase==='answer'" class="lint">{{R.err}} Bạn vẫn có thể trả lời miệng rồi bấm "Xong".</div>
+      <div v-if="M.phase==='rate'">
+        <div v-if="R.url" class="result"><audio :src="R.url" controls style="width:100%"></audio><div class="row" style="margin-top:8px"><button class="btn sm" @click="saveRec('Mock · '+M.qs[M.i].q)" :disabled="R.saving||R.saved"><i class="ic ic-save"></i>{{R.saved?'Đã lưu':R.saving?'Đang lưu…':'Lưu bản ghi'}}</button><span class="small mute" v-if="R.saveMsg">{{R.saveMsg}}</span></div><div v-if="R.heard" class="small" style="margin-top:6px">Máy nghe được: <i>{{R.heard}}</i></div></div>
+        <div class="result">
+          <div class="bold">Tự chấm</div>
+          <label class="chk"><input type="checkbox" v-model="M.understood"> Tôi hiểu câu hỏi ngay lần nghe đầu hoặc lần nghe lại</label>
+          <label class="small">Câu trả lời của tôi (1 = rất yếu, 5 = rất tốt): <b>{{M.score}}</b></label>
+          <input type="range" min="1" max="5" step="1" v-model="M.score" style="width:100%">
+          <div class="small bold" style="margin-top:8px">Dạng câu hỏi: {{typeOf(M.qs[M.i].t).name}}. Khung trả lời:</div>
+          <div class="frame">{{typeOf(M.qs[M.i].t).frame.join('\n')}}</div>
+          <details :key="M.qs[M.i].q"><summary class="small">Xem câu mẫu</summary><ans-box v-if="ansText(M.qs[M.i].q)" :q="M.qs[M.i].q"></ans-box><div v-else class="quote">{{typeOf(M.qs[M.i].t).example}}</div></details>
+          <button class="btn pri" style="margin-top:10px" @click="mockNext">{{M.i+1>=M.qs.length?'Xem kết quả':'Câu tiếp<i class="ic ic-arrow"></i>'}}</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" v-else-if="M.phase==='summary'">
+      <h2>Kết quả buổi mock</h2>
+      <div class="grid g3">
+        <div><div class="stat-n">{{S.mocks[S.mocks.length-1].avg}}/5</div><div class="small mute">điểm trả lời trung bình</div></div>
+        <div><div class="stat-n">{{S.mocks[S.mocks.length-1].und}}%</div><div class="small mute">câu hiểu được</div></div>
+        <div><div class="stat-n">{{M.results.length}}</div><div class="small mute">câu đã làm</div></div>
+      </div>
+      <table class="table" style="margin-top:12px"><tr><th>Câu hỏi</th><th>Dạng</th><th>Thời gian</th><th>Nghe</th><th>Điểm</th></tr>
+        <tr v-for="(r,i) in M.results" :key="i"><td>{{r.q}}</td><td>{{typeName(r.t)}}</td><td>{{fmt(r.secs)}}</td><td><span class="pill" :class="r.understood?'ok':'bad'">{{r.understood?'hiểu':'chưa hiểu'}}</span> <span class="small mute">{{r.plays}} lần</span></td><td>{{r.score}}</td></tr></table>
+      <p class="tip">Làm tiếp: luyện lại các câu "chưa hiểu" ở tab Nghe, và các câu điểm ≤ 3 ở tab Nói. Ghi 3 lỗi lặp vào Nhật ký.</p>
+      <button class="btn pri" @click="M.phase='setup';M.on=false">Làm lượt khác</button>
+    </div>
+  </section>
+
+  <!-- ============ NGỮ PHÁP ============ -->
+  <section v-if="page==='grammar'">
+    <h1>Ngữ pháp thiết yếu</h1>
+    <p class="sub">Các thì hay dùng khi phỏng vấn, mẫu câu giới thiệu theo từng thì, giới từ và tính từ hay sai. Mỗi phần có bài tập chọn đáp án.</p>
+    <div class="tabs"><button :class="{on:gm.tab==='tense'}" @click="gramTab('tense')">Các thì</button><button :class="{on:gm.tab==='intro'}" @click="gramTab('intro')">Mẫu câu giới thiệu</button><button :class="{on:gm.tab==='prep'}" @click="gramTab('prep')">Giới từ</button><button :class="{on:gm.tab==='adj'}" @click="gramTab('adj')">Tính từ</button><button :class="{on:gm.tab==='choose'}" @click="gramTab('choose')">Chọn câu đúng</button><button :class="{on:gm.tab==='verb'}" @click="gramTab('verb')">Động từ quá khứ</button><button :class="{on:gm.tab==='cheat'}" @click="gramTab('cheat')">Bảng tóm tắt lỗi</button></div>
+
+
+    <div v-if="gm.tab==='tense'">
+    <div class="card fqcard" v-if="gm.tab==='tense' && fq.item && fq.kind==='tense'">
+      <div class="row spread"><span class="pill">Bài tập · {{fq.ok}}/{{fq.n}} đúng</span><button class="btn sm" @click="fqReset('tense')">Làm lại từ đầu</button></div>
+      <h3>{{fq.item.s}}</h3>
+      <button v-for="(o,k) in fq.order" :key="k" class="optw" :disabled="fq.picked>=0" :class="{right:fq.picked>=0&&o.i===fq.item.a, wrong:fq.picked===k&&o.i!==fq.item.a}" @click="fqPick(k)">{{o.t}}</button>
+      <div v-if="fq.picked>=0" style="margin-top:12px"><span class="bold">{{fq.order[fq.picked].i===fq.item.a?'Đúng!':'Chưa đúng.'}}</span> <span class="mute">{{fq.item.n}}</span> <button class="btn pri sm" @click="fqNext()" style="margin-left:10px">Câu tiếp<i class="ic ic-arrow"></i></button></div>
+    </div>
+      <div class="card tense" v-for="t in TENSES" :key="t.id">
+        <div class="row spread"><h2 style="margin:0"><span class="tn" :class="'tn-'+t.id">{{t.name}}</span> <span class="small mute">{{t.en}}</span></h2></div>
+        <div class="frame" style="margin-top:12px">{{t.form}}</div>
+        <div class="small bold" style="margin-top:12px">Dùng khi</div>
+        <ul class="tlist"><li v-for="u in t.use" :key="u">{{u}}</li></ul>
+        <div class="small" style="margin:8px 0"><b>Từ nhận biết:</b> <span class="mute">{{t.signal}}</span></div>
+        <div class="small bold">Ví dụ</div>
+        <div v-for="e in t.ex" :key="e[0]" class="exrow"><button class="btn sm" @click="speak(e[0])" title="Nghe"><i class="ic ic-volume"></i></button><div><div>{{e[0]}}</div><div class="small mute">{{e[1]}}</div></div></div>
+        <div class="tip" style="margin-bottom:0"><i class="ic ic-bulb"></i><span><b>Lỗi hay gặp:</b> {{t.trap}}</span></div>
+      </div>
+    </div>
+
+    <div v-if="gm.tab==='intro'">
+      <div class="card">
+        <h2>Bài giới thiệu mẫu, mỗi câu gắn với một thì</h2>
+        <p class="small mute" style="margin-top:0">Giới thiệu bản thân dùng nhiều thì khác nhau. Mỗi nhãn màu cho biết câu đó dùng thì nào.</p>
+        <div v-for="(l,i) in INTRO_SAMPLE" :key="i" class="exrow"><button class="btn sm" @click="speak(l[0])"><i class="ic ic-volume"></i></button><div>{{l[0]}} <span class="tn" :class="'tn-'+l[1]">{{tn(l[1])}}</span></div></div>
+        <div class="row" style="margin-top:12px"><button class="btn" @click="speak(INTRO_SAMPLE.map(x=>x[0]).join(' '))"><i class="ic ic-volume"></i>Nghe cả bài</button><button class="btn" @click="go('profile');pfSelect('p:intro')">Viết bài giới thiệu của tôi<i class="ic ic-arrow"></i></button></div>
+      </div>
+      <div class="card" v-for="g in INTRO_PATTERNS" :key="g.t">
+        <h2 style="margin-bottom:6px"><span class="tn" :class="'tn-'+g.t">{{tn(g.t)}}</span></h2>
+        <div class="small mute" style="margin-bottom:8px">{{g.title}}</div>
+        <div v-for="p in g.pats" :key="p[0]" class="exrow"><button class="btn sm" @click="speak(p[0])"><i class="ic ic-volume"></i></button><div><div>{{p[0]}}</div><div class="small mute">{{p[1]}}</div></div></div>
+      </div>
+    </div>
+
+    <div v-if="gm.tab==='prep'">
+    <div class="card fqcard" v-if="gm.tab==='prep' && fq.item && fq.kind==='prep'">
+      <div class="row spread"><span class="pill">Bài tập · {{fq.ok}}/{{fq.n}} đúng</span><button class="btn sm" @click="fqReset('prep')">Làm lại từ đầu</button></div>
+      <h3>{{fq.item.s}}</h3>
+      <button v-for="(o,k) in fq.order" :key="k" class="optw" :disabled="fq.picked>=0" :class="{right:fq.picked>=0&&o.i===fq.item.a, wrong:fq.picked===k&&o.i!==fq.item.a}" @click="fqPick(k)">{{o.t}}</button>
+      <div v-if="fq.picked>=0" style="margin-top:12px"><span class="bold">{{fq.order[fq.picked].i===fq.item.a?'Đúng!':'Chưa đúng.'}}</span> <span class="mute">{{fq.item.n}}</span> <button class="btn pri sm" @click="fqNext()" style="margin-left:10px">Câu tiếp<i class="ic ic-arrow"></i></button></div>
+    </div>
+      <div class="card" v-for="g in PREPS" :key="g.g">
+        <h2>{{g.g}}</h2>
+        <table class="table"><tr><th style="width:34%">Cụm</th><th style="width:22%">Nghĩa</th><th>Ví dụ</th></tr>
+          <tr v-for="it in g.items" :key="it[0]"><td><b>{{it[0]}}</b></td><td>{{it[1]}}</td><td>{{it[2]}} <button class="btn sm" @click="speak(it[2])" title="Nghe"><i class="ic ic-volume"></i></button></td></tr></table>
+      </div>
+    </div>
+
+    <div v-if="gm.tab==='adj'">
+    <div class="card fqcard" v-if="gm.tab==='adj' && fq.item && fq.kind==='adj'">
+      <div class="row spread"><span class="pill">Bài tập · {{fq.ok}}/{{fq.n}} đúng</span><button class="btn sm" @click="fqReset('adj')">Làm lại từ đầu</button></div>
+      <h3>{{fq.item.s}}</h3>
+      <button v-for="(o,k) in fq.order" :key="k" class="optw" :disabled="fq.picked>=0" :class="{right:fq.picked>=0&&o.i===fq.item.a, wrong:fq.picked===k&&o.i!==fq.item.a}" @click="fqPick(k)">{{o.t}}</button>
+      <div v-if="fq.picked>=0" style="margin-top:12px"><span class="bold">{{fq.order[fq.picked].i===fq.item.a?'Đúng!':'Chưa đúng.'}}</span> <span class="mute">{{fq.item.n}}</span> <button class="btn pri sm" @click="fqNext()" style="margin-left:10px">Câu tiếp<i class="ic ic-arrow"></i></button></div>
+    </div>
+      <div class="card" v-for="g in ADJ" :key="g.t">
+        <h2>{{g.t}}</h2>
+        <div v-for="(p,i) in g.pts" :key="i" style="margin-bottom:10px"><div>{{p[0]}}</div><div class="quote" style="margin-top:6px">{{p[1]}}</div></div>
+      </div>
+    </div>
+
+    <div class="card" v-if="gm.tab==='choose' && gm.item">
+      <span class="pill">{{gm.item.cat}}</span>
+      <h3>Câu nào đúng?</h3>
+      <button v-for="(s,i) in gm.order" :key="i" class="optw" :disabled="gm.picked>=0" :class="{right:gm.picked>=0&&s===gm.item.ok, wrong:gm.picked===i&&s!==gm.item.ok}" @click="gmPick(i)">{{s}}</button>
+      <div v-if="gm.picked>=0" style="margin-top:12px"><span class="bold">{{gm.order[gm.picked]===gm.item.ok?'Đúng!':'Câu đúng là: '+gm.item.ok}}</span> <button class="btn pri sm" @click="gmNext" style="margin-left:10px">Câu tiếp<i class="ic ic-arrow"></i></button></div>
+    </div>
+
+    <div class="card" v-if="gm.tab==='verb' && gm.vi">
+      <p class="mute small" style="margin-top:0">Kể chuyện phải dùng quá khứ đơn. Gõ dạng quá khứ của động từ.</p>
+      <div class="qtext">{{gm.vi[0]}} <span class="mute small" style="font-weight:400">({{gm.vi[2]}})</span> → ?</div>
+      <div class="row" style="margin-top:10px"><input type="text" v-model="gm.vin" @keyup.enter="vbCheck" style="max-width:240px" :disabled="!!gm.vres" placeholder="gõ rồi Enter"><button class="btn pri" v-if="!gm.vres" @click="vbCheck">Kiểm tra</button><button class="btn pri" v-else @click="vbNext">Từ tiếp<i class="ic ic-arrow"></i></button></div>
+      <div v-if="gm.vres" class="result" :class="gm.vres" style="margin-top:12px"><b>{{gm.vres==='ok'?'Đúng!':'Chưa đúng.'}}</b> {{gm.vi[0]}} → <b>{{gm.vi[1]}}</b></div>
+    </div>
+
+    <div v-if="gm.tab==='cheat'">
+      <div class="card" v-for="g in GRAMMAR" :key="g.cat"><h3 style="margin-top:0">{{g.cat}}</h3>
+        <table class="table"><tr><th>Đúng</th><th>Sai</th></tr><tr v-for="(it,i) in g.items" :key="i"><td style="color:var(--ok)">{{it[0]}}</td><td style="color:var(--bad)"><s>{{it[1]}}</s></td></tr></table></div>
+    </div>
+  </section>
+
+  <!-- ============ LỘ TRÌNH ============ -->
+  <section v-if="page==='plan'">
+    <h1>Lộ trình 30 ngày</h1>
+    <p class="sub">Mỗi ngày 4–5 giờ, chia 2–3 khối. Tuần 1 ưu tiên nghe.</p>
+    <div class="card row spread">
+      <div>Bắt đầu: <input type="date" v-model="S.start" style="width:auto;display:inline-block"> <button class="btn sm" @click="resetStart">Đặt hôm nay là ngày 1</button></div>
+      <div class="bold">Hôm nay: ngày {{curDay}} · Dự kiến xong ngày 30: {{finishDate}}</div>
+    </div>
+    <div class="card">
+      <h2><i class="ic ic-calendar"></i>Ngày nghỉ</h2>
+      <p class="small mute" style="margin-top:0">Có việc đột xuất hay cần nghỉ thì ghi lý do. Mỗi ngày nghỉ làm lộ trình lùi thêm 1 ngày, không cần học liền 30 ngày.</p>
+      <div class="row">
+        <input type="date" v-model="off.d" style="width:auto" :placeholder="today" aria-label="Ngày nghỉ">
+        <input type="text" v-model="off.why" placeholder="Lý do nghỉ (bắt buộc)" style="flex:1;min-width:200px" @keyup.enter="addOff(off.d||today,off.why)">
+        <button class="btn pri" @click="addOff(off.d||today,off.why)">Đánh dấu nghỉ{{off.d?'':' hôm nay'}}</button>
+      </div>
+      <div class="row" style="margin-top:8px"><button v-for="r in ['Ốm / mệt','Việc gia đình','Công việc đột xuất','Đi công tác','Nghỉ lấy lại sức']" :key="r" class="btn sm" @click="off.why=r">{{r}}</button></div>
+      <div v-if="off.err" class="lint">{{off.err}}</div>
+      <div v-if="offList.length" style="margin-top:12px">
+        <div v-for="o in offList" :key="o.d" class="row spread" style="padding:6px 0;border-top:1px solid var(--line)">
+          <span><b>{{o.d}}</b> · {{o.why}}</span><button class="btn sm" @click="removeOff(o.d)">Bỏ</button>
+        </div>
+      </div>
+      <div v-else class="small mute" style="margin-top:10px">Chưa có ngày nghỉ nào.</div>
+    </div>
+    <div v-for="w in [1,2,3,4]" :key="w" class="card">
+      <h2>{{WEEKS[w].t}}</h2><div class="small mute" style="margin-bottom:10px">Mốc cần đạt: {{WEEKS[w].m}}</div>
+      <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">
+        <button v-for="d in PLAN.filter(x=>x.week===w)" :key="d.day" class="day" :class="{cur:d.day===curDay, done:dayDone(d)===tasksFor(d).length, miss:d.day<curDay && !goalsDone(d.day)}" @click="planDay=d.day">
+          <div class="d">Ngày {{d.day}} <span class="mute" style="font-weight:400">{{dayDone(d)}}/{{tasksFor(d).length}}</span></div><div v-if="goalsDone(d.day)" class="small" style="color:#16a34a">✓ đủ chỉ tiêu</div><div v-else-if="d.day<curDay" class="small" style="color:#b45309">cần học bù</div><div class="mute">{{d.focus}}</div></button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Ngày {{shownDay.day}}: {{shownDay.focus}}</h2>
+      <div class="row" style="margin-bottom:8px"><button class="btn pri sm" v-if="shownDay.day!==activeDay" @click="studyDay(shownDay.day)">{{curDay>shownDay.day?'Học bù ngày ':(shownDay.day>curDay?'Học trước ngày ':'Học ngày ')}}{{shownDay.day}}</button><span v-else class="small bold">Đang học ngày này</span></div>
+      <label class="chk" v-for="(t,i) in tasksFor(shownDay)" :key="i"><input type="checkbox" :checked="isChecked(shownDay.day,i)" @change="toggleCheck(shownDay.day,i)"><span>{{t}}<span v-if="taskProg(shownDay,i)" class="mute small"> · đã làm {{taskProg(shownDay,i)}}</span></span></label>
+      <div class="tip" style="margin-bottom:0">Gợi ý chia buổi 120': Ôn từ 15' · Học mới 20' · Nghe 40' · Nói và ghi âm 35' · Nhật ký 10'. Ngày nào học ít hơn, ưu tiên nghe và nói.</div>
+    </div>
+  </section>
+
+  <!-- ============ TIẾN ĐỘ ============ -->
+  <section v-if="page==='progress'">
+    <h1>Tiến độ</h1>
+    <p class="sub">Dữ liệu được lưu trên máy chủ theo tài khoản của bạn. Bạn vẫn có thể xuất file để giữ thêm một bản sao.</p>
+    <div class="grid g4">
+      <div class="card"><div class="stat-n">{{Math.round((totals.sec||0)/3600*10)/10}}h</div><div class="small mute">tổng giờ học</div></div>
+      <div class="card"><div class="stat-n">{{(totals.type||0)+(totals.gist||0)+(totals.dict||0)+(totals.shadow||0)}}</div><div class="small mute">bài nghe đã làm</div></div>
+      <div class="card"><div class="stat-n">{{totals.mock||0}}</div><div class="small mute">lượt mock</div></div>
+      <div class="card"><div class="stat-n">{{known}}</div><div class="small mute">từ đã nhớ vững</div></div>
+    </div>
+    <div class="card">
+      <h2>Độ chính xác khi nhận dạng từng dạng câu hỏi</h2>
+      <div v-for="a in tyAcc" :key="a.t.id" class="row" style="margin:6px 0"><span style="width:170px">{{a.t.name}}</span>
+        <div class="bar" style="flex:1" :class="{full:a.pct>=80}"><i :style="{width:(a.pct||0)+'%'}"></i></div><span class="small" style="width:90px;text-align:right">{{a.pct===null?'chưa làm':a.pct+'% ('+(a.r+a.w)+')'}}</span></div>
+    </div>
+    <div class="card">
+      <h2>14 ngày gần nhất</h2>
+      <table class="table"><tr><th>Ngày</th><th>Phút</th><th>Nhận dạng</th><th>Nghe chép</th><th>Ý chính</th><th>Nhại</th><th>Từ</th><th>Nói</th><th>Mock</th></tr>
+        <tr v-for="h in history" :key="h.d"><td>{{h.d}}</td><td>{{Math.round((h.sec||0)/60)}}</td><td>{{h.type||0}}</td><td>{{h.dict||0}}</td><td>{{h.gist||0}}</td><td>{{h.shadow||0}}</td><td>{{h.vocab||0}}</td><td>{{h.speak||0}}</td><td>{{h.mock||0}}</td></tr></table>
+    </div>
+    <div class="grid g2">
+      <div class="card"><h2>Từ hay nghe sai (dictation)</h2><div v-if="!topMissed.length" class="mute small">Chưa có dữ liệu.</div>
+        <span v-for="m in topMissed" :key="m[0]" class="pill warn" style="margin:3px;cursor:pointer" @click="speak(m[0],0.7)">{{m[0]}} ×{{m[1]}}</span></div>
+      <div class="card"><h2>Các lượt mock</h2><div v-if="!S.mocks.length" class="mute small">Chưa có lượt nào.</div>
+        <div v-for="(m,i) in S.mocks.slice().reverse().slice(0,8)" :key="i" class="small">{{m.d}} · {{m.n}} câu · điểm {{m.avg}}/5 · hiểu {{m.und}}%</div></div>
+    </div>
+    <div class="card" v-if="S.log.length"><h2>Nhật ký lỗi và ghi chú</h2><div v-for="(l,i) in S.log.slice(0,30)" :key="i" class="small"><span class="mute">{{l.d}}</span> · {{l.t}}</div></div>
+    <div class="card">
+      <h2>Nhận giọng nói</h2>
+      <label class="checkline"><input type="checkbox" v-model="S.cfg.useSR"> Dùng nhận giọng nói của trình duyệt để chấm độ khớp</label>
+      <p class="small mute" style="margin-bottom:0">Khi bật, Edge/Chrome có thể gửi âm thanh tới máy chủ của hãng trình duyệt để nhận dạng. Tắt đi thì bản ghi vẫn được ghi và lưu bình thường, nhưng bạn sẽ không có điểm khớp và phải tự nghe lại để đánh giá.</p>
+    </div>
+    <div class="card">
+      <h2>Đổi mật khẩu</h2>
+      <div class="row"><input type="password" v-model="pw.old" placeholder="Mật khẩu hiện tại" autocomplete="current-password" style="max-width:240px"><input type="password" v-model="pw.neu" placeholder="Mật khẩu mới (ít nhất 6 ký tự)" autocomplete="new-password" style="max-width:260px" @keyup.enter="changePw"><button class="btn" @click="changePw" :disabled="pw.busy||!pw.old||!pw.neu">Đổi mật khẩu</button></div>
+      <div v-if="pw.msg" class="lint" :class="{good:pw.ok}" style="margin-top:10px">{{pw.msg}}</div>
+      <p class="small mute" style="margin-bottom:0">Chưa có chức năng quên mật khẩu (không có email để khôi phục). Hãy nhớ mật khẩu, hoặc lưu ở nơi an toàn.</p>
+    </div>
+    <div class="card">
+      <h2>Sao lưu đầy đủ</h2>
+      <p class="small mute" style="margin-top:0">Tải một file zip gồm toàn bộ tiến độ và các bản ghi âm đã lưu.</p>
+      <button class="btn pri" @click="downloadBackup" :disabled="bu.busy"><i class="ic ic-download"></i>{{bu.busy?'Đang tạo file…':'Tải bản sao lưu (zip)'}}</button>
+      <span class="small mute" v-if="bu.msg" style="margin-left:10px">{{bu.msg}}</span>
+    </div>
+    <div class="card">
+      <h2>Sao lưu tiến độ (file JSON)</h2>
+      <div class="row"><button class="btn" @click="exportData"><i class="ic ic-download"></i>Xuất file tiến độ</button><label class="btn"><i class="ic ic-upload"></i>Nhập file<input type="file" accept=".json" @change="importData" style="display:none"></label><button class="btn bad" @click="resetAll">Xóa tất cả</button><span class="small">{{importMsg}}</span></div>
+    </div>
+  </section>
+
+
+  <!-- ============ CÂU HỎI & ĐÁP ÁN ============ -->
+  <section v-if="page==='bank'">
+    <h1>Câu hỏi &amp; đáp án mẫu</h1>
+    <p class="sub">{{QUESTIONS.length}} câu hỏi, mỗi câu có đáp án mẫu ngắn (A2–B1). Đáp án chỉ để tham khảo cách đặt câu. Khi thi, hãy dùng kinh nghiệm thật của bạn.</p>
+    <div class="tabs"><button :class="{on:bk.tab==='q'}" @click="bk.tab='q'">Câu hỏi ({{QUESTIONS.length}})</button><button :class="{on:bk.tab==='ask'}" @click="bk.tab='ask'">Câu hỏi ngược cho nhà tuyển dụng ({{ASK_BACK.length}})</button></div>
+
+    <div v-if="bk.tab==='q'">
+      <div class="card">
+        <div class="grid g3">
+          <div><label class="small mute">Nhóm</label><select v-model="bk.g"><option value="">Tất cả</option><option value="lead">Team Lead (quản lý team)</option><option value="tech">Kỹ thuật bổ sung</option><option value="core">Câu hỏi cơ bản</option></select></div>
+          <div><label class="small mute">Dạng câu hỏi</label><select v-model="bk.type"><option value="">Tất cả dạng</option><option v-for="t in TYPES" :key="t.id" :value="t.id">{{t.name}}</option></select></div>
+          <div><label class="small mute">Tìm kiếm</label><input type="text" v-model="bk.q" placeholder="ví dụ: Kafka, deadline…"></div>
+        </div>
+        <div class="row spread" style="margin-top:10px"><span class="small mute">Hiển thị {{bkList.length}} câu</span><div class="ansbar"><div class="seg"><button :class="{on:S.cfg.ansMode==='short'}" @click="S.cfg.ansMode='short'">Rút gọn</button><button :class="{on:S.cfg.ansMode==='full'}" @click="S.cfg.ansMode='full'">Đầy đủ</button></div><label class="checkline"><input type="checkbox" v-model="S.cfg.showVi"> Hiện nghĩa tiếng Việt</label></div></div>
+      </div>
+      <div v-for="x in bkList" :key="x.q" class="card qa">
+        <div class="row spread" style="align-items:flex-start;flex-wrap:nowrap">
+          <button class="qa-q" @click="bk.open=bk.open===x.q?'':x.q"><span class="qtxt">{{x.q}}</span><span class="small mute">{{typeName(x.t)}}<span v-if="x.g==='lead'"> · Team Lead</span><span v-else-if="x.g==='tech'"> · Kỹ thuật bổ sung</span></span></button>
+          <button class="btn sm" title="Nghe câu hỏi" @click="speak(x.q)"><i class="ic ic-volume"></i></button>
+        </div>
+        <div v-if="bk.open===x.q" class="qa-a">
+          <ipa :t="x.q"></ipa>
+          <ans-box :q="x.q"></ans-box>
+          <div class="row" style="margin-top:10px">
+            <button class="btn sm pri" @click="practiceQ(x)"><i class="ic ic-mic"></i>Luyện nói câu này</button>
+          </div>
+        </div>
+      </div>
+      <div v-if="!bkList.length" class="card mute">Không có câu nào khớp.</div>
+    </div>
+
+    <div v-else>
+      <div class="card"><p class="mute" style="margin:0">Cuối buổi phỏng vấn bạn gần như luôn được hỏi "Do you have any questions for us?". Hãy chuẩn bị sẵn 3 câu và hỏi bằng giọng tự tin.</p></div>
+      <div v-for="(a,i) in ASK_BACK" :key="i" class="card row spread" style="flex-wrap:nowrap;align-items:flex-start">
+        <div><div class="qtxt">{{a}}</div><div class="small mute" style="margin-top:4px">{{ASK_VI[i]}}</div></div>
+        <div class="row" style="flex-wrap:nowrap"><button class="btn sm" @click="speak(a)"><i class="ic ic-volume"></i></button><button class="btn sm" @click="speak(a,0.65)"><i class="ic ic-slow"></i></button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HỒ SƠ CỦA TÔI ============ -->
+  <section v-if="page==='profile'">
+    <h1>Hồ sơ của tôi</h1>
+    <p class="sub">Viết câu trả lời của chính bạn cho các câu hỏi chắc chắn gặp, rồi luyện nói đúng theo bài của mình. Mọi thứ tự lưu theo tài khoản.</p>
+    <div class="split">
+      <div class="card pflist">
+        <div class="small bold mute" style="margin-bottom:6px">Giới thiệu &amp; câu hỏi chắc chắn gặp</div>
+        <button v-for="x in PF" :key="x.k" :class="{on:pf.sel==='p:'+x.k}" @click="pfSelect('p:'+x.k)"><i class="ic" :class="pfFilled('p:'+x.k)?'ic-check':'ic-pen'"></i>{{x.t}}</button>
+        <div class="small bold mute" style="margin:14px 0 6px">Câu chuyện STAR ({{starCount}}/10)</div>
+        <button v-for="(t,i) in STAR_PROMPTS" :key="i" :class="{on:pf.sel==='s:'+i}" @click="pfSelect('s:'+i)"><i class="ic" :class="pfFilled('s:'+i)?'ic-check':'ic-pen'"></i>{{i+1}}. {{t}}</button>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>{{pfTitle}}</h2>
+          <p class="small mute" style="margin-top:0" v-if="pfSlot">Câu hỏi: <b>{{pfSlot.q}}</b>. {{pfSlot.tip}}</p>
+          <p class="small mute" style="margin-top:0" v-else>Chuẩn bị 60–90 giây. Dùng thì quá khứ đơn. Có số liệu thì ghi số liệu thật, chưa có thì tạm viết ước chừng.</p>
+
+          <div v-if="pf.hide && pfText.trim()" class="quote mute">Bài đang được ẩn. Hãy nói từ trí nhớ, rồi bấm "Hiện bài" để so sánh.</div>
+          <template v-else>
+            <textarea v-if="!pfStar" style="min-height:170px" :value="pfText" @input="pfSet($event.target.value)" placeholder="Viết câu trả lời của bạn bằng tiếng Anh. Câu ngắn, rõ ràng."></textarea>
+            <div v-else>
+              <div v-for="f in [['s','S · Situation (bối cảnh): In my last project, we …'],['t','T · Task (nhiệm vụ): I was responsible for …'],['a','A · Action (việc bạn làm): I checked … and found … I fixed it by …'],['r','R · Result (kết quả): The response time went from … to … ']]" :key="f[0]" style="margin-bottom:10px">
+                <label class="small bold">{{f[1]}}</label>
+                <textarea style="min-height:70px" :value="(S.stories[pfIdx]||{})[f[0]]" @input="pfStarSet(f[0],$event.target.value)"></textarea>
+              </div>
+            </div>
+          </template>
+
+          <div class="small mute" style="margin-top:6px">{{pfWords}} từ · khoảng {{Math.round(pfWords/2.2)}} giây khi nói</div>
+          <div v-if="pfLint.length" class="lint"><b>Cần xem lại:</b><div v-for="m in pfLint" :key="m">• {{m}}</div></div>
+          <div v-else-if="pfWords>15" class="lint good">Chưa thấy lỗi quen thuộc. Hãy đọc to để kiểm tra tiếp.</div>
+
+          <div class="row" style="margin-top:14px">
+            <button class="btn" @click="pfRead(false)" :disabled="!pfText.trim()"><i class="ic ic-volume"></i>Nghe bài của tôi</button>
+            <button class="btn" @click="pfRead(true)" :disabled="!pfText.trim()"><i class="ic ic-slow"></i>Nghe chậm</button>
+            <button v-if="!R.rec" class="btn bad" @click="pfRec" :disabled="!pfText.trim()"><i class="ic ic-rec"></i>Đọc to &amp; ghi âm</button>
+            <button v-else class="btn" @click="recStop"><span class="rec"></span>Dừng ({{fmt(R.secs)}})</button>
+            <button class="btn" @click="pf.hide=!pf.hide" :disabled="!pfText.trim()"><i class="ic ic-eye"></i>{{pf.hide?'Hiện bài':'Ẩn bài, nói từ trí nhớ'}}</button>
+          </div>
+          <div v-if="R.err" class="lint">{{R.err}}</div>
+          <div v-if="R.url" class="result">
+            <audio :src="R.url" controls style="width:100%"></audio>
+            <div class="row"><button class="btn sm" @click="saveRec('Hồ sơ · '+pfTitle)" :disabled="R.saving||R.saved"><i class="ic ic-save"></i>{{R.saved?'Đã lưu':R.saving?'Đang lưu…':'Lưu bản ghi'}}</button><span class="small mute" v-if="R.saveMsg">{{R.saveMsg}}</span></div>
+            <div v-if="R.heard" class="small">Máy nghe được: <i>{{R.heard}}</i></div>
+            <div v-if="pf.score!==null && pf.score>=0"><span class="pill" :class="pf.score>=80?'ok':pf.score>=50?'warn':'bad'">Khớp với bài {{pf.score}}%</span>
+              <span class="small mute" v-if="pf.missed.length"> Từ bị bỏ sót: {{pf.missed.join(', ')}}</span></div>
+            <div v-else-if="pf.score===-1" class="small mute">Chưa nhận được giọng nói. Hãy tự nghe lại và so với bài.</div>
+          </div>
+        </div>
+
+        <div class="card" v-if="pfModel">
+          <div class="row spread"><h2 style="margin:0">Bài mẫu để tham khảo</h2>
+            <div class="row"><button class="btn sm" @click="speak(pfModel)"><i class="ic ic-volume"></i>Nghe</button><button class="btn sm" @click="pfUseModel" :disabled="!!pfText.trim()" :title="pfText.trim()?'Xóa bài của bạn trước nếu muốn dùng bài mẫu':'Chép bài mẫu vào ô soạn để sửa'">Chép vào ô soạn</button></div></div>
+          <div class="quote" style="margin-top:12px">{{pfModel}}</div>
+          <p class="small mute" style="margin-bottom:0">Bài mẫu viết theo một hồ sơ giả định. Hãy sửa lại bằng tên, dự án, số liệu của bạn.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ BẢN GHI ÂM ============ -->
+  <section v-if="page==='recordings'">
+    <h1>Bản ghi âm của tôi</h1>
+    <p class="sub">Các bản ghi bạn đã lưu, nằm trên máy chủ theo tài khoản của bạn. Nghe lại sau vài tuần để thấy mình tiến bộ.</p>
+    <div class="card">
+      <div class="row spread">
+        <div><b>{{recs.items.length}}</b> bản ghi · dùng <b>{{mb(recs.total)}}</b> / {{mb(recs.max)}}</div>
+        <button class="btn sm" @click="loadRecs"><i class="ic ic-refresh"></i>Tải lại</button>
+      </div>
+      <div class="bar" style="margin-top:10px"><i :style="{width:Math.min(100,recs.max?recs.total*100/recs.max:0)+'%'}"></i></div>
+      <div v-if="recs.err" class="lint">{{recs.err}}</div>
+    </div>
+    <div v-if="recs.playing" class="card"><div class="small bold" style="margin-bottom:6px">Đang nghe: {{(recs.items.find(x=>x.id===recs.playing)||{}).label}}</div><audio :src="recs.url" controls autoplay style="width:100%"></audio></div>
+    <div v-if="!recs.items.length && !recs.loading" class="card mute">Chưa có bản ghi nào. Khi ghi âm ở các mục Luyện nói, Hồ sơ của tôi hoặc Mock, bấm "Lưu bản ghi" (Mock có thể tự lưu).</div>
+    <div v-for="it in recs.items" :key="it.id" class="card rec-item">
+      <div class="rec-info"><div class="qtxt">{{it.label}}</div><div class="small mute">{{it.createdAt.slice(0,16).replace('T',' ')}} · {{fmt(it.secs)}} · {{mb(it.bytes)}}</div></div>
+      <div class="row" style="flex-wrap:nowrap"><button class="btn sm pri" @click="playRec(it)"><i class="ic ic-play"></i>Nghe</button><button class="btn sm" @click="delRec(it)" title="Xóa"><i class="ic ic-trash"></i></button></div>
+    </div>
+  </section>
+
+  </main>
+  </div>
+</div>
+
+<script src="vue.global.prod.js"></script>
+<script src="vocab-data.js"></script>
+<script src="data.js"></script>
+<script src="answers.js"></script>
+<script src="questions-extra.js"></script>
+<script src="ans-lite-1.js"></script>
+<script src="ans-lite-2.js"></script>
+<script src="ans-lite-3.js"></script>
+<script src="lead-extra.js"></script>
+<script src="grammar-extra.js"></script>
+<script src="vl-a2.js"></script><script src="vl-b1.js"></script><script src="vl-b2.js"></script><script src="vocab-levels.js"></script>
+<script src="expl-1.js"></script><script src="expl-2.js"></script><script src="expl-3.js"></script><script src="expl-4.js"></script><script src="expl-5.js"></script><script src="expl-6.js"></script><script src="expl-all.js"></script>
+<script src="explf-1.js"></script><script src="explf-2.js"></script><script src="explf-3.js"></script><script src="explf-4.js"></script><script src="explf-5.js"></script><script src="explf-6.js"></script><script src="explf-7.js"></script><script src="explf-8.js"></script><script src="explf-all.js"></script>
+<script src="ans-gist.js"></script>
+<script src="code-ex-1.js"></script><script src="code-ex-2.js"></script><script src="code-ex-3.js"></script>
+<script src="ipa-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

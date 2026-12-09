@@ -1,0 +1,28 @@
+server:
+  port: 8080
+  address: 127.0.0.1        # chỉ máy của bạn truy cập được; đổi thành 0.0.0.0 nếu muốn mở cho máy khác
+spring:
+  application:
+    name: java-tl-coach
+  datasource:
+    url: jdbc:h2:file:./data/tlcoach;AUTO_SERVER=FALSE
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  web:
+    resources:
+      cache:
+        period: 0
+  h2:
+    console:
+      enabled: false
+app:
+  token-days: 30
+  max-state-bytes: 2097152
+  recordings-dir: ./data/recordings
+  max-recording-bytes: 10485760        # 10MB mỗi bản ghi
+  max-user-recordings-bytes: 1073741824 # 1GB mỗi người
+  max-user-recordings: 1000

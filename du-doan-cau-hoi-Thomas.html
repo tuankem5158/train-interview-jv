@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dự đoán câu hỏi – CV Thomas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F5F6F8; --surface:#FFFFFF; --ink:#18202B; --muted:#5A6573; --line:#D9DEE5;
+  --signal:#E3A008; --signal-soft:#FCF3D9; --route:#0F6E6C; --route-soft:#E1F1F0;
+  --warn:#B4442E; --warn-soft:#F8E6E2;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#12161C; --surface:#1A2029; --ink:#E6E9EE; --muted:#9AA5B3; --line:#2C3542;
+    --signal:#F2B533; --signal-soft:#2E2715; --route:#3DB3AE; --route-soft:#15302F;
+    --warn:#E87A62; --warn-soft:#33201C; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12161C; --surface:#1A2029; --ink:#E6E9EE; --muted:#9AA5B3; --line:#2C3542;
+  --signal:#F2B533; --signal-soft:#2E2715; --route:#3DB3AE; --route-soft:#15302F;
+  --warn:#E87A62; --warn-soft:#33201C; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 16px);scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.65}
+a{color:var(--route)}
+:focus-visible{outline:3px solid var(--signal);outline-offset:2px;border-radius:4px}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em;background:var(--route-soft);padding:.1em .35em;border-radius:4px}
+
+.hero{border-bottom:1px solid var(--line);background:var(--surface)}
+.hero-inner{max-width:1180px;margin:0 auto;padding:52px 24px 36px;display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:end}
+.hero h1{font-size:clamp(2rem,4.5vw,3.1rem);line-height:1.1;font-weight:800;letter-spacing:-.02em;margin:0 0 14px}
+.hero p{color:var(--muted);max-width:60ch;margin:0}
+.ticket{border:2px dashed var(--line);border-radius:14px;padding:20px 22px;font-size:.95rem}
+.ticket dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0}
+.ticket dt{color:var(--muted)} .ticket dd{margin:0;font-weight:600}
+
+.wrap{max-width:1180px;margin:0 auto;padding:32px 24px 80px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:48px}
+nav.route{position:sticky;top:calc(env(safe-area-inset-top,0px) + 24px);align-self:start}
+nav.route h2{font-size:.95rem;margin:0 0 14px;color:var(--muted);font-weight:600}
+nav.route ol{list-style:none;margin:0;padding:0;position:relative}
+nav.route ol::before{content:"";position:absolute;left:11px;top:12px;bottom:12px;width:4px;border-radius:2px;
+  background:repeating-linear-gradient(to bottom,var(--signal) 0 10px,transparent 10px 18px)}
+nav.route li a{display:grid;grid-template-columns:26px 1fr;gap:12px;align-items:start;padding:7px 0;text-decoration:none;color:var(--ink)}
+nav.route .stop{width:26px;height:26px;border-radius:50%;background:var(--surface);border:3px solid var(--line);position:relative;z-index:1;display:grid;place-items:center;font-size:.72rem;font-weight:700;color:var(--muted)}
+nav.route .lbl{font-weight:600;font-size:.95rem;line-height:1.3}
+nav.route .lbl small{display:block;color:var(--muted);font-weight:400;font-size:.8rem}
+nav.route a.active .stop{border-color:var(--route);background:var(--route);color:#fff}
+nav.route a.active .lbl{color:var(--route)}
+
+main section{margin-bottom:60px}
+main h2{font-size:1.7rem;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}
+.who{color:var(--muted);margin:0 0 18px;font-size:.95rem}
+main h3{font-size:1.12rem;margin:30px 0 10px}
+main p,main li{max-width:75ch}
+
+ol.qs{list-style:none;padding:0;margin:0;counter-reset:q}
+ol.qs > li{counter-increment:q;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--route);border-radius:10px;padding:12px 16px 12px 52px;margin:10px 0;position:relative;max-width:none}
+ol.qs > li::before{content:counter(q);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--route-soft);color:var(--route);font-weight:700;font-size:.8rem;display:grid;place-items:center}
+ol.qs > li.f{margin-left:28px;border-left-color:var(--signal)}
+ol.qs > li.f::before{background:var(--signal-soft);color:var(--ink)}
+.en{font-weight:600;margin:0}
+.vi{color:var(--muted);margin:4px 0 0;font-size:.92rem}
+.legend{font-size:.88rem;color:var(--muted);margin:0 0 8px}
+.legend span{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 4px 0 10px}
+
+.note{border-radius:10px;padding:14px 16px;margin:16px 0;font-size:.95rem}
+.note.said{background:var(--route-soft)}
+.note.tip{background:var(--signal-soft)}
+.note.trap{background:var(--warn-soft)}
+.note strong{display:block;margin-bottom:4px}
+.note ul{margin:6px 0;padding-left:20px}
+
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:.93rem}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--bg);font-weight:600}
+tr:last-child td{border-bottom:0}
+
+.tag{display:inline-block;font-size:.72rem;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 8px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+.freq td:last-child{white-space:nowrap}
+@media (max-width:900px){
+  .hero-inner{grid-template-columns:1fr;padding-top:36px}
+  .wrap{grid-template-columns:minmax(0,1fr);gap:16px}
+  nav.route{position:static;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+  ol.qs > li.f{margin-left:12px}
+}
+</style>
+</head>
+<style>
+.prio{display:inline-block;font-size:.72rem;font-weight:700;border-radius:999px;padding:1px 9px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+.p1{background:var(--warn-soft);color:var(--warn)}
+.p2{background:var(--signal-soft);color:var(--ink)}
+.p3{background:var(--route-soft);color:var(--route)}
+.why{font-size:.88rem;color:var(--muted);margin:6px 0 0}
+.why b{color:var(--ink);font-weight:600}
+</style>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <h1>Dự đoán câu hỏi phỏng vấn cho CV của Thomas</h1>
+      <p>Dự đoán dựa trên hai nguồn: nội dung CV “Java Team Lead – Thomas” và cách Ken, Boby đã hỏi trong bốn buổi phỏng vấn trước (B1–B4). Mỗi câu ghi rõ căn cứ: dòng nào trong CV, và câu tương tự đã được hỏi ở buổi nào.</p>
+    </div>
+    <div class="ticket" aria-label="Cách đọc">
+      <dl>
+        <dt><span class="prio p1" style="margin:0">Rất cao</span></dt><dd>Đã hỏi ở nhiều buổi, hoặc CV chạm thẳng vào</dd>
+        <dt><span class="prio p2" style="margin:0">Cao</span></dt><dd>Boby rất dễ hỏi theo dòng này trong CV</dd>
+        <dt><span class="prio p3" style="margin:0">Có thể</span></dt><dd>Ít khả năng hơn nhưng nên chuẩn bị</dd>
+      </dl>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="route" aria-label="Mục lục">
+    <h2>Mục lục</h2>
+    <ol>
+      <li><a href="#overview"><span class="stop">·</span><span class="lbl">CV nhìn từ phía người hỏi</span></a></li>
+      <li><a href="#intro"><span class="stop">1</span><span class="lbl">Giới thiệu và thử thách lớn nhất</span></a></li>
+      <li><a href="#projects"><span class="stop">2</span><span class="lbl">Câu hỏi theo từng dự án</span></a></li>
+      <li><a href="#coding"><span class="stop">3</span><span class="lbl">Review code với Ken</span></a></li>
+      <li><a href="#fundamentals"><span class="stop">4</span><span class="lbl">Kỹ thuật theo CV</span></a></li>
+      <li><a href="#design"><span class="stop">5</span><span class="lbl">System design</span></a></li>
+      <li><a href="#lead"><span class="stop">6</span><span class="lbl">Leadership và AI</span></a></li>
+      <li><a href="#notes"><span class="stop">!</span><span class="lbl">Những điểm cần chuẩn bị kỹ</span></a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <section id="overview">
+      <h2>CV nhìn từ phía người phỏng vấn</h2>
+      <p class="who">Boby đọc CV rất kỹ và hỏi thẳng vào từng dự án, từng con số (B4). Ông cũng hỏi ngay khi thấy CV thiếu thứ mình cần (“I don't see any EKS, I don't see any ECS in your experience”).</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Điểm khớp với khách hàng</th><th>Khoảng trống Boby dễ hỏi vào</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>
+              <ul>
+                <li>Java, Spring Boot 2/3, PostgreSQL, Redis: khớp stack chính của khách hàng.</li>
+                <li>Loyalty Ecosystem: đúng domain của đề system design “hệ thống tích điểm” đã ra ở B2 và B3.</li>
+                <li>Payment reconciliation, đồng bộ số dư real-time: gắn với câu duplicate message và idempotency.</li>
+                <li>Migration Spring Boot 2 → 3, legacy → microservices: gắn với chuỗi câu migration ở B4.</li>
+                <li>Hệ thống real-time throughput cao (trading engine, Price Hub): khách hàng tự mô tả hệ thống của họ là “high-volume, critical, real-time”.</li>
+                <li>Có AWS, Helm, GitHub Actions, GitLab CI/CD.</li>
+              </ul>
+            </td>
+            <td>
+              <ul>
+                <li><b>Không có Kafka</b>, trong khi Kafka là chủ đề bị hỏi sâu nhất (B2, B3). CV chỉ có Azure Queue.</li>
+                <li><b>Có Helm nhưng không ghi Kubernetes, EKS</b>. Hệ thống khách hàng chạy trên EKS; B2 bị hỏi requests/limits, Karpenter.</li>
+                <li><b>Trading engine 5.000 TPS, dưới 10 ms</b> là con số nổi bật nhất, nhưng dự án đó dùng Node.js, C++, Python chứ không phải Java.</li>
+                <li>AI chỉ xuất hiện một lần (trợ lý knowledge base), trong khi câu hỏi về AI có ở cả bốn buổi.</li>
+                <li>Chưa có domain vị trí, dispatch (đề B1).</li>
+                <li>Mốc thời gian: Kaopiz 2023 – nay, FPT 2016 – 2023, nhưng các dự án không ghi năm, nên khó biết dự án nào làm ở đâu, khi nào.</li>
+              </ul>
+            </td>
+          </tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="intro">
+      <h2>1. Giới thiệu và thử thách lớn nhất</h2>
+      <p class="legend">Câu hỏi chính<span style="background:var(--route)"></span> Câu follow-up<span style="background:var(--signal)"></span></p>
+      <ol class="qs">
+        <li>
+          <p class="en">“Can you introduce yourself? Share your experience and the skill set you think would be a good addition to the team.” <span class="prio p1">Rất cao</span></p>
+          <p class="why"><b>Căn cứ:</b> có ở cả bốn buổi. Trước đó Boby thường đọc tóm tắt CV: 10+ năm, lên Team Lead ở FPT, đang lead ở Kaopiz.</p>
+        </li>
+        <li>
+          <p class="en">“In the last ten years, which is the most challenging project you have tackled? Is it because of the load, or a high-throughput system?” <span class="prio p1">Rất cao</span></p>
+          <p class="why"><b>Căn cứ:</b> hỏi ở B2 và B4. Câu trả lời tự nhiên nhất từ CV là trading engine 5.000 TPS.</p>
+        </li>
+        <li class="f">
+          <p class="en">“How did you achieve 5,000 transactions per second with sub-10 ms latency? How did you measure it? Where was the bottleneck?” <span class="prio p1">Rất cao</span></p>
+          <p class="why"><b>Căn cứ:</b> Boby hỏi thẳng vào con số trong CV (B4 hỏi “how exactly did you do the retry handling?”). Cần nói được kiến trúc, cách đo, và giới hạn của hệ thống.</p>
+        </li>
+        <li class="f">
+          <p class="en">“That project uses Node.js, C++ and Python. Which part did you build, and why not Java?” <span class="prio p2">Cao</span></p>
+          <p class="why"><b>Căn cứ:</b> B4 bị hỏi khi dự án kể ra không khớp với CV. Vị trí đang tuyển là Java Team Lead.</p>
+        </li>
+        <li class="f">
+          <p class="en">“How do you guarantee consistency in the trading engine — no double execution, no lost orders — when it is distributed?” <span class="prio p2">Cao</span></p>
+          <p class="why"><b>Căn cứ:</b> chủ đề xử lý trùng, chống mất dữ liệu được hỏi ở B2 và B3.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section id="projects">
+      <h2>2. Câu hỏi theo từng dự án trong CV</h2>
+      <p class="who">Kiểu hỏi này giống B4: Boby chọn một dòng trong phần Responsibilities và hỏi “how exactly did you do it?”, rồi đào tiếp.</p>
+
+      <h3>Loyalty Ecosystem</h3>
+      <ol class="qs">
+        <li>
+          <p class="en">“You implemented automated transaction reconciliation with real-time player balance synchronization. How exactly does it work?” <span class="prio p1">Rất cao</span></p>
+          <p class="why"><b>Căn cứ:</b> trùng domain với đề tích điểm (B2, B3). Rất có thể Boby nối sang đề design.</p>
+        </li>
+        <li class="f">
+          <p class="en">“If the payment platform sends the same transaction twice, how do you make sure the balance is not credited twice? Which side is responsible?” <span class="prio p1">Rất cao</span></p>
+          <p class="why"><b>Căn cứ:</b> B2 hỏi “which service is responsible” cho duplicate message, ứng viên không trả lời được; B3 hỏi “how can a duplicate message happen”.</p>
+        </li>
+        <li class="f">
+          <p class="en">“You used Azure Queue. How did you handle retry and dead-letter messages? How do you decide which message should be retried?” <span class="prio p2">Cao</span></p>
+          <p class="why"><b>Căn cứ:</b> chuỗi câu retry/DLT ở B2, chỉ đổi Kafka thành Azure Queue.</p>
+        </li>
+        <li class="f">
+          <p class="en">“Millions of users — what was the actual load? How many transactions per second?” <span class="prio p2">Cao</span></p>
+          <p class="why"><b>Căn cứ:</b> Boby rất chú ý ước lượng tải (B2 tự tính 100.000/ngày ≈ 1,2/giây).</p>
+        </li>
+        <li class="f">
+          <p class="en">“What is the BFF in this project and why did you need it?” <span class="prio p3">Có thể</span></p>
+          <p class="why"><b>Căn cứ:</b> BFF có trong skill set; B1 hỏi cách lấy dữ liệu khi có hơn 100 service.</p>
+        </li>
+      </ol>
+
+      <h3>Broker CRM &amp; Trading Platform</h3>
+      <ol class="qs">
+        <li>
+          <p class="en">“You integrated more than 8 crypto and fiat payment gateways. How did you handle timeout, retry and duplicate callbacks?” <span class="prio p2">Cao</span></p>
+          <p class="why"><b>Căn cứ:</b> retry và idempotency là chủ đề lặp lại (B2, B3, B4).</p>
+        </li>
+        <li>
+          <p class="en">“You led the migration from on-premises to AWS. What did you run on AWS? EC2, ECS or EKS? How did you handle auto scaling?” <span class="prio p1">Rất cao</span></p>
+          <p class="why"><b>Căn cứ:</b> gần như nguyên văn câu ở B4 (“How do you handle auto scaling using EC2? I don't see any EKS, I don't see any ECS”).</p>
+        </li>
+        <li class="f">
+          <p class="en">“What were the most critical steps and the biggest risks of that migration?” <span class="prio p2">Cao</span></p>
+          <p class="why"><b>Căn cứ:</b> chuỗi câu migration ở B4.</p>
+        </li>
+      </ol>
+
+      <h3>Trading Automation &amp; Data Services</h3>
+      <ol class="qs">
+        <li>
+          <p class="en">“You built a centralized real-time Price Hub. How do you distribute prices to many clients in real time? How do you scale WebSocket servers?” <span class="prio p2">Cao</span></p>
+          <p class="why"><b>Căn cứ:</b> B4 nói về scale WebSocket qua lớp trung gian. Cũng gần với đề cập nhật vị trí xe ở B1 (dữ liệu real-time tần suất cao, cần độ tươi).</p>
+        </li>
+        <li class="f">
+          <p class="en">“How did you use multithreading in Java Core for this? How did you avoid race conditions?” <span class="prio p3">Có thể</span></p>
+          <p class="why"><b>Căn cứ:</b> skill set ghi Java Core, Multithreading, TCP Server.</p>
+        </li>
+      </ol>
+
+      <h3>Smart Factory Low-Code Platform</h3>
+      <ol class="qs">
+        <li>
+          <p class="en">“You migrated backend services from Spring Boot 2 to Spring Boot 3. What do you see as the most critical steps to make the migration efficient and high quality?” <span class="prio p1">Rất cao</span></p>
+          <p class="why"><b>Căn cứ:</b> B4 hỏi đúng câu này cho migration legacy, kèm follow-up.</p>
+        </li>
+        <li class="f">
+          <p class="en">“What kind of tests? If the old code had few tests, how did you handle it? In which step did you add them?” <span class="prio p1">Rất cao</span></p>
+          <p class="why"><b>Căn cứ:</b> chuỗi follow-up ở B4. CV có ghi viết unit và integration test bằng JUnit, Mockito.</p>
+        </li>
+        <li class="f">
+          <p class="en">“What were the risks? If you upgrade to the latest version, why is it still risky?” <span class="prio p2">Cao</span></p>
+          <p class="why"><b>Căn cứ:</b> B4, Boby phản biện lập luận về security. Nên có ví dụ cụ thể của Spring Boot 3: <code>javax</code> → <code>jakarta</code>, Java 17 tối thiểu, thay đổi ở Spring Security, Hibernate 6.</p>
+        </li>
+        <li>
+          <p class="en">“You led a team of 7. How did you split the work, and what was your own involvement — design, coding, or both?” <span class="prio p2">Cao</span></p>
+          <p class="why"><b>Căn cứ:</b> B1, B2 hỏi về vai trò lead.</p>
+        </li>
+        <li>
+          <p class="en">“Why Camunda BPMN? How do you handle a long-running workflow that fails in the middle?” <span class="prio p3">Có thể</span></p>
+          <p class="why"><b>Căn cứ:</b> công nghệ ít gặp trong CV, Boby có xu hướng hỏi vào những điểm lạ.</p>
+        </li>
+      </ol>
+
+      <h3>Financial ERP Platform</h3>
+      <ol class="qs">
+        <li>
+          <p class="en">“You identified service boundaries and planned the migration from a legacy architecture toward microservices. How did you decide the boundaries?” <span class="prio p2">Cao</span></p>
+          <p class="why"><b>Căn cứ:</b> B4 (migration) và B1 (“who defines whether to call another service's API or query the DB directly?”).</p>
+        </li>
+        <li class="f">
+          <p class="en">“If we gave you a 15-year-old system with no documentation, how would you migrate it?” <span class="prio p1">Rất cao</span></p>
+          <p class="why"><b>Căn cứ:</b> Boby nói khách hàng thật sự có hệ thống như vậy (B4). CV có kinh nghiệm migration nên câu này rất dễ quay lại.</p>
+        </li>
+        <li>
+          <p class="en">“You optimized SQL queries for financial reporting. Give an example: what was slow, how did you find it, what did you change?” <span class="prio p3">Có thể</span></p>
+          <p class="why"><b>Căn cứ:</b> kiểu hỏi “how exactly” của B4.</p>
+        </li>
+      </ol>
+
+      <h3>Nordic Multi-Tenant Healthcare SaaS</h3>
+      <ol class="qs">
+        <li>
+          <p class="en">“How did you isolate data between tenants? Separate database, separate schema, or a tenant ID column?” <span class="prio p3">Có thể</span></p>
+          <p class="why"><b>Căn cứ:</b> multi-tenant được nhắc ở B4. Đây là dự án Tech Lead, có Keycloak/OIDC và DDD.</p>
+        </li>
+        <li>
+          <p class="en">“You use Helm. How detailed is your experience with Kubernetes? What is the difference between requests and limits?” <span class="prio p1">Rất cao</span></p>
+          <p class="why"><b>Căn cứ:</b> B2 hỏi y hệt khi CV có Helm; ứng viên trả lời sai.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section id="coding">
+      <h2>3. Review code với Ken</h2>
+      <p class="who">Nếu Ken tham gia, khả năng rất cao sẽ dùng lại bộ ba method đã dùng ở B1 và B3.</p>
+      <ol class="qs">
+        <li>
+          <p class="en">“Are you still doing hands-on coding?” <span class="prio p2">Cao</span></p>
+          <p class="why"><b>Căn cứ:</b> Ken hỏi ở B3, Boby hỏi ở B4. CV hiện tại ghi “Senior Developer / Team Lead”.</p>
+        </li>
+        <li>
+          <p class="en">Review PR ba method: mảng Boolean, <code>filter</code>, <code>getDistance</code>. Bug, readability, maintainability, và “how would you write the comment?” <span class="prio p1">Rất cao</span></p>
+          <p class="why"><b>Căn cứ:</b> B1, B3 dùng cùng bộ code. Danh sách lỗi đã gặp nằm trong guide chung, mục “Các vấn đề có trong ba method”.</p>
+        </li>
+        <li>
+          <p class="en">“The AI modifies 500 files and says it reviewed itself and all tests pass. How do you review it? Do you have your own review skill?” <span class="prio p1">Rất cao</span></p>
+          <p class="why"><b>Căn cứ:</b> B1, B3. CV gần như không nói gì về cách dùng AI trong phát triển phần mềm, nên cần chuẩn bị câu trả lời có quy trình cụ thể.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section id="fundamentals">
+      <h2>4. Câu hỏi kỹ thuật theo CV</h2>
+      <ol class="qs">
+        <li>
+          <p class="en">“When you type a URL and press Enter, what happens until you see the page? What does the browser download first — CSS or JavaScript?” <span class="prio p1">Rất cao</span></p>
+          <p class="why"><b>Căn cứ:</b> B2, B3. Câu mở màn phần của Boby.</p>
+        </li>
+        <li>
+          <p class="en">“Have you worked with Kafka?” <span class="prio p1">Rất cao</span></p>
+          <p class="why"><b>Căn cứ:</b> Kafka là trọng tâm của B2, B3 nhưng không có trong CV. Nếu chưa dùng, nên nói thật như ứng viên B4 làm với EKS, rồi chứng minh hiểu cơ chế: partition, consumer group, rebalance, retry topic, DLT.</p>
+        </li>
+        <li>
+          <p class="en">“Are you familiar with Karpenter / EKS?” <span class="prio p2">Cao</span></p>
+          <p class="why"><b>Căn cứ:</b> B2, B3. Khách hàng chạy trên EKS.</p>
+        </li>
+        <li>
+          <p class="en">“You use GitHub Actions and GitLab CI/CD. What processes run in your pipeline? Do you run unit tests there?” <span class="prio p2">Cao</span></p>
+          <p class="why"><b>Căn cứ:</b> B3. CV có Testcontainers, nên có thể nói về integration test trong pipeline.</p>
+        </li>
+        <li>
+          <p class="en">“How did you use Redis in your projects?” <span class="prio p3">Có thể</span></p>
+          <p class="why"><b>Căn cứ:</b> Redis có trong ba dự án; B2 hỏi về luồng Kafka → Redis.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section id="design">
+      <h2>5. System design trên draw.io</h2>
+      <ol class="qs">
+        <li>
+          <p class="en">“Design a point system for passengers on top of our booking system: every $10 spent gives 10 points.” <span class="prio p1">Rất cao</span></p>
+          <p class="why"><b>Căn cứ:</b> đã ra ở B2 và B3, và Thomas có dự án loyalty. Boby có thể kỳ vọng cao hơn các ứng viên trước.</p>
+        </li>
+        <li class="f">
+          <p class="en">“How does the booking system communicate with the point system?” <span class="prio p1">Rất cao</span></p>
+          <p class="why"><b>Căn cứ:</b> B2, B3. Boby nhấn mạnh phải nghĩ luồng từ đầu đến cuối, từ booking system tới database.</p>
+        </li>
+        <li class="f">
+          <p class="en">“How many partitions for 2 pods? What if the point system scales to 4 pods, or down to 1? The booking system has 4 pods — any issue?” <span class="prio p1">Rất cao</span></p>
+          <p class="why"><b>Căn cứ:</b> chuỗi follow-up gần như giống nhau ở B2 và B3.</p>
+        </li>
+        <li class="f">
+          <p class="en">“How do you prevent duplicate points? Which service is responsible?” <span class="prio p1">Rất cao</span></p>
+          <p class="why"><b>Căn cứ:</b> B2, B3. Liên hệ trực tiếp với kinh nghiệm reconciliation trong CV.</p>
+        </li>
+        <li>
+          <p class="en">“10,000 vehicles update their location every 5 seconds to the Fleet Engine and PostgreSQL. Design it.” <span class="prio p2">Cao</span></p>
+          <p class="why"><b>Căn cứ:</b> B1. Thomas có kinh nghiệm Price Hub và InfluxDB (dữ liệu chuỗi thời gian), nên có thể được hỏi đề này.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section id="lead">
+      <h2>6. Leadership và AI</h2>
+      <ol class="qs">
+        <li>
+          <p class="en">“How comprehensive is your design? Diagram only, or also API contract, request and response?” <span class="prio p2">Cao</span></p>
+          <p class="why"><b>Căn cứ:</b> B1. CV ghi “ran technical design reviews and architecture discussions”, nên cần ví dụ cụ thể.</p>
+        </li>
+        <li>
+          <p class="en">“Are you reviewing your team members' pull requests? How do you tell valid AI suggestions from invalid ones?” <span class="prio p2">Cao</span></p>
+          <p class="why"><b>Căn cứ:</b> B2.</p>
+        </li>
+        <li>
+          <p class="en">“How do you use AI? Which part of development, and how much? Code generation too?” <span class="prio p1">Rất cao</span></p>
+          <p class="why"><b>Căn cứ:</b> có ở cả bốn buổi. CV chỉ nhắc trợ lý knowledge base, cần bổ sung bằng lời.</p>
+        </li>
+        <li>
+          <p class="en">“You trained engineers and took part in technical hiring. How do you evaluate a candidate?” <span class="prio p3">Có thể</span></p>
+          <p class="why"><b>Căn cứ:</b> dòng trong CV, chưa được hỏi ở buổi nào.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section id="notes">
+      <h2>Những điểm cần chuẩn bị kỹ</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Điểm</th><th>Vì sao</th></tr></thead>
+        <tbody>
+          <tr><td>Kafka: partition, consumer group, producer và consumer, rebalance, retry/DLT, duplicate</td><td>Bị hỏi sâu nhất ở B2, B3 nhưng không có trong CV</td></tr>
+          <tr><td>Đề tích điểm, vẽ trọn luồng booking → queue → point service → DB</td><td>Đã ra hai lần, lại trùng domain loyalty trong CV</td></tr>
+          <tr><td>Câu chuyện trading engine: kiến trúc, cách đo 5.000 TPS và 10 ms, phần mình làm, vì sao không dùng Java</td><td>Con số nổi bật nhất CV, chắc chắn bị hỏi vào</td></tr>
+          <tr><td>Migration Spring Boot 2 → 3 và legacy → microservices: các bước, test, rủi ro, tình huống không có tài liệu</td><td>Chuỗi câu ở B4 khớp gần như hoàn toàn</td></tr>
+          <tr><td>Kubernetes và AWS: requests/limits, EKS, auto scaling, Karpenter</td><td>CV có Helm và AWS nhưng không ghi Kubernetes</td></tr>
+          <tr><td>Quy trình dùng AI có kiểm soát, kịch bản PR 500 file</td><td>Có ở cả bốn buổi, CV gần như không nhắc</td></tr>
+          <tr><td>Bộ ba method review của Ken</td><td>Đã dùng ở B1 và B3</td></tr>
+          <tr><td>Mốc thời gian từng dự án (FPT hay Kaopiz, năm nào)</td><td>CV không ghi, Boby có thể hỏi để đối chiếu</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function(){
+  var links = Array.prototype.slice.call(document.querySelectorAll("nav.route a"));
+  var map = {};
+  links.forEach(function(a){ map[a.getAttribute("href").slice(1)] = a; });
+  if (!("IntersectionObserver" in window)) return;
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting && map[en.target.id]){
+        links.forEach(function(l){ l.classList.remove("active"); });
+        map[en.target.id].classList.add("active");
+      }
+    });
+  }, {rootMargin:"-30% 0px -60% 0px"});
+  Object.keys(map).forEach(function(id){ var s = document.getElementById(id); if (s) io.observe(s); });
+})();
+</script>
+</body>
+</html>
