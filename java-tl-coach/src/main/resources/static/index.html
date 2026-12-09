@@ -6,6 +6,7 @@
 <title>Luyện phỏng vấn Java Team Lead · 30 ngày</title>
 <link rel="stylesheet" href="icons.css">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="link-ui.css">
 </head>
 <body>
 <div id="app" v-cloak>
@@ -39,13 +40,14 @@
     </div>
   </div>
 
-  <div v-else class="layout">
+  <div v-else class="layout" :class="{chatfocus:page==='chat'}">
 
   <!-- ============ MENU ============ -->
   <aside class="side">
     <div class="brand"><div class="logo">J</div><div><b>Phỏng vấn Java TL</b><small>JAVA - 1Month</small></div></div>
     <nav class="nav">
       <button :class="{on:page==='home'}" @click="go('home')"><i class="ic ic-home"></i>Hôm nay</button>
+      <button :class="{on:page==='chat'}" @click="go('chat')"><i class="ic ic-bolt"></i>Chat nhanh</button>
       <button :class="{on:page==='listen'}" @click="go('listen')"><i class="ic ic-headphones"></i>Luyện nghe</button>
       <button :class="{on:page==='link'}" @click="go('link')"><i class="ic ic-link"></i>Nối âm &amp; viết tắt</button>
       <button :class="{on:page==='vocab'}" @click="go('vocab')"><i class="ic ic-layers"></i>Từ vựng<span class="badge" v-if="dueCount">{{dueCount}}</span></button>
@@ -53,6 +55,7 @@
       <button :class="{on:page==='speak'}" @click="go('speak');spNext()"><i class="ic ic-mic"></i>Luyện nói</button>
       <button :class="{on:page==='bank'}" @click="go('bank')"><i class="ic ic-book"></i>Câu hỏi &amp; đáp án</button>
       <button :class="{on:page==='profile'}" @click="go('profile')"><i class="ic ic-user"></i>Hồ sơ của tôi</button>
+      <button :class="{on:page==='delivery'}" @click="go('delivery')"><i class="ic ic-slow"></i>Ngắt nghỉ &amp; nhấn từ</button>
       <button :class="{on:page==='mock'}" @click="go('mock')"><i class="ic ic-users"></i>Mock phỏng vấn</button>
       <button :class="{on:page==='recordings'}" @click="go('recordings')"><i class="ic ic-music"></i>Bản ghi âm</button>
       <button :class="{on:page==='grammar'}" @click="go('grammar')"><i class="ic ic-pen"></i>Ngữ pháp</button>
@@ -71,6 +74,215 @@
   </aside>
 
   <main class="main">
+
+  <!-- ============ CHAT NHANH ============ -->
+  <section v-if="page==='chat'" class="chat">
+    <header class="ch-head">
+      <button class="ch-back" @click="chBack" aria-label="Quay lại">&#8249;</button>
+      <div class="ch-ava">A<i></i></div>
+      <div class="ch-who"><b>Alex</b><span>{{chSub}}</span></div>
+      <div class="ch-stats">
+        <span class="ch-pill combo" v-if="ch.combo>=3" :key="'c'+chMult">x{{chMult}}</span>
+        <span class="ch-pill xp"><i class="ic ic-bolt"></i>{{S.chat.xp}}<em v-if="ch.pop" :key="ch.pop.k" class="ch-pop">+{{ch.pop.n}}</em></span>
+        <span class="ch-pill fire"><i class="ic ic-flame"></i>{{chStreak}}</span>
+      </div>
+    </header>
+    <div class="ch-prog" v-if="ch.mode&&ch.mode!=='ask'&&ch.mode!=='intro'"><i :class="{rush:ch.mode==='rush'}" :style="{width:chProg+'%'}"></i><span v-if="ch.mode==='rush'">{{Math.max(0,ch.timeLeft)}}s</span></div>
+
+    <div class="ch-body" ref="chBody">
+      <!-- màn hình chọn chế độ -->
+      <div v-if="!ch.mode" class="ch-hub">
+        <div class="msg bot"><div class="ava-s">A</div><div class="bub bot">{{chGreet}}, <b>{{user.username}}</b>! Hôm nay luyện gì? <small>Chỉ cần 3 phút. Đang buồn ngủ thì chọn Từ vựng, tỉnh hơn thì nói chuyện với Alex.</small></div></div>
+        <div class="ch-goal">
+          <div class="row spread"><b>Hôm nay</b><span class="small mute">{{chToday}}/{{S.chat.goal}} điểm {{chToday>=S.chat.goal?'· đạt mục tiêu':''}}</span></div>
+          <div class="bar" :class="{full:chToday>=S.chat.goal}"><i :style="{width:Math.min(100,chToday*100/S.chat.goal)+'%'}"></i></div>
+          <div class="row spread small mute" style="margin-top:8px"><span>Cấp {{chLevel.n}} · {{chLevel.title}}</span><span>còn {{chLevel.left}} điểm lên cấp</span></div>
+          <div class="bar thin"><i :style="{width:chLevel.pct+'%'}"></i></div>
+        </div>
+        <div class="ch-modes">
+          <button class="ch-mode m-ask" @click="chStart('ask')"><span class="mi"><i class="ic ic-bulb"></i></span><b>Hỏi Alex</b><small>Hỏi kiến thức Java Core, Spring, Spring Boot. Có đáp án tiếng Anh và tiếng Việt.</small><em>Hỏi thoải mái</em></button>
+          <button class="ch-mode m-intro" @click="chStart('intro')"><span class="mi"><i class="ic ic-rec"></i></span><b>Tự giới thiệu</b><small>Tự nói khoảng 1 phút, nghe lại giọng mình. Thoát là xóa bản ghi.</small><em>Ghi âm tạm</em></button>
+          <button class="ch-mode m-read" @click="chStart('read')"><span class="mi"><i class="ic ic-book"></i></span><b>Đọc hiểu</b><small>Đọc đoạn ngắn kiểu LinkedIn, chạm từ khó, trả lời 2 câu.</small><em>10 bài · 3 phút</em></button>
+          <button class="ch-mode m-iv" @click="chStart('iv')"><span class="mi"><i class="ic ic-mic"></i></span><b>Hỏi đáp nhanh</b><small>Alex hỏi, bạn nói 1 đến 2 câu. Chấm theo ý chính.</small><em>5 câu · 3 phút</em></button>
+          <button class="ch-mode m-talk" @click="chStart('talk')"><span class="mi"><i class="ic ic-users"></i></span><b>Trò chuyện</b><small>Hội thoại dài hơn, có câu hỏi nối tiếp như thật.</small><em>8 lượt · 6 phút</em></button>
+          <button class="ch-mode m-rush" @click="chStart('rush')"><span class="mi"><i class="ic ic-bolt"></i></span><b>Rush 60 giây</b><small>Chạm nghĩa đúng, đúng liên tiếp để nhân điểm.</small><em>Kỷ lục {{S.chat.best.rush||0}}</em></button>
+          <button class="ch-mode m-listen" @click="chStart('listen')"><span class="mi"><i class="ic ic-headphones"></i></span><b>Nghe và chọn</b><small>Nghe câu tiếng Anh, chọn nghĩa. Hợp lúc đi đường.</small><em>10 câu · 2 phút</em></button>
+        </div>
+        <button class="ch-wide" @click="chStart('quiz')"><i class="ic ic-layers"></i>Từ vựng 10 câu, thong thả<span>›</span></button>
+        <div class="ch-set">
+          <div class="lbl">Câu hỏi phỏng vấn</div>
+          <div class="ch-chips"><button v-for="(v,k) in CHAT.IV" :key="k" :class="{on:S.chat.ivPool===k}" @click="S.chat.ivPool=k">{{v.n}}</button></div>
+          <div class="lbl">Nhóm từ vựng</div>
+          <div class="ch-chips"><button v-for="(v,k) in CHAT.POOLS" :key="k" :class="{on:S.chat.vPool===k}" @click="S.chat.vPool=k">{{v.n}}</button></div>
+          <div class="ch-tg">
+            <label><input type="checkbox" v-model="S.chat.speak"> Alex đọc to câu hỏi</label>
+            <label><input type="checkbox" v-model="S.chat.hideText"> Ẩn chữ câu hỏi, chỉ nghe (luyện phản xạ)</label>
+            <label><input type="checkbox" v-model="S.chat.autoSend"> Nói xong tự gửi</label>
+            <label><input type="checkbox" v-model="S.chat.autoMic"> Tự bật micro khi có câu hỏi</label>
+            <label><input type="checkbox" v-model="S.chat.vib"> Rung khi đúng/sai</label>
+            <label><input type="checkbox" v-model="S.chat.sfx"> Âm thanh hiệu ứng</label>
+          </div>
+        </div>
+        <div class="ch-set" v-if="S.chat.miss.length"><div class="lbl">Câu hỏi Alex chưa trả lời được ({{S.chat.miss.length}})</div>
+          <div class="ch-miss" v-for="x in S.chat.miss.slice(0,8)" :key="x.q">{{x.q}}</div>
+          <button class="ch-wide" style="height:40px;margin-top:6px" @click="S.chat.miss=[]">Xóa danh sách</button></div>
+        <div class="ch-meta"><div><b>{{S.chat.played}}</b><span>lượt chơi</span></div><div><b>{{chAcc}}</b><span>đúng</span></div><div><b>{{S.chat.best.rush||0}}</b><span>kỷ lục Rush</span></div></div>
+      </div>
+
+      <!-- hội thoại -->
+      <template v-else>
+        <div v-for="m in ch.msgs" :key="m.id" class="msg" :class="m.from">
+          <div v-if="m.from==='sys'" class="ch-sys">{{m.text}}</div>
+          <div v-else-if="m.from==='me'&&m.t==='take'" class="bub me take"><div class="take-h">Bản ghi lần {{m.n}} · {{chFmt(m.secs)}}</div><audio controls preload="metadata" :src="m.url"></audio></div>
+          <div v-else-if="m.from==='me'" class="bub me">{{m.text}}</div>
+          <template v-else>
+            <div class="ava-s">A</div>
+            <div class="bub bot" :class="'k-'+m.t">
+              <template v-if="m.t==='txt'">{{m.text}}<small v-if="m.vi">{{m.vi}}</small></template>
+              <template v-else-if="m.t==='q'">
+                <div class="qtag">{{m.intro?'Tự giới thiệu':m.check?'Kiểm tra kiến thức':m.follow?'Câu hỏi nối tiếp':'Câu '+m.n+'/'+m.of}}</div>
+                <div v-if="m.hide&&!m.show" class="qhide"><i class="ic ic-headphones"></i><span>Chữ đang ẩn. Hãy nghe và nói theo phản xạ.</span></div>
+                <div v-else class="qtxt2"><span v-if="m.lead" class="lead">{{m.lead}}</span>{{m.text}}</div>
+                <div class="qbtns"><button @click="speak((m.lead||'')+m.text)"><i class="ic ic-volume"></i>Nghe lại</button><button v-if="m.hide&&!m.show" @click="m.show=true"><i class="ic ic-eye"></i>Hiện chữ</button><button v-else @click="m.vi=!m.vi">{{m.vi?'Ẩn nghĩa':'Xem nghĩa'}}</button></div>
+                <small v-if="m.vi&&(!m.hide||m.show)">{{m.viText||'Chưa có bản dịch cho câu này.'}}</small>
+              </template>
+              <template v-else-if="m.t==='read'">
+                <div class="qtag">Đọc hiểu · {{m.rd.title}}</div>
+                <div class="rd-text">{{m.rd.text}}</div>
+                <div class="qbtns"><button @click="speak(m.rd.text)"><i class="ic ic-volume"></i>Nghe</button><button @click="speak(m.rd.text,0.7)"><i class="ic ic-slow"></i>Chậm</button><button @click="m.gl=!m.gl">{{m.gl?'Ẩn từ khó':'Từ khó'}}</button></div>
+                <div v-if="m.gl" class="rd-gl"><span v-for="g in m.rd.gloss" :key="g[0]" @click="speak(g[0])"><b>{{g[0]}}</b> {{g[1]}}</span></div>
+              </template>
+              <template v-else-if="m.t==='res'">
+                <div class="ch-stars"><b v-for="i in 3" :key="i" :class="{on:i<=m.stars}">&#9733;</b><span>{{['Chưa trúng ý','Đúng một phần','Khá ổn','Chuẩn ý!'][m.stars]}}</span><em v-if="m.xp">+{{m.xp}}</em></div>
+                <div class="ch-keys"><span v-for="k in m.keys" :key="k.w" class="ch-k" :class="k.hit?'hit':'miss'">{{k.hit?'✓':'+'}} {{k.w}}</span></div>
+                <small>Bạn nhắc được {{m.hit}}/{{m.total}} ý chính. Xanh là đã nói, vàng là còn thiếu.</small>
+                <div class="qbtns"><button @click="m.open=!m.open"><i class="ic ic-book"></i>{{m.open?'Ẩn đáp án mẫu':'Đáp án mẫu'}}</button></div>
+                <div v-if="m.open" class="ch-model">
+                  <p>{{m.full?m.fullAns:m.ans}}</p>
+                  <p v-if="m.vi" class="vi">{{m.viAns}}</p>
+                  <div class="qbtns"><button @click="speak(m.full?m.fullAns:m.ans)"><i class="ic ic-volume"></i>Nghe</button><button @click="speak(m.full?m.fullAns:m.ans,0.65)"><i class="ic ic-slow"></i>Chậm</button><button @click="m.vi=!m.vi">Nghĩa</button><button @click="m.full=!m.full">{{m.full?'Rút gọn':'Đầy đủ'}}</button></div>
+                </div>
+              </template>
+              <template v-else-if="m.t==='chips'">
+                {{m.text}}
+                <div class="kb-chips" :class="{long:m.long}"><button v-for="c in m.chips" :key="c.q" @click="chAskSend(c.q)">{{c.label}}</button></div>
+              </template>
+              <template v-else-if="m.t==='kb'">
+                <div class="qtag">{{m.d.sec}}</div>
+                <div class="qtxt2">{{m.d.q}}</div>
+                <div class="kb-say"><b>Say it (English)</b>{{m.m_full&&m.d.full?m.d.full:m.d.a}}</div>
+                <div class="kb-vi" v-if="m.d.v"><b>Tiếng Việt</b>{{m.d.v}}</div>
+                <div class="kb-e" v-if="m.more.e&&m.d.e"><b>Hiểu đơn giản</b>{{m.d.e}}</div>
+                <ul class="kb-pts" v-if="m.more.pts&&m.d.pts.length"><li v-for="(p,i) in m.d.pts" :key="i">{{p}}</li></ul>
+                <pre class="ch-code" v-if="m.more.code&&m.d.code">{{m.d.code.c}}</pre>
+                <div class="qbtns">
+                  <button @click="speak(m.d.a)"><i class="ic ic-volume"></i>Nghe</button>
+                  <button @click="speak(m.d.a,0.65)"><i class="ic ic-slow"></i>Chậm</button>
+                  <button v-if="m.d.e" @click="m.more.e=!m.more.e">Hiểu đơn giản</button>
+                  <button v-if="m.d.pts.length" @click="m.more.pts=!m.more.pts">Ý chính</button>
+                  <button v-if="m.d.code" @click="m.more.code=!m.more.code">Code</button>
+                  <button v-if="m.d.full&&m.d.full!==m.d.a" @click="m.m_full=!m.m_full">{{m.m_full?'Rút gọn':'Đầy đủ'}}</button>
+                  <button class="hot" @click="chCheck(m.d)"><i class="ic ic-mic"></i>Kiểm tra tôi</button>
+                </div>
+                <div class="kb-rel" v-if="m.d.fu"><span>Hỏi nối tiếp</span><button @click="chAskSend(chFu(m.d.fu))">{{chFu(m.d.fu)}}</button></div>
+                <div class="kb-rel" v-if="m.rel.length"><span>Liên quan</span><button v-for="r in m.rel" :key="r.q" @click="chAskSend(r.q)">{{r.label}}</button></div>
+              </template>
+              <template v-else-if="m.t==='ihelp'">
+                <div class="qtag">Gợi ý khung bài</div>
+                <small style="margin:0 0 6px">{{m.tip}} Nhìn một lần rồi nói lại, đừng đọc.</small>
+                <div v-if="m.mine" class="kb-say"><b>Bài của bạn (từ Hồ sơ)</b>{{m.mine}}</div>
+                <ol class="kb-pts" v-else><li v-for="(x,i) in m.sample" :key="i">{{x}}</li></ol>
+                <div class="qbtns"><button @click="speak(m.mine||m.sample.join(' '))"><i class="ic ic-volume"></i>Nghe bài mẫu</button></div>
+              </template>
+              <template v-else-if="m.t==='selfchk'">
+                Bạn thấy lần vừa rồi thế nào?
+                <div class="kb-chips"><button @click="chSelf('ok')">Trôi chảy</button><button @click="chSelf('stuck')">Hay bị vấp</button><button @click="chSelf('forget')">Quên ý</button></div>
+              </template>
+              <template v-else-if="m.t==='quiz'">
+                <div class="qtag">{{m.of?'Câu '+m.n+'/'+m.of:'Câu '+m.n}}</div>
+                <template v-if="m.dir==='read'"><div class="qtxt2">{{m.prompt}}</div></template>
+                <template v-else-if="m.dir==='listen'"><button class="ch-play" @click="speak(ch.cur.card.en)"><i class="ic ic-volume"></i>Nghe lại</button><div class="qtxt2">Câu này nghĩa là gì?</div></template>
+                <template v-else-if="m.dir==='en2vi'"><div class="qtxt2 en">{{m.prompt}}</div><div class="qbtns"><button @click="speak(m.prompt)"><i class="ic ic-volume"></i>Nghe</button></div></template>
+                <template v-else><div class="qtag2">Nói tiếng Anh thế nào?</div><div class="qtxt2">{{m.prompt}}</div></template>
+              </template>
+              <template v-else-if="m.t==='ok'">{{m.text}} <span v-if="m.combo>=2" class="ch-k hit">combo {{m.combo}}</span>
+                <div class="ok-w"><b>{{m.card.en}}</b><span class="ipa-s" v-if="ipaLine(m.card.en)">/{{ipaLine(m.card.en)}}/</span><span class="ok-vi">{{m.card.vi}}</span></div>
+                <small v-if="m.card.ex">{{m.card.ex}}</small>
+                <div class="qbtns"><button @click="speak(m.card.en.replace(/ / /g,', ').replace(/…/g,''))"><i class="ic ic-volume"></i>Nghe</button></div></template>
+              <template v-else-if="m.t==='fix'">
+                <div class="qtag bad">Chưa đúng, nhớ nhé</div>
+                <div class="fix-en">{{m.card.en}}</div><div class="fix-vi">{{m.card.vi}}</div>
+                <small v-if="m.card.ex">{{m.card.ex}}</small>
+                <div class="qbtns"><button @click="speak(m.card.en)"><i class="ic ic-volume"></i>Nghe</button></div>
+              </template>
+              <template v-else-if="m.t==='sum'">
+                <div class="sum-h">{{m.newBest?'Kỷ lục mới!':m.goal?'Đạt mục tiêu hôm nay!':'Hoàn thành!'}}</div>
+                <div class="sum-n">{{m.score}}<span> điểm</span></div>
+                <div class="sum-g">
+                  <div><b>{{m.right}}/{{m.total}}</b><span>đúng</span></div>
+                  <div v-if="m.mode==='iv'||m.mode==='talk'"><b>{{m.stars}}/{{m.maxStars}}</b><span>sao</span></div>
+                  <div v-else-if="m.mode==='read'"><b>{{m.total}}</b><span>câu hỏi</span></div>
+                  <div v-else><b>{{m.maxCombo}}</b><span>combo cao nhất</span></div>
+                  <div v-if="m.mode==='rush'"><b>{{m.best}}</b><span>kỷ lục</span></div>
+                  <div v-else><b>{{m.acc}}%</b><span>chính xác</span></div>
+                </div>
+                <div v-if="m.missed.length" class="sum-miss"><div class="lbl">Từ cần nhớ (đã xếp vào ôn lại)</div><div v-for="c in m.missed" :key="c.id" class="mm" @click="speak(c.en)"><b>{{c.en}}</b><span>{{c.vi}}</span></div></div>
+              </template>
+            </div>
+          </template>
+        </div>
+        <div v-if="ch.typing" class="msg bot"><div class="ava-s">A</div><div class="bub bot typing"><i></i><i></i><i></i></div></div>
+        <div style="height:6px"></div>
+      </template>
+    </div>
+
+    <footer class="ch-foot" v-if="ch.mode">
+      <!-- trả lời bằng giọng nói hoặc gõ -->
+      <template v-if="ch.mode==='intro'">
+        <div class="ch-quick"><button @click="chIntroHelp"><i class="ic ic-bulb"></i>Gợi ý khung bài</button><button v-if="ch.takes&&!ch.recOn" @click="chHub">Kết thúc và xóa bản ghi</button></div>
+        <div class="ch-err" v-if="ch.micErr">{{ch.micErr}}</div>
+        <div class="ch-rec">
+          <div class="ch-timer" :class="{on:ch.recOn}">{{chFmt(ch.recSecs)}}<small>{{ch.recOn?'Đang ghi âm, bấm để dừng':'Mục tiêu 60 đến 90 giây'}}</small></div>
+          <button class="ch-mic big" :class="{on:ch.recOn}" :disabled="ch.phase==='wait'" @click="chRecToggle"><i class="ic" :class="ch.recOn?'ic-stop':'ic-mic'"></i></button>
+        </div>
+        <div class="ch-note">Bản ghi chỉ lưu tạm trong cuộc trò chuyện này. Thoát ra là xóa hết.</div>
+      </template>
+      <template v-else-if="ch.phase==='ask'">
+        <div class="ch-quick"><button v-for="g in CHAT.KB_GROUPS" :key="g.id" @click="chGroup(g.id)">{{g.n}}</button></div>
+        <div class="ch-type"><textarea rows="1" v-model="ch.ask" placeholder="Hỏi về Java, Spring, Spring Boot…" @keydown.enter.exact.prevent="chAskSend()"></textarea><button class="ch-send" :disabled="!ch.ask.trim()" @click="chAskSend()"><i class="ic ic-arrow"></i></button></div>
+      </template>
+      <template v-else-if="ch.phase==='answer'">
+        <div class="ch-quick"><button @click="chHint" :disabled="ch.hints>=3"><i class="ic ic-bulb"></i>Gợi ý ({{ch.hints}}/3)</button><button @click="chIdk">Chưa biết</button><button @click="ch.typeMode=!ch.typeMode">{{ch.typeMode?'Chuyển sang nói':'Gõ thay vì nói'}}</button></div>
+        <div class="ch-err" v-if="ch.micErr">{{ch.micErr}}</div>
+        <div v-if="!ch.typeMode" class="ch-voice">
+          <div class="ch-live" :class="{empty:!ch.input}" @click="chCancelSend">{{ch.input||(ch.listening?'Đang nghe… hãy nói bằng tiếng Anh':'Bấm micro rồi nói 1 đến 2 câu')}}</div>
+          <div class="ch-vbtns">
+            <button class="ch-mic" :class="{on:ch.listening}" @click="chMic" :aria-label="ch.listening?'Dừng':'Nói'"><i class="ic ic-mic"></i></button>
+            <button class="ch-send" :disabled="!ch.input.trim()" @click="chSend">{{ch.sendIn?'Gửi ('+ch.sendIn+')':'Gửi'}}<i class="ic ic-arrow"></i></button>
+          </div>
+          <button v-if="ch.sendIn" class="ch-cancel" @click="chCancelSend">Hủy tự gửi để sửa hoặc nói lại</button>
+        </div>
+        <div v-else class="ch-type">
+          <textarea ref="chIn" rows="2" v-model="ch.input" placeholder="Trả lời ngắn bằng tiếng Anh…" @keydown.enter.exact.prevent="chSend"></textarea>
+          <button class="ch-mic sm" v-if="chHasMic" :class="{on:ch.listening}" @click="chMic"><i class="ic ic-mic"></i></button>
+          <button class="ch-send" :disabled="!ch.input.trim()" @click="chSend"><i class="ic ic-arrow"></i></button>
+        </div>
+      </template>
+      <!-- chọn đáp án -->
+      <div v-else-if="ch.phase==='pick'||(ch.phase==='wait'&&ch.opts.length&&ch.pick>=0&&ch.mode!=='iv'&&ch.mode!=='talk')" class="ch-opts">
+        <button v-for="(o,i) in ch.opts" :key="i" :class="{pick:ch.pick===i,right:ch.pick>=0&&o.ok,wrong:ch.pick===i&&!o.ok}" :disabled="ch.phase!=='pick'" @click="chPick(i)"><span class="k">{{'ABCD'[i]}}</span>{{o.t}}</button>
+      </div>
+      <div v-else-if="ch.phase==='result'||ch.phase==='next'" class="ch-act">
+        <button v-if="ch.phase==='result'&&ch.res&&ch.res.stars<3&&!ch.res.over&&ch.res.stars>0" class="ch-sec" @click="chOverride">Tôi nói đúng ý rồi</button>
+        <button class="ch-go" @click="chNext">{{ch.mode==='ask'?'Hỏi tiếp':ch.mode==='read'?(ch.readIntro?'Trả lời câu hỏi':ch.rq>=ch.rounds?'Xem kết quả':'Câu tiếp'):ch.qi+1>=ch.rounds&&ch.mode!=='rush'?'Xem kết quả':'Tiếp'}}<i class="ic ic-arrow"></i></button>
+      </div>
+      <div v-else-if="ch.phase==='done'" class="ch-act">
+        <button class="ch-sec" @click="chHub">Chế độ khác</button>
+        <button class="ch-go" @click="chStart(ch.mode)"><i class="ic ic-refresh"></i>Chơi lại</button>
+      </div>
+      <div v-else class="ch-act idle">Alex đang chuẩn bị…</div>
+    </footer>
+  </section>
 
   <!-- ============ HÔM NAY ============ -->
   <section v-if="page==='home'">
@@ -91,6 +303,17 @@
       </div>
     </div>
 
+    <div class="card it30" v-if="it30Today">
+      <h2><i class="ic ic-bolt"></i>Bài IT 30 ngày {{activeDay===curDay?'hôm nay':'(ngày '+activeDay+')'}}</h2>
+      <div class="it-row" v-if="it30Today.topic"><div><b>Từ mới D{{it30Today.topic.id}}: {{it30Today.topic.title}}</b><span class="small mute">{{it30Today.topic.total}} từ. Học xong thì đặt mỗi từ 1 câu về công việc.</span></div><button class="btn sm pri" @click="it30Vocab(it30Today.topic)">{{it30Today.topicDone?'Học lại':'Học'}}</button><span v-if="it30Today.topicDone" class="it-ok">✓</span></div>
+      <div class="it-row" v-else-if="it30Today.review"><div><b>Ngày ôn tuần</b><span class="small mute">Ôn lại các chủ đề {{it30Today.review.map(t=>'D'+t.id).join(', ')}} bằng Rush hoặc thẻ từ vựng.</span></div><button class="btn sm pri" @click="go('chat')">Chơi Rush</button></div>
+      <div class="it-row"><div><b>Case nói: {{it30Today.cs.q}}</b><span class="small mute">Nói 45–60 giây, Alex chấm theo ý chính.</span></div><button class="btn sm pri" @click="it30Case(it30Today.cs)">Nói</button><span v-if="it30Today.caseDone" class="it-ok">✓</span></div>
+      <div class="it-row" v-if="it30Today.rd"><div><b>Đọc hiểu: {{it30Today.rd.title}}</b><span class="small mute">Đọc, chạm từ khó, trả lời 2 câu.</span></div><button class="btn sm pri" @click="it30Read(it30Today.rd)">Đọc</button><span v-if="it30Today.readDone" class="it-ok">✓</span></div>
+    </div>
+    <div class="card ch-promo">
+      <div><h2 style="margin:0 0 4px"><i class="ic ic-bolt"></i>Chat nhanh với Alex</h2><p class="small mute" style="margin:0">Hỏi đáp ngắn bằng giọng nói, chấm theo ý chính. Có game từ vựng 60 giây. Dành cho buổi sáng hoặc lúc đi đường, 3 phút là đủ.</p></div>
+      <button class="btn pri lg" @click="go('chat')">Vào chat</button>
+    </div>
     <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
       <div><h2 style="margin:0 0 4px"><i class="ic ic-book"></i>Cheat sheet Java Spring Boot</h2><p class="small mute" style="margin:0">Hơn 65 chủ đề, giải thích Annotation và Bean, đáp án tiếng Anh và tiếng Việt, giải thích dễ hiểu, code mẫu, có bảng tick đã đọc.</p></div>
       <a class="btn pri lg" href="spring-cheatsheet.html" target="_blank" rel="noopener">Mở cheat sheet</a>
@@ -380,15 +603,45 @@
   <!-- ============ NỐI ÂM ============ -->
   <section v-if="page==='link'">
     <h1>Nối âm, rút gọn và viết tắt</h1>
-    <p class="sub">Vì sao bạn nghe không ra dù biết từ? Vì người bản xứ nối âm và nuốt âm khi nói nhanh. Trang này giúp tai quen với điều đó.</p>
+    <p class="sub">Biết từ mà vẫn nghe không ra? Vì người bản xứ nối âm và nuốt âm khi nói nhanh. Trang này giúp tai quen.</p>
+    <div class="lk-strip" aria-label="Tổng quan">
+      <button class="lk-stat" @click="lk.tab='tips'"><b>{{TIPS.length}}</b><span>chủ đề</span></button>
+      <button class="lk-stat" @click="lk.tab='tips'"><b>{{lkExCount}}</b><span>ví dụ</span></button>
+      <button class="lk-stat" @click="lk.tab='drill'"><b>{{CONNECT.length}}</b><span>câu nghe</span></button>
+      <button class="lk-stat" @click="lk.tab='abbr'"><b>{{ABBR.length}}</b><span>viết tắt</span></button>
+    </div>
+    <div class="lk-why card">
+      <div class="lk-why-h">Vì sao nghe không ra? Hai từ dính thành một</div>
+      <div class="lk-why-row" role="img" aria-label="pick it up nghe như pi-ki-tup: phụ âm cuối k và t nối với nguyên âm đầu của từ sau">
+        <span class="lk-w">pic<u>k</u></span><span class="lk-arc">&#8628;</span><span class="lk-w"><u>i</u>t</span><span class="lk-arc">&#8628;</span><span class="lk-w"><u>u</u>p</span>
+      </div>
+      <div class="lk-why-out">Nghe như <b>pi-ki-tup</b> <button class="btn sm" @click="speak('pick it up',1.2)" aria-label="Nghe pick it up nhanh"><i class="ic ic-bolt"></i>Nghe</button></div>
+      <div class="mute small">Phụ âm cuối (tô nền) trượt sang nguyên âm đầu của từ kế tiếp.</div>
+    </div>
     <div class="tabs"><button :class="{on:lk.tab==='tips'}" @click="lk.tab='tips'">Mẹo và bảng mẫu</button><button :class="{on:lk.tab==='drill'}" @click="lk.tab='drill'">Nghe câu nói nhanh</button><button :class="{on:lk.tab==='abbr'}" @click="lk.tab='abbr'">Viết tắt IT</button></div>
 
     <div v-if="lk.tab==='tips'">
-      <div class="card" v-for="t in TIPS" :key="t.t">
-        <h2>{{t.t}}</h2><p style="margin-top:0">{{t.body}}</p>
-        <table class="table" v-if="t.ex.length"><tr><th style="width:96px"></th><th>Viết</th><th>Nghe như</th><th>Nghĩa</th></tr>
-          <tr v-for="(e,i) in t.ex" :key="i"><td style="white-space:nowrap"><button class="btn sm" @click="speak(e[0],1.2)" title="Nghe nhanh"><i class="ic ic-bolt"></i></button> <button class="btn sm" @click="speak(e[0],0.7)" title="Nghe chậm"><i class="ic ic-slow"></i></button></td><td><b>{{e[0]}}</b></td><td style="color:var(--pri-d)">{{e[1]}}</td><td class="mute">{{e[2]}}</td></tr></table>
+      <input class="lk-search" type="search" v-model="lk.q" placeholder="Tìm ví dụ: gonna, did you, water..." aria-label="Tìm trong bảng mẫu">
+      <div class="lk-chips" role="group" aria-label="Lọc theo chủ đề">
+        <button class="lk-chip" :class="{on:!lk.cat}" @click="lk.cat=0">Tất cả</button>
+        <button v-for="(t,i) in TIPS" :key="i" class="lk-chip" :class="{on:lk.cat===i+1}" @click="lk.cat=(lk.cat===i+1?0:i+1)" :aria-label="t.t">{{i+1}}</button>
       </div>
+      <div class="mute small" v-if="lk.cat" style="margin-bottom:8px">{{TIPS[lk.cat-1].t}}</div>
+      <div class="card lk-tip" v-for="o in lkTips" :key="o.i">
+        <button class="lk-head" @click="lkToggle(o.i)" :aria-expanded="!!(lk.open[o.i]||lk.q)">
+          <span class="lk-no">{{o.n}}</span><span class="lk-title">{{o.title}}</span><span class="pill" v-if="o.ex.length">{{o.ex.length}}</span><span class="lk-car">{{(lk.open[o.i]||lk.q)?'&#9652;':'&#9662;'}}</span>
+        </button>
+        <div class="lk-prev" v-if="!(lk.open[o.i]||lk.q) && o.ex.length"><button v-for="(e,k) in o.ex.slice(0,3)" :key="k" class="lk-mini" @click="speak(e[0],1.2)" :aria-label="'Nghe '+e[0]">{{e[0]}} &rarr; <b>{{e[1]}}</b></button></div>
+        <div v-if="lk.open[o.i]||lk.q">
+          <ol class="lk-steps" v-if="lkSteps(o.t.body)"><li v-for="(s,k) in lkSteps(o.t.body)" :key="k">{{s}}</li></ol>
+          <p class="lk-body" v-else>{{o.t.body}}</p>
+          <div class="lk-ex" v-for="(e,k) in o.ex" :key="k">
+            <button class="lk-say" @click="speak(e[0],1.2)" :aria-label="'Nghe nhanh '+e[0]"><span class="lk-en">{{e[0]}}</span><span class="lk-as">{{e[1]}}</span><span class="lk-vi">{{e[2]}}</span></button>
+            <button class="btn sm" @click="speak(e[0],0.7)" :aria-label="'Nghe chậm '+e[0]"><i class="ic ic-slow"></i></button>
+          </div>
+        </div>
+      </div>
+      <div class="card mute" v-if="!lkTips.length">Không tìm thấy. Thử từ khóa khác.</div>
     </div>
 
     <div v-if="lk.tab==='drill' && lk.it">
@@ -423,7 +676,11 @@
           <div style="margin-top:8px"><button class="btn sm" @click="speak(lk.ab[1])"><i class="ic ic-volume"></i>Nghe cách đọc đầy đủ</button> <button class="btn sm pri" @click="abNext">Từ tiếp<i class="ic ic-arrow"></i></button></div>
         </div>
       </div>
-      <div class="card"><h2>Danh sách</h2><div class="scroll"><table class="table"><tr><th>Viết tắt</th><th>Đầy đủ</th><th>Nghĩa</th></tr><tr v-for="a in ABBR" :key="a[0]"><td><b>{{a[0]}}</b></td><td>{{a[1]}}</td><td class="mute">{{a[2]}}</td></tr></table></div></div>
+      <div class="card"><h2>Danh sách ({{abF.length}})</h2>
+        <input class="lk-search" type="search" v-model="lk.aq" placeholder="Tìm: ASAP, review, họp..." aria-label="Tìm viết tắt">
+        <div class="lk-abgrid"><button v-for="a in abF" :key="a[0]" class="lk-ab" @click="speak(a[1])" :aria-label="'Nghe '+a[0]+': '+a[1]"><b>{{a[0]}}</b><span>{{a[1]}}</span><em>{{a[2]}}</em></button></div>
+        <div class="mute" v-if="!abF.length">Không tìm thấy.</div>
+      </div>
     </div>
   </section>
 
@@ -431,7 +688,50 @@
   <section v-if="page==='vocab'">
     <h1>Từ vựng và cụm câu</h1>
     <p class="sub">{{VOCAB.length}} thẻ từ tài liệu của bạn. Ứng dụng tự nhắc ôn đúng lúc (sau 1, 3, 7, 14 ngày).</p>
-    <div class="tabs"><button :class="{on:v.tab==='study'}" @click="v.tab='study'">Học thẻ</button><button :class="{on:v.tab==='list'}" @click="v.tab='list'">Danh sách</button></div>
+    <div class="tabs"><button :class="{on:v.tab==='map'}" @click="v.tab='map'">Bản đồ</button><button :class="{on:v.tab==='study'}" @click="v.tab='study'">Học thẻ</button><button :class="{on:v.tab==='list'}" @click="v.tab='list'">Danh sách</button></div>
+
+    <div v-if="v.tab==='map'" class="vm" :class="{full:v.mm.full}">
+      <div class="vm-src"><button v-for="s in vmSources" :key="s.id" :class="{on:v.mm.src===s.id}" @click="vmSrcSet(s.id)">{{s.n}}<small>{{s.st.n}}</small></button></div>
+      <div class="vm-sum">
+        <div class="vm-bar"><i class="k" :style="{width:((vmGrp?vmGrp.st:vmSrc.st).known*100/(vmGrp?vmGrp.st:vmSrc.st).n)+'%'}"></i><i class="l" :style="{width:(((vmGrp?vmGrp.st:vmSrc.st).learn+(vmGrp?vmGrp.st:vmSrc.st).due)*100/(vmGrp?vmGrp.st:vmSrc.st).n)+'%'}"></i></div>
+        <div class="vm-leg"><span><i class="d k"></i>Đã nhớ {{(vmGrp?vmGrp.st:vmSrc.st).known}}</span><span><i class="d l"></i>Đang học {{(vmGrp?vmGrp.st:vmSrc.st).learn+(vmGrp?vmGrp.st:vmSrc.st).due}}</span><span><i class="d n"></i>Chưa học {{(vmGrp?vmGrp.st:vmSrc.st).new}}</span></div>
+      </div>
+      <div class="vm-bc"><template v-if="vmGrp"><button class="btn sm" @click="v.mm.grp='';v.mm.sel=null;$nextTick(vmFit)">‹ Tất cả chủ đề</button><b>{{vmGrp.tag}} {{vmGrp.title}}</b><button class="btn sm pri" @click="vmStudy(vmGrp)">Học chủ đề</button></template><span v-else class="mute small">Chạm một chủ đề để mở. Kéo ô để đổi vị trí, kéo nền để di chuyển, chụm hai ngón hoặc nút +/− để thu phóng.</span></div>
+
+      <div class="vm-stage" v-if="vmLayout" :key="v.mm.src+'|'+v.mm.grp">
+        <svg ref="vmSvg" class="vm-svg" :view-box.camel="vmView" @wheel.prevent="vmWheel" @pointerdown="vmDown" @pointermove="vmMove" @pointerup="vmUp" @pointercancel="vmUp" @pointerleave="vmUp">
+          <g class="vm-links">
+            <line v-for="n in vmLayout.nodes" :key="'l'+n.key" x1="0" y1="0" :x2="n.x" :y2="n.y" :stroke="vmLayout.g?'#cbd5e1':'hsl('+(n.it.i*47)%360+',60%,70%)'" stroke-width="2"/>
+            <line v-for="c in vmRel" :key="'r'+c.id" :x1="vmLayout.nodes.find(q=>q.key===v.mm.sel.id).x" :y1="vmLayout.nodes.find(q=>q.key===v.mm.sel.id).y" :x2="vmLayout.nodes.find(q=>q.key===c.id).x" :y2="vmLayout.nodes.find(q=>q.key===c.id).y" stroke="#6366f1" stroke-width="3" stroke-dasharray="6 5"/>
+          </g>
+          <g class="vm-c"><circle r="54" :fill="vmLayout.g?'hsl('+(vmLayout.g.i*47)%360+',65%,46%)':'#4f46e5'"/>
+            <text y="-4" text-anchor="middle" class="ct">{{vmLayout.g?(vmLayout.g.tag||vmLayout.g.title.slice(0,10)):vmSrc.n}}</text>
+            <text y="16" text-anchor="middle" class="cs">{{vmLayout.g?vmLayout.g.st.pctKnown:vmSrc.st.pctKnown}}% nhớ</text></g>
+          <g v-for="n in vmLayout.nodes" :key="n.key" class="vm-n" :class="vmLayout.g?[vmState(n.it),{sel:v.mm.sel&&v.mm.sel.id===n.key,rel:vmRel.includes(n.it)}]:''" :transform="'translate('+(n.x-n.w/2)+','+(n.y-n.h/2)+')'" @pointerdown="vmNDown($event,n)" @click="vmNode(n)">
+            <rect :width="n.w" :height="n.h" rx="12" :style="vmLayout.g?'':{'stroke':'hsl('+(n.it.i*47)%360+',65%,50%)'}"/>
+            <template v-if="vmLayout.g"><text x="9" y="19" class="en">{{n.it.en.length>16?n.it.en.slice(0,15)+'…':n.it.en}}</text><text x="9" y="35" class="vi">{{n.it.vi.length>19?n.it.vi.slice(0,18)+'…':n.it.vi}}</text></template>
+            <template v-else><text x="10" y="22" class="en">{{(n.it.tag?n.it.tag+' ':'')+(n.it.title.length>(n.it.tag?17:21)?n.it.title.slice(0,n.it.tag?16:20)+'…':n.it.title)}}</text><text x="10" y="40" class="vi">{{n.it.st.known}}/{{n.it.st.n}} nhớ<template v-if="n.it.st.due"> · {{n.it.st.due}} ôn</template></text>
+              <rect x="10" y="46" :width="(n.w-20)" height="5" rx="2.5" fill="#e2e8f0"/><rect x="10" y="46" :width="(n.w-20)*n.it.st.known/n.it.st.n" height="5" rx="2.5" fill="#16a34a"/></template>
+          </g>
+        </svg>
+        <div class="vm-zc"><button @click="vmZoom(1.3)" aria-label="Phóng to">+</button><button @click="vmZoom(1/1.3)" aria-label="Thu nhỏ">−</button><button @click="vmFull()" :aria-label="v.mm.full?'Thoát toàn màn hình':'Toàn màn hình'" :title="v.mm.full?'Thoát toàn màn hình':'Toàn màn hình'">{{v.mm.full?'✕':'⛶'}}</button><button @click="vmReset()" aria-label="Xếp lại vị trí" title="Xếp lại vị trí">↺</button><button @click="vmFit(true)" aria-label="Xem toàn bộ">⤢</button></div>
+      </div>
+
+      <div v-if="vmGrp" class="vm-detail" :class="{empty:!vmSel}"><button v-if="vmSel" class="vm-x" @click="v.mm.sel=null" aria-label="Đóng">✕</button>
+        <template v-if="vmSel">
+          <div class="row spread" style="align-items:flex-start;gap:8px">
+            <div><div class="w">{{vmSel.c.en}}</div><div class="ipa-l" v-if="vmSel.ipa">/{{vmSel.ipa}}/</div><div class="ipa-l none" v-else>Chưa có phiên âm</div></div>
+            <button class="btn sm soft" @click="speak(vmSel.c.en.replace(/ \/ /g,', ').replace(/…/g,''),0.85)" aria-label="Nghe"><i class="ic ic-volume"></i></button>
+          </div>
+          <div class="v">{{vmSel.c.vi}}</div>
+          <div class="e" v-if="vmSel.c.ex"><span>Ví dụ:</span> {{vmSel.c.ex}} <button class="lnk" @click="speak(vmSel.c.ex,0.85)">Nghe</button></div>
+          <div class="e col" v-if="vmSel.c.col"><span>Hay đi cùng:</span> {{vmSel.c.col}}</div>
+          <div class="e rel" v-if="vmRel.length"><span>Cụm liên quan:</span> <button v-for="c in vmRel" :key="c.id" class="chip" @click="vmPick(c,true)">{{c.en}}</button></div>
+          <div class="vm-mk"><button :class="{on:vmSel.state==='new'}" @click="vmMark(vmSel.c,'new')">Chưa học</button><button :class="{on:vmSel.state==='learn'||vmSel.state==='due'}" class="l" @click="vmMark(vmSel.c,'learn')">Đang học</button><button :class="{on:vmSel.state==='known'}" class="k" @click="vmMark(vmSel.c,'known')">Đã nhớ ✓</button></div>
+        </template>
+        <template v-else>Chạm một từ trên bản đồ để xem phiên âm, ví dụ, cụm đi kèm và đánh dấu đã nhớ.</template>
+      </div>
+    </div>
 
     <div v-if="v.tab==='study'">
       <div class="card" v-if="!v.active">
@@ -454,12 +754,15 @@
         <div class="fc-top"><span class="pill">{{vcard.group}}</span><span class="small mute">{{v.i+1}} / {{v.queue.length}}</span></div>
         <div class="bar" style="margin-top:14px"><i :style="{width:(v.i/v.queue.length*100)+'%'}"></i></div>
         <div class="fc-body">
-          <div class="en" v-if="!v.listenFirst || v.flip">{{vcard.en}}</div>
+          <div class="en" v-if="!v.listenFirst || v.flip"><marked-text :t="vcard.en"></marked-text></div>
+          <ipa v-if="!v.listenFirst || v.flip" :t="vcard.en"></ipa>
           <div class="hidden-q" v-else>• • • •</div>
           <button class="btn sm soft" @click="vSpeak"><i class="ic ic-volume"></i>Nghe</button>
+          <label class="checkline small mk-toggle"><input type="checkbox" v-model="S.cfg.showStress"> Hiện gợi ý nhấn và nghỉ<span v-if="S.cfg.showStress !== false" class="mute"> (<span class="mk-s">gạch chân</span> = nhấn, <span class="mk-p" style="margin:0">|</span> = nghỉ, gợi ý tự động)</span></label>
           <template v-if="v.flip">
             <div class="vi">{{vcard.vi}}</div>
-            <div class="ex" v-if="vcard.ex">{{vcard.ex}}</div>
+            <div class="ex" v-if="vcard.ex"><marked-text :t="vcard.ex"></marked-text></div>
+            <ipa v-if="vcard.ex" :t="vcard.ex"></ipa>
           </template>
         </div>
         <div class="fc-actions" v-if="!v.flip"><button class="btn pri lg" @click="vFlip"><i class="ic ic-eye"></i>Xem nghĩa</button></div>
@@ -472,11 +775,11 @@
       <div v-if="v.active" class="btns"><button class="btn sm" @click="v.active=false">Dừng buổi học</button></div>
     </div>
 
-    <div v-else class="card">
+    <div v-else-if="v.tab==='list'" class="card">
       <div class="grid g2"><input type="text" v-model="v.search" placeholder="Tìm từ hoặc nghĩa..."><select v-model="v.group"><option v-for="g in groups" :key="g">{{g}}</option></select></div>
       <div class="scroll" style="margin-top:10px">
         <table class="table"><tr><th style="width:64px"></th><th>Tiếng Anh</th><th>Nghĩa</th></tr>
-          <tr v-for="c in vocabList" :key="c.id"><td><button class="btn sm" @click="speak(c.en.replace(/ \/ /g,', '),0.85)"><i class="ic ic-volume"></i></button></td><td><b>{{c.en}}</b></td><td>{{c.vi}}</td></tr>
+          <tr v-for="c in vocabList" :key="c.id"><td><button class="btn sm" @click="speak(c.en.replace(/ \/ /g,', '),0.85)"><i class="ic ic-volume"></i></button></td><td><b>{{c.en}}</b><div class="small mute" v-if="ipaLine(c.en)">/{{ipaLine(c.en)}}/</div></td><td>{{c.vi}}</td></tr>
         </table>
       </div>
     </div>
@@ -488,6 +791,7 @@
     <p class="sub">Nghe câu hỏi, viết câu trả lời theo khung, đọc to và ghi âm. Ứng dụng nhắc các lỗi ngữ pháp hay gặp.</p>
     <div class="tabs"><button :class="{on:sp.tab==='frame'}" @click="sp.tab='frame'">Trả lời theo khung</button><button :class="{on:sp.tab==='star'}" @click="sp.tab='star'">Kho câu chuyện STAR ({{starCount}}/10)</button></div>
 
+    <div class="tip" v-if="sp.tab==='frame'"><i class="ic ic-bulb"></i><span><b>Khung chung cho mọi câu trả lời: kết luận → lý do → ví dụ.</b> Câu đầu tiên là câu trả lời (Yes / The main difference is / I would choose). Sau đó Because … rồi For example … . Nói tốc độ vừa phải, ngắt nghỉ trước ý quan trọng, nhấn số liệu và tên công nghệ. <a href="#" @click.prevent="go('delivery')">Luyện ngắt nghỉ và nhấn từ</a></span></div>
     <div v-if="sp.tab==='frame' && sp.q">
       <div class="tabs"><button v-for="t in TYPES" :key="t.id" :class="{on:sp.tid===t.id}" @click="spPick(t.id)">{{t.name}}</button></div>
       <div class="card">
@@ -507,6 +811,7 @@
         </div>
         <div v-if="R.err" class="lint">{{R.err}}</div>
         <div v-if="R.url" class="result"><audio :src="R.url" controls style="width:100%"></audio><div class="row" style="margin-top:8px"><button class="btn sm" @click="saveRec('Nói · '+sp.q.q)" :disabled="R.saving||R.saved"><i class="ic ic-save"></i>{{R.saved?'Đã lưu':R.saving?'Đang lưu…':'Lưu bản ghi'}}</button><span class="small mute" v-if="R.saveMsg">{{R.saveMsg}}</span></div><div v-if="R.heard" class="small" style="margin-top:6px">Máy nghe được: <i>{{R.heard}}</i></div></div>
+        <self-check v-if="R.url" :key="'sp'+R.url" :label="'Nói · '+sp.q.q"></self-check>
         <div v-if="sp.showEx"><div class="small mute" style="margin-bottom:6px">Câu mẫu cho câu hỏi này. Chỉ để tham khảo: hãy thay bằng kinh nghiệm thật của bạn.</div><ans-box v-if="ansText(sp.q.q)" :q="sp.q.q"></ans-box><div v-else class="quote"><div>{{spType.example}}</div><div class="row" style="margin-top:8px"><button class="btn sm" @click="speak(spType.example)"><i class="ic ic-volume"></i>Nghe</button></div></div></div>
       </div>
     </div>
@@ -515,6 +820,66 @@
       <h2><i class="ic ic-user"></i>Câu chuyện STAR đã chuyển sang "Hồ sơ của tôi"</h2>
       <p class="mute">Ở đó bạn viết 10 câu chuyện của mình, xem câu mẫu, nghe lại, đọc to rồi ghi âm và lưu bản ghi. Nội dung bạn đã viết ở đây vẫn được giữ nguyên.</p>
       <button class="btn pri" @click="go('profile');pfSelect('s:'+sp.starIdx)">Mở Hồ sơ của tôi<i class="ic ic-arrow"></i></button>
+    </div>
+  </section>
+
+  <!-- ============ NGẮT NGHỈ & NHẤN TỪ ============ -->
+  <section v-if="page==='delivery'">
+    <h1>Ngắt nghỉ &amp; nhấn từ</h1>
+    <p class="sub">Nói rõ không có nghĩa là nói to và chậm. Người nghe hiểu nhờ bạn ngắt đúng chỗ, nhấn đúng từ và nói theo thứ tự dễ theo dõi.</p>
+    <div class="tabs"><button :class="{on:dl.tab==='learn'}" @click="dl.tab='learn'">1. Học nhanh</button><button :class="{on:dl.tab==='mark'}" @click="dl.tab='mark'">2. Tự đánh dấu</button><button :class="{on:dl.tab==='read'}" @click="dl.tab='read'">3. Đọc to và tự chấm</button></div>
+
+    <div v-if="dl.tab==='learn'" class="card">
+      <h2>Bốn điều cần nhớ</h2>
+      <div class="quote"><b>Tốc độ:</b> vừa phải. Chậm quá nghe thiếu tự nhiên, nhanh quá bị nuốt âm. Từ khóa rõ, từ nhỏ (to, of, the) lướt nhẹ.</div>
+      <div class="quote" style="margin-top:8px"><b>Ngắt nghỉ:</b> nghỉ khoảng 1 giây sau mỗi ý và trước con số hoặc kết quả. Dấu <b>|</b> trong bài là chỗ ngắt.</div>
+      <div class="quote" style="margin-top:8px"><b>Nhấn từ khóa:</b> mỗi câu nhấn 1–2 từ: số liệu, tên công nghệ, động từ chính. Từ nhấn được in <b>đậm</b>.</div>
+      <div class="quote" style="margin-top:8px"><b>Cấu trúc:</b> kết luận trước, rồi lý do, rồi ví dụ. Người nghe biết bạn đang đi đến đâu.</div>
+      <div class="tip"><i class="ic ic-bulb"></i><span>Cách luyện hiệu quả nhất: ghi âm, nghe lại ngay, rồi chấm 4 tiêu chí. Mỗi tuần tập trung một tiêu chí (xem Lộ trình 30 ngày).</span></div>
+      <div class="small bold" style="margin-top:12px">Ví dụ: cùng một câu, đọc có ngắt nghỉ và nhấn từ</div>
+      <div class="quote" :data-en="DELIV[4].s.replace(/\*/g,'').replace(/\s*\|\s*/g,' ')"><span v-for="(w,k) in dlParse(DELIV[4].s)" :key="k"><b v-if="w.st" style="color:#1d4ed8">{{w.w}}</b><span v-else>{{w.w}}</span> <span v-if="w.p" class="mute">| </span></span></div>
+      <div class="row" style="margin-top:8px"><button class="btn sm" @click="speak(DELIV[4].s.replace(/\*/g,'').replace(/\s\|/g,','))"><i class="ic ic-volume"></i>Nghe</button><button class="btn pri" @click="dl.tab='mark'">Sang bài tập<i class="ic ic-arrow"></i></button></div>
+    </div>
+
+    <div v-if="dl.tab!=='learn'" class="tabs"><button v-for="(d,i) in DELIV" :key="i" :class="{on:dl.i===i}" @click="dlPick(i)">{{i+1}}. {{d.tag}}</button></div>
+
+    <div v-if="dl.tab==='mark'" class="card">
+      <div class="tip" style="margin-top:0"><i class="ic ic-bulb"></i><span><b>Nhấn từ nào?</b> Nhấn từ mang thông tin chính: <b>con số</b>, <b>tên công nghệ</b>, <b>động từ chính</b>, <b>kết quả</b>. Không nhấn từ nhỏ: I, am, a, the, of, with, to. Mỗi câu thường chỉ nhấn 2–4 từ.</span></div>
+      <div class="small"><b>Cách làm:</b> (1) Bấm vào <b>từ</b> cần nhấn, từ đó sẽ đậm và xanh. (2) Bấm vào dấu <b>·</b> giữa hai từ nếu bạn muốn nghỉ ở đó, dấu sẽ thành <b>|</b>. (3) Bấm Kiểm tra.</div>
+      <div class="dlbox" :data-en="dlText">
+        <template v-for="(w,k) in dlWords" :key="k"><span class="dlw" :class="{on:dl.st[k]&&!dl.done, ok:dl.done&&w.st&&dl.st[k], miss:dl.done&&w.st&&!dl.st[k], extra:dl.done&&!w.st&&dl.st[k]}" @click="dlTogSt(k)">{{w.w}}</span><span v-if="k<dlWords.length-1" class="dlp" :class="{on:dl.ps[k]&&!dl.done, ok:dl.done&&w.p&&dl.ps[k], miss:dl.done&&w.p&&!dl.ps[k], extra:dl.done&&!w.p&&dl.ps[k]}" @click="dlTogP(k)" title="Bấm để nghỉ ở đây">{{(dl.ps[k]||(dl.done&&w.p))?'|':'·'}}</span></template>
+      </div>
+      <ipa :t="dlText"></ipa>
+      <div class="small mute" style="margin-top:6px">Nghĩa: {{dlItem.vi}}</div>
+      <div class="row" style="margin-top:10px"><button class="btn" @click="dlSpeak(false)"><i class="ic ic-volume"></i>Nghe câu</button><button class="btn" @click="dlSpeak(true)"><i class="ic ic-slow"></i>Nghe chậm</button>
+        <button class="btn pri" v-if="!dl.done" @click="dlCheck">Kiểm tra</button><button class="btn" v-else @click="dlReset">Làm lại câu này</button><button class="btn pri" v-if="dl.done" @click="dlNext">Câu tiếp<i class="ic ic-arrow"></i></button></div>
+      <div v-if="dl.done" class="result">
+        <span class="pill" :class="dlScore>=80?'ok':dlScore>=50?'warn':'bad'">Khớp với đáp án {{dlScore}}%</span>
+        <div class="small" style="margin-top:8px"><span class="dlw ok">xanh</span> bạn đánh dấu đúng · <span class="dlw miss">viền vàng</span> đáp án có mà bạn chưa đánh dấu · <span class="dlw extra">đỏ</span> bạn đánh dấu thừa</div>
+        <div class="small bold" style="margin-top:10px">Đáp án (từ nhấn in đậm xanh, | là chỗ nghỉ)</div>
+        <div class="quote" style="line-height:2"><span v-for="(w,k) in dlWords" :key="k"><b v-if="w.st" style="color:#1d4ed8">{{w.w}}</b><span v-else>{{w.w}}</span> <span v-if="w.p" class="mute">| </span></span></div>
+        <div class="small bold" style="margin-top:8px">Vì sao nhấn những từ này</div>
+        <ul class="expl-parts"><li v-for="x in dlWhy" :key="x[0]"><b>{{x[0]}}</b> = {{x[1]}}</li></ul>
+        <div class="small mute">Đáp án chỉ là gợi ý. Người nói khác nhau có thể ngắt hơi khác một chút.</div>
+      </div>
+    </div>
+
+    <div v-if="dl.tab==='read'" class="card">
+      <div class="mute small">Đọc to đúng theo dấu: <b>đậm</b> là nhấn, <b>|</b> là nghỉ khoảng 1 giây.</div>
+      <div class="quote" :data-en="dlText" style="margin-top:10px;font-size:1.15rem;line-height:2"><span v-for="(w,k) in dlWords" :key="k"><b v-if="w.st" style="color:#1d4ed8">{{w.w}}</b><span v-else>{{w.w}}</span> <span v-if="w.p" class="mute">| </span></span></div>
+      <ipa :t="dlText"></ipa>
+      <div class="small mute" style="margin-top:6px">Nghĩa: {{dlItem.vi}}</div>
+      <details class="expl" open><summary class="bold">Vì sao nhấn những từ này</summary><ul class="expl-parts"><li v-for="x in dlWhy" :key="x[0]"><b>{{x[0]}}</b> = {{x[1]}}</li></ul><div class="small mute">Nghỉ ở dấu | khoảng 1 giây, rồi mới nói tiếp.</div></details>
+      <details v-if="dlSt" class="expl" :key="'st'+dl.i" open><summary class="bold">Giải thích cấu trúc</summary>
+        <div class="expl-tpl"><b>Khuôn:</b> <code>{{dlSt.tpl}}</code></div>
+        <ul class="expl-parts"><li v-for="(p,k) in dlSt.parts" :key="k"><b>{{p[0]}}</b> = {{p[1]}}</li></ul>
+        <div class="expl-note">{{dlSt.note}}</div></details>
+      <div class="row" style="margin-top:8px"><button class="btn" @click="dlSpeak(false)"><i class="ic ic-volume"></i>Nghe mẫu (có nhấn, có nghỉ)</button><button class="btn" @click="dlSpeak(true)"><i class="ic ic-slow"></i>Nghe chậm</button>
+        <button v-if="!R.rec" class="btn bad" @click="dlRec"><i class="ic ic-rec"></i>Ghi âm đọc to</button><button v-else class="btn" @click="recStop"><span class="rec"></span>Dừng ({{fmt(R.secs)}})</button>
+        <button class="btn pri" @click="dlNext">Câu khác<i class="ic ic-arrow"></i></button></div>
+      <div v-if="R.err" class="lint">{{R.err}}</div>
+      <div v-if="R.url" class="result"><audio :src="R.url" controls style="width:100%"></audio><div class="row" style="margin-top:8px"><button class="btn sm" @click="saveRec('Ngắt nghỉ · '+dlItem.tag)" :disabled="R.saving||R.saved"><i class="ic ic-save"></i>{{R.saved?'Đã lưu':R.saving?'Đang lưu…':'Lưu bản ghi'}}</button><span class="small mute" v-if="R.saveMsg">{{R.saveMsg}}</span></div></div>
+      <self-check v-if="R.url" :key="'dl'+R.url" :label="'Ngắt nghỉ · '+dlItem.tag"></self-check>
     </div>
   </section>
 
@@ -551,6 +916,7 @@
       <div v-if="R.err && M.phase==='answer'" class="lint">{{R.err}} Bạn vẫn có thể trả lời miệng rồi bấm "Xong".</div>
       <div v-if="M.phase==='rate'">
         <div v-if="R.url" class="result"><audio :src="R.url" controls style="width:100%"></audio><div class="row" style="margin-top:8px"><button class="btn sm" @click="saveRec('Mock · '+M.qs[M.i].q)" :disabled="R.saving||R.saved"><i class="ic ic-save"></i>{{R.saved?'Đã lưu':R.saving?'Đang lưu…':'Lưu bản ghi'}}</button><span class="small mute" v-if="R.saveMsg">{{R.saveMsg}}</span></div><div v-if="R.heard" class="small" style="margin-top:6px">Máy nghe được: <i>{{R.heard}}</i></div></div>
+        <self-check v-if="R.url" :key="'mk'+R.url" :label="'Mock · '+M.qs[M.i].q"></self-check>
         <div class="result">
           <div class="bold">Tự chấm</div>
           <label class="chk"><input type="checkbox" v-model="M.understood"> Tôi hiểu câu hỏi ngay lần nghe đầu hoặc lần nghe lại</label>
@@ -721,6 +1087,15 @@
         <div class="bar" style="flex:1" :class="{full:a.pct>=80}"><i :style="{width:(a.pct||0)+'%'}"></i></div><span class="small" style="width:90px;text-align:right">{{a.pct===null?'chưa làm':a.pct+'% ('+(a.r+a.w)+')'}}</span></div>
     </div>
     <div class="card">
+      <h2>Tự chấm cách nói (5 bản ghi gần nhất, thang 1–3)</h2>
+      <div v-if="!(S.selfChecks||[]).length" class="mute small">Chưa có điểm tự chấm. Sau mỗi lần ghi âm, nghe lại và chọn điểm cho 4 tiêu chí.</div>
+      <template v-else>
+        <div v-for="a in scAvg" :key="a.it.k" class="row" style="margin:6px 0"><span style="width:250px">{{a.it.t}}</span>
+          <div class="bar" style="flex:1" :class="{full:a.avg>=2.5}"><i :style="{width:((a.avg||0)/3*100)+'%'}"></i></div><span class="small" style="width:60px;text-align:right">{{a.avg}}/3</span></div>
+        <div class="small mute" style="margin-top:8px">Mục tiêu: mọi tiêu chí từ 2,5 trở lên trước ngày phỏng vấn. <span v-for="(c,i) in S.selfChecks.slice(0,6)" :key="i" style="display:block">{{c.d}} · {{c.l}} · tốc độ {{c.pace}}, ngắt nghỉ {{c.pause}}, nhấn {{c.stress}}, cấu trúc {{c.struct}}</span></div>
+      </template>
+    </div>
+    <div class="card">
       <h2>14 ngày gần nhất</h2>
       <table class="table"><tr><th>Ngày</th><th>Phút</th><th>Nhận dạng</th><th>Nghe chép</th><th>Ý chính</th><th>Nhại</th><th>Từ</th><th>Nói</th><th>Mock</th></tr>
         <tr v-for="h in history" :key="h.d"><td>{{h.d}}</td><td>{{Math.round((h.sec||0)/60)}}</td><td>{{h.type||0}}</td><td>{{h.dict||0}}</td><td>{{h.gist||0}}</td><td>{{h.shadow||0}}</td><td>{{h.vocab||0}}</td><td>{{h.speak||0}}</td><td>{{h.mock||0}}</td></tr></table>
@@ -845,6 +1220,7 @@
               <span class="small mute" v-if="pf.missed.length"> Từ bị bỏ sót: {{pf.missed.join(', ')}}</span></div>
             <div v-else-if="pf.score===-1" class="small mute">Chưa nhận được giọng nói. Hãy tự nghe lại và so với bài.</div>
           </div>
+          <self-check v-if="R.url" :key="'pf'+R.url" :label="'Hồ sơ · '+pfTitle"></self-check>
         </div>
 
         <div class="card" v-if="pfModel">
@@ -881,6 +1257,7 @@
   </div>
 </div>
 
+<link rel="stylesheet" href="vocab-map.css">
 <script src="vue.global.prod.js"></script>
 <script src="vocab-data.js"></script>
 <script src="data.js"></script>
@@ -897,6 +1274,14 @@
 <script src="ans-gist.js"></script>
 <script src="code-ex-1.js"></script><script src="code-ex-2.js"></script><script src="code-ex-3.js"></script>
 <script src="ipa-data.js"></script>
+<script src="ipa-extra.js"></script>
+<script src="q-vi.js"></script>
+<script src="kb.js"></script>
+<script src="kb-extra.js"></script>
+<script src="it30-vocab.js"></script>
+<script src="it30-ex.js"></script>
+<script src="it30.js"></script>
+<script src="chat.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

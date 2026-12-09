@@ -359,3 +359,53 @@ window.ABBR = [
 
 /* gắn thêm mục tiêu "nối âm" vào mỗi ngày */
 window.PLAN.forEach(d => { d.goals.link = d.day <= 14 ? 5 : 3; });
+
+/* ===== Kỹ năng nói rõ: tự chấm bản ghi + bài đánh dấu ngắt nghỉ / nhấn từ ===== */
+window.SC_ITEMS = [
+  { k: 'pace', t: 'Tốc độ', opts: ['Quá nhanh, nuốt âm', 'Hơi nhanh ở vài chỗ', 'Vừa phải, nghe rõ từng từ'], fix: 'Đọc lại và cố nói chậm hơn khoảng 20%. Từ khóa phải rõ, từ nhỏ (to, of, the) lướt nhẹ.' },
+  { k: 'pause', t: 'Ngắt nghỉ', opts: ['Nói một hơi', 'Có ngắt nhưng chưa đúng chỗ', 'Ngắt trước và sau ý quan trọng'], fix: 'Chèn dấu | vào bài: sau mỗi ý và trước con số/kết quả. Nghỉ khoảng 1 giây rồi mới nói tiếp.' },
+  { k: 'stress', t: 'Nhấn từ khóa', opts: ['Đều đều, không nhấn', 'Nhấn vài từ', 'Nhấn rõ số, tên, kết quả'], fix: 'Gạch chân 1–2 từ mỗi câu (số liệu, tên công nghệ, động từ chính) và đọc to, cao giọng hơn ở đó.' },
+  { k: 'struct', t: 'Cấu trúc: kết luận → lý do → ví dụ', opts: ['Không có thứ tự rõ', 'Thiếu một phần', 'Đủ cả ba phần, kết luận nói trước'], fix: 'Câu đầu tiên phải là kết luận (Yes / The main difference is / I would choose). Sau đó mới nói Because … và For example … .' },
+];
+
+/* Cú pháp: *từ* = nhấn mạnh, | = ngắt nghỉ ngắn */
+window.DELIV = [
+  { tag: 'Tự giới thiệu', s: 'I am a *Java* developer | with *eight years* of experience. | In my last project, | I led a team of *six* engineers.', vi: 'Tôi là lập trình viên Java với tám năm kinh nghiệm. Trong dự án gần nhất, tôi dẫn dắt một team sáu kỹ sư.' },
+  { tag: 'Định nghĩa', s: 'A *bean* is an object | that *Spring* creates and manages. | We use it | to avoid creating objects *by hand*.', vi: 'Bean là một đối tượng mà Spring tạo ra và quản lý. Chúng ta dùng nó để không phải tạo đối tượng bằng tay.' },
+  { tag: 'So sánh', s: 'The main *difference* is this. | An *interface* defines what to do, | while an *abstract class* can also share code.', vi: 'Điểm khác biệt chính là thế này. Interface định nghĩa việc cần làm, còn abstract class có thể chia sẻ cả code.' },
+  { tag: 'Lý do', s: 'The service was *slow* | because every request called the database *twice*. | So I added a *cache*.', vi: 'Dịch vụ bị chậm vì mỗi request gọi database hai lần. Vì vậy tôi thêm cache.' },
+  { tag: 'Kết quả (STAR)', s: 'After that, | the response time went *down* | from *800* milliseconds | to *200* milliseconds.', vi: 'Sau đó, thời gian phản hồi giảm từ 800 mili giây xuống 200 mili giây.' },
+  { tag: 'Xử lý sự cố', s: 'First, I would check the *logs*. | Then, I would look at the *database*. | If it is the query, | I would add an *index*.', vi: 'Trước tiên, tôi sẽ kiểm tra log. Sau đó, tôi sẽ xem database. Nếu là do câu truy vấn, tôi sẽ thêm index.' },
+  { tag: 'Lựa chọn', s: 'I would choose *Kafka*, | because we need *high throughput*. | But if the load is small, | I would choose *RabbitMQ*.', vi: 'Tôi sẽ chọn Kafka, vì chúng ta cần thông lượng cao. Nhưng nếu tải nhỏ, tôi sẽ chọn RabbitMQ.' },
+  { tag: 'Kết luận → lý do → ví dụ', s: 'Yes, I *recommend* caching. | The reason is *speed*. | For example, | our *p99* dropped by *half*.', vi: 'Có, tôi khuyên dùng cache. Lý do là tốc độ. Ví dụ, p99 của chúng tôi giảm một nửa.' },
+  { tag: 'Con số', s: 'We handled *five thousand* requests per second | with *two* servers.', vi: 'Chúng tôi xử lý năm nghìn request mỗi giây với hai server.' },
+  { tag: 'Phong cách lãnh đạo', s: 'As a lead, | I set *clear goals*, | I give *feedback* often, | and I *trust* my team.', vi: 'Là người dẫn dắt, tôi đặt mục tiêu rõ ràng, thường xuyên đưa phản hồi và tin tưởng team của mình.' },
+  { tag: 'Xin nhắc lại', s: 'Sorry, | could you *repeat* that, | please?', vi: 'Xin lỗi, bạn nhắc lại giúp tôi được không?' },
+  { tag: 'Câu câu giờ', s: 'That is a *good* question. | Let me *think* | for a moment.', vi: 'Tôi là lập trình viên Java với tám năm kinh nghiệm. Trong dự án gần nhất, tôi dẫn dắt một team sáu kỹ sư.', vi: 'Đó là một câu hỏi hay. Để tôi nghĩ một chút.' },
+];
+
+/* Mỗi tuần một trọng tâm nói rõ, gắn vào việc riêng của từng ngày */
+(function () {
+  const F = { 1: 'Nói rõ tuần 1: tốc độ và ngắt nghỉ (trang "Ngắt nghỉ & nhấn từ", làm 3 câu rồi tự chấm 1 bản ghi)', 2: 'Nói rõ tuần 2: nhấn từ khóa (số, tên, kết quả); tự chấm 1 bản ghi', 3: 'Nói rõ tuần 3: trả lời theo thứ tự kết luận → lý do → ví dụ; tự chấm 1 bản ghi', 4: 'Nói rõ tuần 4: giữ cả 4 tiêu chí khi mock; tự chấm mỗi câu mock' };
+  window.PLAN.forEach(d => { d.speakNote = F[d.week]; });
+  window.WEEKS[1].m += ' Tự chấm tốc độ và ngắt nghỉ đạt từ 2/3 trở lên.';
+  window.WEEKS[2].m += ' Nhấn rõ từ khóa, tự chấm đạt từ 2/3.';
+  window.WEEKS[3].m += ' Mỗi câu trả lời theo thứ tự kết luận → lý do → ví dụ.';
+  window.WEEKS[4].m += ' Cả 4 tiêu chí tự chấm đạt trung bình từ 2,5/3.';
+})();
+
+/* Giải thích cấu trúc cho từng câu trong DELIV (cùng thứ tự): khuôn câu, cụm từ, ghi chú */
+window.DELIV_ST = [
+  { tpl: 'I am a + nghề | with + số năm + of experience. | In my last project, I + động từ quá khứ …', parts: [['I am a Java developer', 'Tôi là lập trình viên Java'], ['with eight years of experience', 'với tám năm kinh nghiệm'], ['In my last project', 'Trong dự án gần nhất'], ['I led a team of six engineers', 'Tôi dẫn dắt một team sáu kỹ sư']], note: '"with + thời gian + of experience" là cách nói kinh nghiệm. Kể dự án đã xong thì dùng quá khứ đơn: led (không phải lead). "a team of + số + danh từ số nhiều".' },
+  { tpl: 'A + danh từ + is + một thứ + that + động từ. We use it to + động từ.', parts: [['is an object', 'là một đối tượng'], ['that Spring creates and manages', 'mà Spring tạo ra và quản lý (that = mệnh đề bổ nghĩa cho object)'], ['We use it to avoid …', 'Chúng ta dùng nó để tránh …'], ['by hand', 'bằng tay, thủ công']], note: 'Mẫu định nghĩa: "X is a … that …". Nhớ -s ngôi thứ ba: creates, manages. "to + động từ" chỉ mục đích; "avoid + V-ing" (avoid creating).' },
+  { tpl: 'The main difference is … | A + V, while B + V.', parts: [['The main difference is this', 'Điểm khác biệt chính là thế này'], ['defines what to do', 'định nghĩa việc cần làm'], ['while', 'trong khi (đối chiếu hai vế)'], ['can also share code', 'cũng có thể chia sẻ code']], note: 'Mẫu so sánh: nêu kết luận trước ("The main difference is…"), rồi "A …, while B …". Động từ ngôi thứ ba: defines. Sau "can" dùng động từ nguyên mẫu: can share.' },
+  { tpl: 'Kết quả + because + nguyên nhân. | So + hành động.', parts: [['The service was slow', 'Dịch vụ bị chậm (quá khứ của is → was)'], ['because every request called the database twice', 'vì mỗi request gọi database hai lần'], ['So I added a cache', 'Vì vậy tôi thêm cache']], note: 'because + mệnh đề đầy đủ (có chủ ngữ và động từ). "twice" = hai lần. "So" mở đầu câu nghĩa là "vì vậy". Cả ba câu dùng quá khứ đơn: was, called, added.' },
+  { tpl: 'After that, + S + went down/up + from + số + to + số.', parts: [['After that', 'Sau đó'], ['the response time went down', 'thời gian phản hồi giảm xuống'], ['from 800 milliseconds', 'từ 800 mili giây'], ['to 200 milliseconds', 'xuống 200 mili giây']], note: '"went down/up from A to B" là mẫu nói kết quả có số liệu (phần R trong STAR). go → went (bất quy tắc). Đọc số rõ và nhấn hai con số.' },
+  { tpl: 'First, I would + V. | Then, I would + V. | If + S + V, I would + V.', parts: [['First / Then', 'Trước tiên / Sau đó'], ['I would check the logs', 'Tôi sẽ kiểm tra log'], ['If it is the query', 'Nếu là do câu truy vấn'], ['I would add an index', 'Tôi sẽ thêm index']], note: 'Trả lời câu giả định: "I would + động từ nguyên mẫu". Dùng First / Then để người nghe theo dõi thứ tự. "If + hiện tại đơn, I would …" nêu điều kiện.' },
+  { tpl: 'I would choose A, because + lý do. | But if + điều kiện, I would choose B.', parts: [['I would choose Kafka', 'Tôi sẽ chọn Kafka (kết luận trước)'], ['because we need high throughput', 'vì chúng ta cần thông lượng cao'], ['But if the load is small', 'Nhưng nếu tải nhỏ'], ['I would choose RabbitMQ', 'tôi sẽ chọn RabbitMQ']], note: 'Mẫu chọn lựa: kết luận → lý do → điều kiện đổi ý. Câu trả lời luôn có "But if …" cho thấy bạn hiểu trade-off. Không dùng "because … so …" cùng lúc.' },
+  { tpl: 'Yes, I + động từ. | The reason is + lý do. | For example, + ví dụ.', parts: [['Yes, I recommend caching', 'Có, tôi khuyên dùng cache (kết luận)'], ['The reason is speed', 'Lý do là tốc độ'], ['For example', 'Ví dụ'], ['our p99 dropped by half', 'p99 của chúng tôi giảm một nửa']], note: 'Đây là khung chung: kết luận → lý do → ví dụ. "drop by half" = giảm một nửa; drop → dropped (quá khứ). "recommend + V-ing".' },
+  { tpl: 'We handled + số + requests per second | with + số + servers.', parts: [['We handled', 'Chúng tôi xử lý (handle → handled)'], ['five thousand requests per second', 'năm nghìn request mỗi giây'], ['with two servers', 'với hai server']], note: '"per second" = mỗi giây. "with + danh từ" nói phương tiện/nguồn lực. Con số là từ khóa: nói chậm và nhấn: FIVE THOUsand.' },
+  { tpl: 'As a lead, | I + V, | I + V, | and I + V.', parts: [['As a lead', 'Với vai trò người dẫn dắt'], ['I set clear goals', 'Tôi đặt mục tiêu rõ ràng'], ['I give feedback often', 'Tôi thường xuyên đưa phản hồi'], ['I trust my team', 'Tôi tin tưởng team của mình']], note: '"As a + vai trò" = với tư cách là. Liệt kê 3 ý: ngắt nghỉ sau mỗi ý và đặt "and" trước ý cuối. Hiện tại đơn vì nói thói quen: set, give, trust. set là bất quy tắc, không đổi.' },
+  { tpl: 'Sorry, | could you + V, please?', parts: [['Sorry', 'Xin lỗi (mở lời lịch sự)'], ['could you repeat that', 'bạn nhắc lại điều đó được không'], ['please', 'làm ơn']], note: '"Could you + động từ nguyên mẫu …?" là cách nhờ lịch sự. Không hiểu thì hỏi lại, đó là kỹ năng, không phải thất bại.' },
+  { tpl: 'That is a good question. | Let me + V + for a moment.', parts: [['That is a good question', 'Đó là một câu hỏi hay (câu giờ)'], ['Let me think', 'Để tôi nghĩ'], ['for a moment', 'một chút, một lát']], note: '"Let me + động từ nguyên mẫu" = để tôi … Dùng khi cần thời gian suy nghĩ thay vì im lặng. Nói chậm và ngắt nghỉ ở dấu |.' },
+];
