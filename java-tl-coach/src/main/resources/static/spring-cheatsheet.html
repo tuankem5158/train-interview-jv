@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Java Spring Boot Interview Cheat Sheet</title>
+<style>
+:root{--bg:#f5f7fa;--panel:#fff;--ink:#17202b;--muted:#5a6676;--line:#dde3ea;--acc:#0b6b7c;--acc2:#e3f2f4;--code:#0f1720;--codeink:#e4eaf1;--say:#fff8e6;--sayline:#ecd9a0;--vi:#6b4fa0;
+--k:#c792ea;--s:#a5d6a7;--c:#7d8b99;--a:#ffcb6b;--n:#f78c6c}
+@media(prefers-color-scheme:dark){:root:not([data-t=light]){--bg:#10151c;--panel:#18202a;--ink:#e6ebf1;--muted:#9aa7b6;--line:#2a3542;--acc:#5cc6d6;--acc2:#16323a;--code:#0a0f15;--say:#2a2410;--sayline:#5a4a1a;--vi:#b9a2ee}}
+:root[data-t=dark]{--bg:#10151c;--panel:#18202a;--ink:#e6ebf1;--muted:#9aa7b6;--line:#2a3542;--acc:#5cc6d6;--acc2:#16323a;--code:#0a0f15;--say:#2a2410;--sayline:#5a4a1a;--vi:#b9a2ee}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:24px 18px 80px}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.15;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 4px}
+.bar{position:sticky;top:0;z-index:10;background:var(--bg);padding:12px 0;border-bottom:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.bar input{flex:1 1 240px;padding:10px 14px;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+.bar input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button{font:inherit;font-size:13px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc);color:var(--acc)}
+.cnt{font-size:13px;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}
+nav a{font-size:13px;text-decoration:none;color:var(--ink);padding:5px 11px;border:1px solid var(--line);border-radius:999px;background:var(--panel)}
+nav a:hover{border-color:var(--acc);color:var(--acc)}
+nav a.on{background:var(--acc);border-color:var(--acc);color:#fff}
+section{margin-top:30px;scroll-margin-top:70px}
+section>h2{font-size:21px;margin:0 0 10px;padding-bottom:6px;border-bottom:2px solid var(--acc)}
+section>h2 small{color:var(--muted);font-weight:400;font-size:13px;margin-left:8px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+summary{cursor:pointer;padding:12px 16px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:baseline}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:ui-monospace,Consolas,monospace;color:var(--acc);width:14px;flex:none}
+details[open]>summary::before{content:"\2212"}
+summary .n{font-family:ui-monospace,Consolas,monospace;color:var(--acc);font-weight:500;font-size:13px;flex:none}
+.body{padding:2px 16px 16px}
+.say{background:var(--say);border:1px solid var(--sayline);border-radius:8px;padding:10px 14px;margin:6px 0 10px}
+.say b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.vi{color:var(--vi);font-size:14px;margin:0 0 10px}
+.vi::before{content:"VI \00b7 ";font-weight:700;font-size:11px;letter-spacing:.06em}
+ul.pts{margin:0 0 10px;padding-left:20px}
+ul.pts li{margin:3px 0}
+.fu{font-size:14px;color:var(--muted);border-left:3px solid var(--acc);padding-left:10px;margin-top:10px}
+.fu b{color:var(--acc)}
+.cw{position:relative;margin:8px 0}
+.cw .lang{position:absolute;top:6px;right:68px;font:11px ui-monospace,Consolas,monospace;color:var(--c)}
+.cw button{position:absolute;top:4px;right:6px;font-size:11px;padding:3px 8px;background:transparent;color:var(--codeink);border-color:#3a4654}
+pre{margin:0;background:var(--code);color:var(--codeink);padding:14px 16px;border-radius:8px;overflow:auto;font:13px/1.5 ui-monospace,"Cascadia Code",Consolas,Menlo,monospace;tab-size:4}
+.k{color:var(--k)}.s{color:var(--s)}.c{color:var(--c);font-style:italic}.a{color:var(--a)}.n{color:var(--n)}
+code.i{background:var(--acc2);padding:1px 5px;border-radius:4px;font-size:.92em}
+.empty{display:none;text-align:center;color:var(--muted);padding:40px 0}
+footer{margin-top:40px;color:var(--muted);font-size:13px}
+@media print{.bar,nav{display:none}details{break-inside:avoid}details>*{display:block}}
+
+.seg{display:inline-flex}.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:8px 0 0 8px;margin-left:0}.seg button:last-child{border-radius:0 8px 8px 0}.seg button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+select{font:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+.prog{display:flex;align-items:center;gap:12px;margin:12px 0 4px;font-size:13px;color:var(--muted)}
+.pbar{flex:1;height:8px;background:var(--line);border-radius:99px;overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .25s}
+.cl{margin:8px 0}.cl .clt{width:100%;border-collapse:collapse;font-size:14px;margin:0 0 8px}
+.clt th{text-align:left;padding:10px 16px 4px;color:var(--acc);font-size:13px}.clt td{padding:5px 16px;border-top:1px solid var(--line)}.clt td.c1{width:34px}
+.clt a{color:var(--ink);text-decoration:none}.clt a:hover{color:var(--acc);text-decoration:underline}
+.clt input,.chk input{width:18px;height:18px;accent-color:var(--acc);cursor:pointer}
+.sc{font-weight:400;color:var(--muted);font-size:12px;margin-left:8px}
+summary .qt{flex:1}
+.chk{align-self:center;display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:400;color:var(--muted);flex:none;cursor:pointer}
+details.isread>summary .qt{color:var(--muted)}details.isread>summary{border-left:4px solid #2e9e6b;border-radius:10px 0 0 10px}
+.why{background:var(--acc2);border-radius:10px;padding:12px 16px;margin:0 0 12px}.why b{display:block;margin-bottom:2px}.why p{margin:0}
+.vbox,.eli{border-radius:8px;padding:10px 14px;margin:0 0 10px}.vbox{background:#e8efff;border:1px solid #b9c9f2;color:#16233d}.eli{background:#e7f6ed;border:1px solid #a9d9bd;color:#10301f}
+.vbox b,.eli b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.7;margin-bottom:2px}
+@media(prefers-color-scheme:dark){:root:not([data-t=light]) .vbox{background:#17233d;border-color:#2c4170;color:#dbe6ff}:root:not([data-t=light]) .eli{background:#13291d;border-color:#245238;color:#d4f1e0}}
+:root[data-t=dark] .vbox{background:#17233d;border-color:#2c4170;color:#dbe6ff}:root[data-t=dark] .eli{background:#13291d;border-color:#245238;color:#d4f1e0}
+:root[data-lang=en] .vbox,:root[data-lang=en] .eli{display:none}:root[data-lang=vi] .say{display:none}
+.donebar{margin-top:12px}.done{font-size:13px}.done.on{background:#2e9e6b;border-color:#2e9e6b;color:#fff}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Java Spring Boot Interview Cheat Sheet</h1>
+<p class="sub">Quick look-up for a Java Team Lead interview. Each topic has an English answer to say out loud, the full answer in Vietnamese, a plain-language explanation, key points, sample code and a likely follow-up. Tick &quot;Đã đọc&quot; as you go: your progress is saved in this browser.</p>
+<p class="sub"><a href="/" style="color:var(--acc)">&larr; Back to Java TL Coach</a></p>
+
+<div class="bar">
+  <input id="q" type="search" placeholder="Search: transactional, N+1, bean scope, kafka..." aria-label="Search topics" autocomplete="off">
+  <span class="cnt" id="cnt"></span>
+  <select id="st" aria-label="Filter by read status"><option value="all">Tất cả</option><option value="unread">Chưa đọc</option><option value="read">Đã đọc</option></select>
+  <span class="seg" id="lang" role="group" aria-label="Language"><button type="button" data-l="both">EN + VI</button><button type="button" data-l="en">EN</button><button type="button" data-l="vi">VI</button></span>
+  <button id="openAll">Expand all</button>
+  <button id="closeAll">Collapse all</button>
+  <button id="theme">Theme</button>
+</div>
+<div class="prog"><div class="pbar"><i id="pfill"></i></div><span id="ptxt"></span><button id="reset" type="button">Reset</button></div>
+<details id="clwrap" class="cl"><summary>Bảng checklist ôn tập (tick những gì đã đọc)</summary><div id="clist"></div></details>
+<nav id="nav" aria-label="Sections"></nav>
+<main id="main"></main>
+<p class="empty" id="empty">No topic matches your search.</p>
+<footer>Tip: press <code class="i">/</code> to jump to search. Say the yellow box first, then add one example from your own project.</footer>
+</div>
+
+<script>
+/* ---------- DATA ----------
+   q: question  a: answer to say (simple English)  vi: gist in Vietnamese
+   pts: key points  code: [lang, source]  fu: follow-up question */
+const D=[
+{id:"core",t:"1. Java Core",items:[
+{q:"What is the difference between JDK, JRE and JVM?",
+ a:"The JVM runs bytecode. The JRE is the JVM plus the core libraries. The JDK is the JRE plus the developer tools, like javac. We build with the JDK and run on the JVM.",
+ vi:"JVM chạy bytecode; JRE = JVM + thư viện; JDK = JRE + công cụ (javac). Từ Java 11 không còn tải JRE riêng.",
+ pts:["Java code → <code class=i>javac</code> → bytecode (.class) → JVM (interpreter + JIT) → machine code","Write once, run anywhere: bytecode is portable, the JVM is platform specific"],
+ fu:"How does the JIT compiler make Java fast? (hot code is compiled to native code: C1 then C2)"},
+{q:"How does HashMap work internally?",
+ a:"HashMap stores entries in an array of buckets. It calls hashCode() to find the bucket, then equals() to find the exact key. If many keys land in one bucket, Java 8 turns a long linked list into a red-black tree, so the worst case is O(log n).",
+ vi:"Mảng bucket; hashCode chọn bucket, equals chọn đúng key. Bucket dài (>=8) chuyển thành cây đỏ-đen. Resize khi đầy 75%.",
+ pts:["get / put is O(1) on average: hashCode jumps straight to a bucket (see Big-O topic)","Default capacity 16, load factor 0.75, resize = double the array","Not thread-safe. Use <code class=i>ConcurrentHashMap</code> in multi-thread code","If you override <code class=i>equals()</code> you must override <code class=i>hashCode()</code>","Mutable keys are dangerous: the hash changes and you cannot find the entry"],
+ code:["java",`Map<String, Integer> stock = new HashMap<>();
+stock.put("apple", 10);
+stock.merge("apple", 5, Integer::sum);        // 15
+stock.computeIfAbsent("pear", k -> 0);        // add if missing
+int n = stock.getOrDefault("kiwi", 0);        // 0
+
+// A correct key class
+record ProductId(String sku) {}               // record gives equals/hashCode`],
+ fu:"What happens when two keys have the same hashCode? (collision: same bucket, equals() decides)"},
+{q:"ArrayList vs LinkedList. Which one do you use?",
+ a:"I use ArrayList almost always. It has fast random access, O(1), and it is friendly to the CPU cache. LinkedList is only better for many inserts at the head, and even then ArrayDeque is usually better.",
+ vi:"Hầu như luôn dùng ArrayList (truy cập O(1), cache tốt). LinkedList chậm vì nhiều node rời rạc.",
+ pts:["<b>get(i) is O(1)</b>: ArrayList is an array, so it jumps straight to position i. No searching","<b>add at the end is amortized O(1)</b>: usually it just fills the next free slot. Sometimes the array is full, so Java makes a bigger array and copies everything (slow, but rare). Averaged over many adds, each add is cheap","<b>insert in the middle is O(n)</b>: every element after that position must move one place to the right","LinkedList: get(i) is O(n) (walk node by node), insert after a node you already hold is O(1)","Not sure what O(1) / O(n) means? Read the topic <i>What is Big-O notation?</i> at the start of Java Core","Need a queue or stack? Use <code class=i>ArrayDeque</code>"],
+ fu:"What does ConcurrentModificationException mean? (changing a list while iterating it; use Iterator.remove or removeIf)"},
+{q:"What is the difference between an abstract class and an interface?",
+ a:"An interface defines a contract and a class can implement many of them. An abstract class can hold state and shared code, but a class can extend only one. I prefer interfaces for contracts and use an abstract class only when subclasses share state.",
+ vi:"Interface: hợp đồng, implement nhiều cái. Abstract class: có state, chỉ extend 1 cái. Ưu tiên interface.",
+ pts:["Interface can have <code class=i>default</code> and <code class=i>static</code> methods since Java 8","Abstract class can have fields and constructors","Sealed interfaces (Java 17) limit who can implement them"],
+ code:["java",`public interface PaymentService {
+    Receipt pay(Order order);
+    default boolean supports(String currency) { return true; }
+}
+
+public sealed interface Shape permits Circle, Square {}
+public record Circle(double r) implements Shape {}
+public record Square(double side) implements Shape {}`],
+ fu:"When would you choose an abstract class? (shared fields or a template method)"},
+{q:"Explain String, StringBuilder and StringBuffer.",
+ a:"String is immutable, so every change creates a new object. StringBuilder is mutable and fast but not thread-safe. StringBuffer is mutable and synchronized, so it is slower. In loops I use StringBuilder.",
+ vi:"String bất biến (an toàn, cache hash, String pool). Nối chuỗi trong vòng lặp dùng StringBuilder.",
+ pts:["String pool: literals with the same text share one object","Use <code class=i>equals()</code>, never <code class=i>==</code>, to compare text","Why immutable: thread safety, safe as a HashMap key, security"],
+ code:["java",`String a = "java";
+String b = "java";
+String c = new String("java");
+System.out.println(a == b);        // true  (same pool object)
+System.out.println(a == c);        // false (different object)
+System.out.println(a.equals(c));   // true
+
+StringBuilder sb = new StringBuilder();
+for (String s : list) sb.append(s).append(',');`],
+ fu:"Is string concatenation with + in a loop a problem? (yes, creates many objects)"},
+{q:"Checked vs unchecked exceptions. How do you handle errors?",
+ a:"Checked exceptions must be declared or caught, for example IOException. Unchecked exceptions extend RuntimeException and are usually programming errors. In Spring I throw unchecked business exceptions and handle them in one place with a global handler.",
+ vi:"Checked: bắt buộc catch/throws. Unchecked: RuntimeException. Trong Spring: ném unchecked, xử lý tập trung bằng @ControllerAdvice.",
+ pts:["Never swallow an exception with an empty catch block","Keep the cause: <code class=i>new MyException(msg, e)</code>","Use try-with-resources for anything <code class=i>AutoCloseable</code>"],
+ code:["java",`try (var in = Files.newBufferedReader(path)) {
+    return in.readLine();
+} catch (IOException e) {
+    throw new StorageException("Cannot read " + path, e);  // keep the cause
+}`],
+ fu:"Does @Transactional roll back on a checked exception? (not by default, only on unchecked)"},
+{q:"What is the Stream API? Show a typical example.",
+ a:"The Stream API lets us process collections in a declarative way: filter, map and collect. Streams are lazy, so nothing runs until a terminal operation. I use them for readability, not just for speed.",
+ vi:"Xử lý collection kiểu khai báo. Lazy: chỉ chạy khi có terminal operation. Stream dùng 1 lần.",
+ pts:["Intermediate: filter, map, sorted, distinct. Terminal: collect, forEach, reduce, count","<code class=i>parallelStream()</code> only for big CPU-bound work; be careful in web apps","<code class=i>Optional</code> is for return values, not for fields or parameters"],
+ code:["java",`record Order(String customer, double total, boolean paid) {}
+
+Map<String, Double> revenue = orders.stream()
+    .filter(Order::paid)
+    .collect(Collectors.groupingBy(Order::customer,
+             Collectors.summingDouble(Order::total)));
+
+Optional<Order> biggest = orders.stream()
+    .max(Comparator.comparingDouble(Order::total));`],
+ fu:"What is the difference between map and flatMap?"},
+{q:"How does JVM memory and garbage collection work?",
+ a:"The heap stores objects, split into young and old generations. Each thread has its own stack for method calls. Metaspace stores class metadata. Most objects die young, so the GC cleans the young generation often and cheaply. G1 is the default; ZGC is for very low pause times.",
+ vi:"Heap (young/old), stack mỗi thread, metaspace. G1 mặc định, ZGC cho độ trễ thấp. Pod bị OOMKilled dù heap ổn: còn metaspace, thread, off-heap.",
+ pts:["OutOfMemoryError: heap space → leak or heap too small; Metaspace → class loader leak","Tools: <code class=i>jcmd</code>, <code class=i>jmap</code>, <code class=i>jstack</code>, JFR, heap dump analysis (Eclipse MAT)","In containers set <code class=i>-XX:MaxRAMPercentage=75</code>"],
+ code:["bash",`java -Xms512m -Xmx512m -XX:+UseG1GC \\
+     -XX:+HeapDumpOnOutOfMemoryError \\
+     -XX:HeapDumpPath=/tmp/dump.hprof \\
+     -Xlog:gc*:file=gc.log -jar app.jar`],
+ fu:"How would you find a memory leak in production? (heap dump, compare two dumps, look for growing collections or static caches)"},
+{q:"How do you write thread-safe code in Java?",
+ a:"First I avoid shared mutable state. If I must share, I use immutable objects, concurrent collections, or atomic classes. When I need locking I use synchronized or ReentrantLock and keep the critical section small. For async work I use an ExecutorService or CompletableFuture, never raw threads.",
+ vi:"Tránh shared mutable state; dùng immutable, ConcurrentHashMap, Atomic*, lock ngắn. Dùng ExecutorService/CompletableFuture. volatile chỉ đảm bảo visibility.",
+ pts:["<code class=i>synchronized</code> gives atomicity and visibility; <code class=i>volatile</code> gives visibility only","Deadlock: two threads wait for each other's lock. Fix: always take locks in the same order","Java 21: virtual threads make blocking I/O cheap"],
+ code:["java",`ExecutorService pool = Executors.newFixedThreadPool(8);
+
+CompletableFuture<User> user   = CompletableFuture.supplyAsync(() -> userClient.get(id), pool);
+CompletableFuture<List<Order>> orders =
+        CompletableFuture.supplyAsync(() -> orderClient.byUser(id), pool);
+
+Profile p = user.thenCombine(orders, Profile::new)
+                .orTimeout(2, TimeUnit.SECONDS)
+                .join();
+
+AtomicInteger counter = new AtomicInteger();
+counter.incrementAndGet();`],
+ fu:"What is the difference between a thread pool and creating a new Thread each time?"},
+{q:"What is new in Java 17 / 21 that you actually use?",
+ a:"Records for simple data classes, sealed classes for closed hierarchies, pattern matching for instanceof and switch, text blocks for SQL and JSON, and virtual threads in Java 21 for high-concurrency I/O.",
+ vi:"Record, sealed, pattern matching, text block, virtual thread (21). Spring Boot 3 yêu cầu Java 17+.",
+ pts:["Java 17 and 21 are LTS versions","Spring Boot 3 needs Java 17 or newer"],
+ code:["java",`record UserDto(Long id, String name) {}
+
+String describe(Object o) {
+    return switch (o) {
+        case Integer i when i > 10 -> "big int " + i;
+        case Integer i             -> "int " + i;
+        case String s              -> "text " + s.length();
+        default                    -> "other";
+    };
+}
+
+String sql = """
+    SELECT id, name
+    FROM users
+    WHERE active = true
+    """;`],
+ fu:"What problem do virtual threads solve? (many blocking calls without many OS threads)"}
+]},
+
+{id:"spring",t:"2. Spring Core",items:[
+{q:"What are IoC and Dependency Injection?",
+ a:"Inversion of Control means the framework creates and manages our objects, not our code. Dependency Injection is how it gives each object what it needs. I prefer constructor injection because dependencies are explicit, the fields can be final, and unit tests are easy.",
+ vi:"IoC: container tạo và quản lý bean. DI: container truyền dependency vào. Ưu tiên constructor injection (final, dễ test, phát hiện vòng lặp sớm).",
+ pts:["Three ways: constructor (best), setter, field (avoid)","One constructor? No need for <code class=i>@Autowired</code>","Field injection hides dependencies and makes tests harder"],
+ code:["java",`@Service
+public class OrderService {
+    private final OrderRepository repo;
+    private final PaymentClient payment;
+
+    // Spring injects both beans automatically
+    public OrderService(OrderRepository repo, PaymentClient payment) {
+        this.repo = repo;
+        this.payment = payment;
+    }
+}`],
+ fu:"How do you solve a circular dependency? (redesign, extract a third bean, or use events; @Lazy is a last resort)"},
+{q:"What are the bean scopes and the bean lifecycle?",
+ a:"The default scope is singleton: one instance per container. Prototype creates a new instance each time. Request and session scopes are for web apps. The lifecycle is: instantiate, inject dependencies, run init callbacks, use, then run destroy callbacks.",
+ vi:"Singleton (mặc định), prototype, request, session. Vòng đời: tạo → inject → @PostConstruct → dùng → @PreDestroy.",
+ pts:["Singleton beans must be stateless or thread-safe","Hooks: <code class=i>@PostConstruct</code>, <code class=i>@PreDestroy</code>, <code class=i>InitializingBean</code>","Injecting a prototype into a singleton gives you only one instance, use <code class=i>ObjectProvider</code>"],
+ code:["java",`@Component
+@Scope("prototype")
+class ReportBuilder { }
+
+@Component
+class Cache {
+    @PostConstruct void warmUp() { /* load data */ }
+    @PreDestroy   void flush()   { /* save data */ }
+}`],
+ fu:"Is a singleton bean thread-safe? (no, only if you keep it stateless)"},
+{q:"@Component, @Service, @Repository, @Configuration + @Bean. What is the difference?",
+ a:"They all register beans. @Component is generic. @Service and @Repository are specializations that show the layer; @Repository also translates database exceptions. @Configuration with @Bean is for beans I must create by hand, for example third-party classes.",
+ vi:"Đều đăng ký bean. @Repository còn dịch exception DB. @Bean dùng cho class thư viện ngoài không thể gắn annotation.",
+ pts:["<code class=i>@Primary</code> picks a default when several beans match; <code class=i>@Qualifier</code> picks by name","<code class=i>@Configuration</code> classes are proxied so <code class=i>@Bean</code> methods return the same singleton"],
+ code:["java",`@Configuration
+public class HttpConfig {
+    @Bean
+    RestClient restClient(@Value("\${payment.url}") String url) {
+        return RestClient.builder().baseUrl(url).build();
+    }
+
+    @Bean @Primary
+    Clock systemClock() { return Clock.systemUTC(); }
+}`],
+ fu:"What happens if two beans have the same type and you inject by type? (NoUniqueBeanDefinitionException)"},
+{q:"What is AOP and how does @Transactional work?",
+ a:"AOP lets us add cross-cutting behavior, like logging or transactions, without changing business code. Spring creates a proxy around the bean. When you call a method, the proxy opens the transaction, calls the real method, then commits or rolls back.",
+ vi:"AOP = thêm logic xuyên suốt qua proxy (JDK proxy / CGLIB). Gọi method nội bộ (this.foo()) bỏ qua proxy nên @Transactional không chạy.",
+ pts:["Self-invocation bypasses the proxy: <code class=i>this.other()</code> ignores @Transactional / @Async / @Cacheable","Proxies work only on public methods of Spring beans","Terms: aspect, advice, pointcut, join point"],
+ code:["java",`@Aspect
+@Component
+public class TimingAspect {
+    @Around("execution(* com.shop.service..*(..))")
+    public Object time(ProceedingJoinPoint pjp) throws Throwable {
+        long t0 = System.nanoTime();
+        try {
+            return pjp.proceed();
+        } finally {
+            long ms = (System.nanoTime() - t0) / 1_000_000;
+            log.info("{} took {} ms", pjp.getSignature(), ms);
+        }
+    }
+}`],
+ fu:"Why does @Transactional not work when I call a method in the same class? (proxy is bypassed)"}
+]},
+
+{id:"boot",t:"3. Spring Boot",items:[
+{q:"What does Spring Boot give us compared with plain Spring?",
+ a:"Spring Boot removes the boilerplate. It gives us auto-configuration, starter dependencies, an embedded server, and production features like Actuator. We write a main class, run the jar, and the app works with sensible defaults.",
+ vi:"Auto-configuration, starter, server nhúng (Tomcat), Actuator, chạy bằng java -jar. Không cần XML/WAR.",
+ pts:["<code class=i>@SpringBootApplication</code> = <code class=i>@Configuration</code> + <code class=i>@EnableAutoConfiguration</code> + <code class=i>@ComponentScan</code>","Starters bundle compatible dependency versions (BOM)"],
+ code:["java",`@SpringBootApplication
+public class ShopApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(ShopApplication.class, args);
+    }
+}`],
+ fu:"What is the difference between Spring and Spring Boot in one sentence?"},
+{q:"How does auto-configuration work?",
+ a:"Spring Boot reads a list of auto-configuration classes from the classpath. Each class uses @Conditional annotations, such as 'only if this class is on the classpath' or 'only if I have no bean of this type'. So Boot configures what you need and backs off when you define your own bean.",
+ vi:"Đọc danh sách AutoConfiguration trong classpath, mỗi class có @ConditionalOnClass / @ConditionalOnMissingBean. Bean của bạn luôn thắng.",
+ pts:["Debug it: run with <code class=i>--debug</code> to see the conditions report","Exclude one: <code class=i>@SpringBootApplication(exclude = DataSourceAutoConfiguration.class)</code>","Boot 3 lists them in <code class=i>META-INF/spring/...AutoConfiguration.imports</code>"],
+ code:["java",`@AutoConfiguration
+@ConditionalOnClass(DataSource.class)
+public class MyDbAutoConfig {
+
+    @Bean
+    @ConditionalOnMissingBean          // back off if the user defines one
+    DbHealthIndicator dbHealth(DataSource ds) {
+        return new DbHealthIndicator(ds);
+    }
+}`],
+ fu:"How would you create your own starter?"},
+{q:"How do you manage configuration and profiles?",
+ a:"I keep defaults in application.yml and override per environment with profiles such as dev and prod. Secrets never go in the repo; I pass them as environment variables or from a secret manager. For many related values I use @ConfigurationProperties, which is type-safe.",
+ vi:"application.yml + profile (dev/prod). Secret qua biến môi trường. @ConfigurationProperties thay @Value cho nhóm cấu hình.",
+ pts:["Order of priority: command line > env vars > profile file > application.yml","Activate: <code class=i>--spring.profiles.active=prod</code> or <code class=i>SPRING_PROFILES_ACTIVE</code>"],
+ code:["yaml",`# application.yml
+app:
+  mail:
+    host: smtp.example.com
+    retries: 3
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/shop
+    password: \${DB_PASSWORD}        # from environment, not from git`],
+ fu:"@Value or @ConfigurationProperties? Which one and why?"},
+{q:"@ConfigurationProperties example",
+ a:"I bind a prefix to a record or class. It gives type safety, validation, and one place to see all settings of a feature.",
+ vi:"Gom cấu hình theo prefix vào một record, có validate, IDE gợi ý.",
+ pts:["Add <code class=i>@Validated</code> + constraints to fail fast at startup"],
+ code:["java",`@ConfigurationProperties(prefix = "app.mail")
+@Validated
+public record MailProps(@NotBlank String host, @Min(0) int retries) {}
+
+@SpringBootApplication
+@ConfigurationPropertiesScan
+class App {}`]},
+{q:"What is Actuator and what do you expose in production?",
+ a:"Actuator adds production endpoints: health, metrics, info and more. I expose health and metrics (with Prometheus) and keep the others private behind security. Health checks are used by Kubernetes for liveness and readiness probes.",
+ vi:"Endpoint health/metrics/info. Chỉ mở những cái cần, bảo vệ phần còn lại. K8s dùng liveness/readiness.",
+ pts:["Micrometer sends metrics to Prometheus / Grafana","Never expose <code class=i>env</code>, <code class=i>heapdump</code> to the public"],
+ code:["yaml",`management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true`]},
+{q:"javax to jakarta: what changed in Spring Boot 3?",
+ a:"Spring Boot 3 moved from Java EE to Jakarta EE 9+. All javax.* packages, like javax.persistence and javax.servlet, became jakarta.*. It also requires Java 17. When we upgrade, we change the imports and update libraries that still use javax.",
+ vi:"Boot 3: javax.* → jakarta.*, bắt buộc Java 17. Thư viện cũ dùng javax sẽ lỗi (xem javax-jakarta-demo).",
+ pts:["Tool: OpenRewrite recipe or IDE migration","Hibernate 6, Spring Security 6 also changed APIs"],
+ code:["java",`// Boot 2
+import javax.persistence.Entity;
+import javax.validation.constraints.NotNull;
+
+// Boot 3
+import jakarta.persistence.Entity;
+import jakarta.validation.constraints.NotNull;`]}
+]},
+
+{id:"rest",t:"4. REST API & Web",items:[
+{q:"How do you design a good REST API?",
+ a:"I use nouns for resources, HTTP methods for actions, and correct status codes. I add pagination, validation and a consistent error format. I version the API, and I never return entities directly; I return DTOs.",
+ vi:"URL là danh từ, method là hành động, status code đúng, phân trang, validate, lỗi thống nhất, DTO thay vì Entity.",
+ pts:["GET read, POST create (201), PUT replace, PATCH partial, DELETE remove (204)","Idempotent: GET, PUT, DELETE. POST is not","Status: 400 bad input, 401 not logged in, 403 not allowed, 404 not found, 409 conflict, 422 validation, 500 server error","Versioning: <code class=i>/api/v1/...</code> or a header"],
+ code:["java",`@RestController
+@RequestMapping("/api/v1/orders")
+@RequiredArgsConstructor
+class OrderController {
+    private final OrderService service;
+
+    @GetMapping("/{id}")
+    OrderDto get(@PathVariable Long id) { return service.get(id); }
+
+    @GetMapping
+    Page<OrderDto> list(@RequestParam(defaultValue = "0") int page,
+                        @RequestParam(defaultValue = "20") int size) {
+        return service.list(PageRequest.of(page, size));
+    }
+
+    @PostMapping
+    ResponseEntity<OrderDto> create(@Valid @RequestBody CreateOrder req) {
+        OrderDto dto = service.create(req);
+        return ResponseEntity.created(URI.create("/api/v1/orders/" + dto.id())).body(dto);
+    }
+}`],
+ fu:"PUT or PATCH? What does idempotent mean?"},
+{q:"How do you validate input and handle errors globally?",
+ a:"I put Bean Validation annotations on the request DTO and add @Valid in the controller. Then one @RestControllerAdvice class converts every exception into the same JSON error format, so controllers stay clean.",
+ vi:"@Valid + annotation trên DTO; @RestControllerAdvice xử lý lỗi tập trung, trả JSON thống nhất (RFC 7807 ProblemDetail).",
+ pts:["Spring 6 has <code class=i>ProblemDetail</code> for standard error bodies","Never leak stack traces to clients"],
+ code:["java",`public record CreateOrder(
+    @NotBlank String customerId,
+    @Positive BigDecimal amount,
+    @Email String email) {}
+
+@RestControllerAdvice
+class ApiErrors {
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    ProblemDetail invalid(MethodArgumentNotValidException ex) {
+        ProblemDetail p = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
+        p.setTitle("Validation failed");
+        p.setProperty("errors", ex.getBindingResult().getFieldErrors().stream()
+            .map(f -> f.getField() + ": " + f.getDefaultMessage()).toList());
+        return p;
+    }
+
+    @ExceptionHandler(NotFoundException.class)
+    ProblemDetail notFound(NotFoundException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+}`],
+ fu:"Where do you validate: controller, service or database? (all three have a role)"},
+{q:"Filter vs Interceptor vs AOP",
+ a:"A Filter belongs to the servlet container and runs before Spring MVC; Spring Security is built on filters. An Interceptor belongs to Spring MVC and can see the handler method. AOP works on any bean method. I choose the lowest level that gives me what I need.",
+ vi:"Filter (servlet, trước DispatcherServlet), Interceptor (Spring MVC, thấy controller), AOP (method của bean bất kỳ).",
+ pts:["Order: Filter → DispatcherServlet → Interceptor.preHandle → Controller"],
+ code:["java",`@Component
+class RequestIdFilter extends OncePerRequestFilter {
+    @Override
+    protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res,
+                                    FilterChain chain) throws ServletException, IOException {
+        String id = UUID.randomUUID().toString();
+        MDC.put("requestId", id);              // appears in every log line
+        res.setHeader("X-Request-Id", id);
+        try { chain.doFilter(req, res); }
+        finally { MDC.clear(); }
+    }
+}`]},
+{q:"How do you call another service (RestClient / WebClient) safely?",
+ a:"I always set connect and read timeouts, add retry only for idempotent calls, and protect the call with a circuit breaker. Without a timeout, one slow service can use up all my threads.",
+ vi:"Luôn đặt timeout; retry chỉ cho call idempotent; circuit breaker chặn lỗi lan rộng.",
+ pts:["RestTemplate is in maintenance; use <code class=i>RestClient</code> (blocking) or <code class=i>WebClient</code> (reactive)"],
+ code:["java",`@Service
+class PaymentClient {
+    private final RestClient http;
+    PaymentClient(RestClient.Builder b) {
+        this.http = b.baseUrl("http://payment").build();
+    }
+
+    @CircuitBreaker(name = "payment", fallbackMethod = "fallback")
+    @Retry(name = "payment")
+    PaymentResult charge(ChargeRequest r) {
+        return http.post().uri("/charge").body(r)
+                   .retrieve().body(PaymentResult.class);
+    }
+    PaymentResult fallback(ChargeRequest r, Throwable t) {
+        return PaymentResult.pending();
+    }
+}`]}
+]},
+
+{id:"data",t:"5. Data Access (JPA, SQL, Transactions)",items:[
+{q:"What is the N+1 problem and how do you fix it?",
+ a:"N+1 happens when we load N parents with one query, then Hibernate runs one more query for each parent to load its children. That is N+1 queries. I fix it with JOIN FETCH, an entity graph, or batch fetching, and I check the SQL log to confirm.",
+ vi:"1 query lấy N cha + N query lấy con. Sửa: JOIN FETCH, @EntityGraph, @BatchSize. Bật log SQL để kiểm tra.",
+ pts:["Cause: <code class=i>LAZY</code> collection accessed inside a loop","Do not fix it by switching everything to <code class=i>EAGER</code>","Be careful: JOIN FETCH on a collection with pagination loads everything in memory"],
+ code:["java",`// BAD: 1 query for orders + N queries for items
+List<Order> orders = orderRepo.findAll();
+orders.forEach(o -> o.getItems().size());
+
+// GOOD 1: fetch join
+@Query("select distinct o from Order o join fetch o.items where o.status = :s")
+List<Order> findWithItems(@Param("s") Status s);
+
+// GOOD 2: entity graph
+@EntityGraph(attributePaths = "items")
+List<Order> findByStatus(Status s);
+
+// GOOD 3: batch (application.yml)
+// spring.jpa.properties.hibernate.default_batch_fetch_size: 50`],
+ fu:"What is the difference between LAZY and EAGER loading? What is a LazyInitializationException?"},
+{q:"How does @Transactional work? Propagation and isolation?",
+ a:"@Transactional makes a method run in one database transaction through a proxy. If a RuntimeException is thrown, it rolls back. Propagation REQUIRED, the default, joins an existing transaction; REQUIRES_NEW starts a separate one. Isolation controls what concurrent transactions can see.",
+ vi:"Proxy mở/commit/rollback. Mặc định rollback với RuntimeException, không rollback với checked. REQUIRED (mặc định) vs REQUIRES_NEW.",
+ pts:["Put it on the service layer, not the controller or repository","Pitfalls: self-invocation, private methods, checked exceptions, long transactions with remote calls","<code class=i>readOnly = true</code> for queries","Isolation: READ_COMMITTED (common default), REPEATABLE_READ, SERIALIZABLE"],
+ code:["java",`@Service
+class TransferService {
+
+    @Transactional                       // one atomic unit
+    public void transfer(long from, long to, BigDecimal amt) {
+        Account a = accounts.findById(from).orElseThrow();
+        Account b = accounts.findById(to).orElseThrow();
+        a.withdraw(amt);
+        b.deposit(amt);                  // exception here rolls back both
+    }
+
+    @Transactional(rollbackFor = Exception.class)   // also checked exceptions
+    public void importFile(Path p) throws IOException { ... }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void writeAudit(String msg) { ... }       // commits independently
+}`],
+ fu:"Why is calling an external HTTP service inside a transaction a bad idea? (holds a DB connection)"},
+{q:"Explain JPA entities and relationships.",
+ a:"An entity maps a class to a table. For relationships I use OneToMany and ManyToOne. I keep associations LAZY, make the 'many' side the owner of the foreign key, and avoid bidirectional mapping unless I really need it.",
+ vi:"@Entity ↔ bảng. ManyToOne bên giữ FK; luôn LAZY; hạn chế quan hệ 2 chiều; không dùng Lombok @Data cho entity.",
+ pts:["Do not use <code class=i>@Data</code> on entities (equals/hashCode/toString cause loops and lazy loading)","Use <code class=i>@Version</code> for optimistic locking","Never expose entities in the API"],
+ code:["java",`@Entity
+@Table(name = "orders")
+public class Order {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Version private Long version;                 // optimistic lock
+
+    @Enumerated(EnumType.STRING)
+    private Status status;
+
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<OrderItem> items = new ArrayList<>();
+}
+
+@Entity
+public class OrderItem {
+    @Id @GeneratedValue private Long id;
+    @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "order_id")
+    private Order order;
+}`],
+ fu:"What does mappedBy mean? Who owns the relationship?"},
+{q:"Spring Data JPA repository: query methods, @Query, paging",
+ a:"I extend JpaRepository and get CRUD for free. For simple queries I use derived method names. For complex ones I use @Query with JPQL or native SQL. Pagination comes from the Pageable parameter.",
+ vi:"JpaRepository cho CRUD; query theo tên method; @Query khi phức tạp; Pageable cho phân trang. Dùng projection để chỉ lấy cột cần.",
+ pts:["Use projections / DTO records to select only needed columns","For very complex reporting, consider jOOQ or native SQL"],
+ code:["java",`public interface UserRepository extends JpaRepository<User, Long> {
+
+    Optional<User> findByEmailIgnoreCase(String email);
+
+    Page<User> findByActiveTrue(Pageable pageable);
+
+    @Query("select new com.shop.UserSummary(u.id, u.name) from User u where u.age > :age")
+    List<UserSummary> summaries(@Param("age") int age);
+
+    @Modifying
+    @Query("update User u set u.active = false where u.lastLogin < :limit")
+    int deactivateOld(@Param("limit") Instant limit);
+}`]},
+{q:"How do you make a slow SQL query faster?",
+ a:"First I measure with EXPLAIN to see the real plan. Usually the fix is an index on the columns in WHERE, JOIN and ORDER BY, or a rewritten query. I also check for N+1 and for fetching too much data.",
+ vi:"EXPLAIN trước; thêm index đúng cột; tránh SELECT *; tránh function trên cột đã index; kiểm tra N+1; phân trang kiểu keyset.",
+ pts:["Composite index order matters: equality columns first, then range","Too many indexes slow down writes","Connection pool: HikariCP, size is usually small (10-20), not huge"],
+ code:["sql",`EXPLAIN ANALYZE
+SELECT id, total FROM orders
+WHERE customer_id = 42 AND status = 'PAID'
+ORDER BY created_at DESC LIMIT 20;
+
+CREATE INDEX idx_orders_cust_status_created
+    ON orders (customer_id, status, created_at DESC);`],
+ fu:"What is the difference between optimistic and pessimistic locking?"},
+{q:"Optimistic vs pessimistic locking",
+ a:"Optimistic locking assumes conflicts are rare. It uses a version column, and the update fails if someone else changed the row. Pessimistic locking locks the row at read time, so others must wait. I use optimistic by default and pessimistic only for hot rows like stock counters.",
+ vi:"Optimistic: cột version, update thất bại nếu có người sửa trước. Pessimistic: SELECT ... FOR UPDATE, người khác chờ.",
+ pts:["Optimistic failure: <code class=i>ObjectOptimisticLockingFailureException</code> → retry or tell the user"],
+ code:["java",`// Optimistic: just add @Version to the entity (see above)
+
+// Pessimistic
+public interface StockRepository extends JpaRepository<Stock, Long> {
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select s from Stock s where s.sku = :sku")
+    Optional<Stock> lockBySku(@Param("sku") String sku);
+}`]}
+]},
+
+{id:"sec",t:"6. Security",items:[
+{q:"How does Spring Security work?",
+ a:"Spring Security is a chain of servlet filters. The request goes through the chain; authentication filters identify the user, and authorization rules decide if the user may continue. For an API I make it stateless and use JWT tokens.",
+ vi:"Chuỗi filter: xác thực (ai?) rồi phân quyền (được làm gì?). API thường stateless + JWT. Mật khẩu băm bằng BCrypt.",
+ pts:["Authentication = who are you. Authorization = what can you do","Always hash passwords with BCrypt/Argon2, never plain text or MD5","Method security: <code class=i>@PreAuthorize(\"hasRole('ADMIN')\")</code>"],
+ code:["java",`@Configuration
+@EnableMethodSecurity
+class SecurityConfig {
+
+    @Bean
+    SecurityFilterChain api(HttpSecurity http) throws Exception {
+        return http
+            .csrf(csrf -> csrf.disable())                       // stateless token API
+            .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .authorizeHttpRequests(a -> a
+                .requestMatchers("/api/auth/**", "/actuator/health").permitAll()
+                .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                .anyRequest().authenticated())
+            .oauth2ResourceServer(o -> o.jwt(Customizer.withDefaults()))
+            .build();
+    }
+
+    @Bean PasswordEncoder encoder() { return new BCryptPasswordEncoder(); }
+}`],
+ fu:"Session or JWT? What are the trade-offs? (JWT is hard to revoke; keep it short-lived + refresh token)"},
+{q:"JWT, OAuth2: explain in simple words",
+ a:"A JWT is a signed token with three parts: header, payload and signature. The server checks the signature, so it does not need to store a session. OAuth2 is a standard for delegated access: the user logs in at an authorization server, and our API accepts the access token it issues.",
+ vi:"JWT: token ký số (header.payload.signature), server không cần lưu session. OAuth2: chuẩn ủy quyền, login ở Authorization Server, API nhận access token.",
+ pts:["JWT is signed, not encrypted: do not put secrets in the payload","Short-lived access token (5-15 min) + refresh token","Common attacks: SQL injection (use parameters), XSS (escape output), CSRF (for cookie sessions), broken access control"],
+ fu:"How do you log a user out when using JWT? (short expiry, deny-list, rotate refresh tokens)"},
+{q:"CORS and CSRF: what are they?",
+ a:"CORS is a browser rule that decides which other websites may call my API. CSRF is an attack where another site makes the browser send a request with the user's cookie. CSRF matters for cookie sessions; a pure token API in the Authorization header is not affected.",
+ vi:"CORS: trình duyệt cho phép origin nào gọi API. CSRF: trang xấu lợi dụng cookie của user. API dùng Bearer token thì không bị CSRF.",
+ code:["java",`@Bean
+CorsConfigurationSource cors() {
+    CorsConfiguration c = new CorsConfiguration();
+    c.setAllowedOrigins(List.of("https://app.example.com"));  // not "*" in production
+    c.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE"));
+    UrlBasedCorsConfigurationSource s = new UrlBasedCorsConfigurationSource();
+    s.registerCorsConfiguration("/api/**", c);
+    return s;
+}`]}
+]},
+
+{id:"arch",t:"7. Architecture, Microservices & Kafka",items:[
+{q:"Monolith or microservices? How do you decide?",
+ a:"I start with a well-structured modular monolith, because it is simpler to build, test and deploy. I move to microservices when teams or scaling needs are clearly different, for example one module needs independent scaling or release. Microservices add network, data consistency and operations cost.",
+ vi:"Bắt đầu modular monolith; tách khi có lý do rõ (scale, team, release độc lập). Microservices tăng chi phí vận hành và nhất quán dữ liệu.",
+ pts:["Pros: independent deploy and scale, team autonomy, fault isolation","Cons: distributed complexity, eventual consistency, testing, observability","Rule: one service owns its own database"],
+ fu:"What is the biggest mistake teams make with microservices? (splitting too early, shared database)"},
+{q:"Which microservice patterns do you know?",
+ a:"API Gateway for a single entry point, service discovery, circuit breaker to stop cascading failures, saga for distributed transactions, outbox for reliable events, and CQRS to separate reads and writes.",
+ vi:"API Gateway, discovery, circuit breaker, saga, outbox, CQRS, centralized config, distributed tracing.",
+ pts:["Saga: a chain of local transactions with compensating actions (choreography or orchestration)","Outbox: write the event in the same DB transaction, a relay publishes it to Kafka","Resilience4j: circuit breaker, retry, rate limiter, bulkhead, timeout","Tracing: Micrometer Tracing / OpenTelemetry + correlation id"],
+ code:["java",`// Outbox: business data and the event are saved in ONE transaction
+@Transactional
+public void placeOrder(OrderCmd cmd) {
+    Order o = orders.save(Order.from(cmd));
+    outbox.save(new OutboxEvent("OrderPlaced", o.getId(), toJson(o)));
+}
+// A separate scheduler/Debezium reads the outbox table and publishes to Kafka`],
+ fu:"Why can't we use a normal database transaction across services? (no shared DB; use saga)"},
+{q:"Explain Kafka basics and how you use it with Spring Boot.",
+ a:"Kafka is a distributed log. Producers write messages to a topic, which is split into partitions. Messages with the same key go to the same partition, so order is kept per key. Consumers in a group share the partitions. Delivery is at-least-once, so consumers must be idempotent.",
+ vi:"Topic chia partition; cùng key → cùng partition → giữ thứ tự theo key. Consumer group chia partition. At-least-once → consumer phải idempotent. (Xem kafka-demo trong repo.)",
+ pts:["Offset = position of a message in a partition; consumer commits it","More consumers than partitions = some are idle","Failures: retry with backoff, then a dead letter topic (DLT)","Kafka vs RabbitMQ: Kafka = replayable log, high throughput; RabbitMQ = smart routing, classic queue"],
+ code:["java",`@Service
+class OrderProducer {
+    private final KafkaTemplate<String, OrderEvent> kafka;
+    OrderProducer(KafkaTemplate<String, OrderEvent> kafka) { this.kafka = kafka; }
+
+    void publish(OrderEvent e) {
+        kafka.send("orders", e.orderId(), e);      // key = orderId keeps order
+    }
+}
+
+@Component
+class OrderConsumer {
+    @KafkaListener(topics = "orders", groupId = "billing")
+    void on(OrderEvent e) {
+        if (processed.exists(e.eventId())) return; // idempotent
+        billing.handle(e);
+        processed.mark(e.eventId());
+    }
+}`],
+ fu:"How do you guarantee no duplicate processing? (idempotency key, unique constraint)"},
+{q:"How do you use caching?",
+ a:"I cache data that is read often and changes rarely. In Spring I use @Cacheable with Redis or Caffeine. The hard part is invalidation, so I set a TTL and evict the cache when data changes.",
+ vi:"@Cacheable/@CacheEvict; Caffeine (local) hoặc Redis (dùng chung). Khó nhất là invalidate: đặt TTL + evict khi cập nhật.",
+ pts:["Cache stampede: many requests rebuild the same key at once; use a lock or a short TTL jitter","Do not cache user-specific data under a shared key"],
+ code:["java",`@Service
+class ProductService {
+    @Cacheable(value = "products", key = "#id")
+    public ProductDto get(long id) { return repo.findDto(id); }
+
+    @CacheEvict(value = "products", key = "#p.id")
+    public void update(ProductDto p) { repo.save(p); }
+}
+// application.yml:  spring.cache.type: redis   |  spring.cache.redis.time-to-live: 10m`]},
+{q:"CAP theorem and eventual consistency",
+ a:"CAP says that during a network partition a distributed system must choose between consistency and availability. Many systems choose availability and accept eventual consistency: the data may differ for a short time, then becomes the same.",
+ vi:"Khi mạng bị chia cắt chỉ chọn được C hoặc A. Nhiều hệ thống chọn A + eventual consistency.",
+ fu:"Give a real example of eventual consistency. (order status update after a payment event)"}
+]},
+
+{id:"test",t:"8. Testing & Design",items:[
+{q:"How do you test a Spring Boot application?",
+ a:"I follow the test pyramid: many fast unit tests with JUnit and Mockito, fewer slice tests like @WebMvcTest and @DataJpaTest, and a few full @SpringBootTest integration tests with Testcontainers for a real database.",
+ vi:"Kim tự tháp test: unit (JUnit+Mockito) nhiều, slice test vừa, integration ít (Testcontainers cho DB thật).",
+ pts:["<code class=i>@MockitoBean</code> (Boot 3.4+) / <code class=i>@MockBean</code> replaces a bean in the context","Test behavior, not implementation details","TDD: write a failing test, make it pass, refactor"],
+ code:["java",`// Unit test
+@ExtendWith(MockitoExtension.class)
+class PriceServiceTest {
+    @Mock DiscountRepo repo;
+    @InjectMocks PriceService service;
+
+    @Test
+    void appliesTenPercentDiscount() {
+        when(repo.rateFor("VIP")).thenReturn(0.10);
+        assertEquals(90.0, service.price(100.0, "VIP"), 0.001);
+    }
+}
+
+// Controller slice test
+@WebMvcTest(OrderController.class)
+class OrderControllerTest {
+    @Autowired MockMvc mvc;
+    @MockitoBean OrderService service;
+
+    @Test
+    void returns404WhenMissing() throws Exception {
+        when(service.get(9L)).thenThrow(new NotFoundException("no order"));
+        mvc.perform(get("/api/v1/orders/9")).andExpect(status().isNotFound());
+    }
+}
+
+// Integration test with a real PostgreSQL
+@SpringBootTest
+@Testcontainers
+class RepoIT {
+    @Container @ServiceConnection
+    static PostgreSQLContainer<?> pg = new PostgreSQLContainer<>("postgres:16");
+}`],
+ fu:"Mock or real database in tests? When do you choose each?"},
+{q:"SOLID principles in one line each",
+ a:"S: one class, one reason to change. O: open for extension, closed for modification. L: subclasses must work wherever the parent is used. I: many small interfaces, not one big one. D: depend on abstractions, not concrete classes. Spring's dependency injection supports the last one.",
+ vi:"S đơn nhiệm; O mở rộng không sửa; L thay thế được; I interface nhỏ; D phụ thuộc abstraction.",
+ code:["java",`// D + O: a new payment method needs a new class, not a change in OrderService
+interface PaymentMethod { boolean supports(String type); void pay(Order o); }
+
+@Service
+class OrderService {
+    private final List<PaymentMethod> methods;      // Spring injects all implementations
+    OrderService(List<PaymentMethod> methods) { this.methods = methods; }
+
+    void pay(Order o, String type) {
+        methods.stream().filter(m -> m.supports(type)).findFirst()
+               .orElseThrow(() -> new IllegalArgumentException(type)).pay(o);
+    }
+}`]},
+{q:"Which design patterns do you use in daily work?",
+ a:"Builder for objects with many fields, Factory to hide creation, Strategy to swap behavior, Singleton through Spring beans, Observer through application events, and Template Method like JdbcTemplate. I use a pattern when it solves a real problem, not to look smart.",
+ vi:"Builder, Factory, Strategy, Singleton (bean), Observer (event), Template Method, Proxy (AOP), Adapter, Decorator.",
+ code:["java",`// Observer with Spring events
+record OrderPaid(long orderId) {}
+
+@Service class PayService {
+    PayService(ApplicationEventPublisher pub) { this.pub = pub; }
+    void pay(long id) { /* ... */ pub.publishEvent(new OrderPaid(id)); }
+    private final ApplicationEventPublisher pub;
+}
+
+@Component class EmailListener {
+    @EventListener void on(OrderPaid e) { /* send receipt */ }
+}`]}
+]},
+
+{id:"devops",t:"9. DevOps Basics",items:[
+{q:"How do you package and run a Spring Boot app with Docker?",
+ a:"I build a jar, then a small image with a slim JRE. I run as a non-root user, set the memory with MaxRAMPercentage, and pass configuration as environment variables. The same image runs in every environment.",
+ vi:"Jar → image JRE nhỏ, user không phải root, cấu hình bằng env, cùng một image cho mọi môi trường.",
+ code:["bash",`# Dockerfile
+FROM eclipse-temurin:21-jre
+WORKDIR /app
+COPY target/app.jar app.jar
+RUN useradd -r app && chown app /app
+USER app
+EXPOSE 8080
+ENTRYPOINT ["java","-XX:MaxRAMPercentage=75","-jar","app.jar"]
+
+# build and run
+docker build -t shop:1.0 .
+docker run -p 8080:8080 -e SPRING_PROFILES_ACTIVE=prod -e DB_PASSWORD=secret shop:1.0`]},
+{q:"Describe a CI/CD pipeline and your Git workflow.",
+ a:"On every pull request the pipeline builds, runs tests and static analysis. After merge to main it builds an image and deploys to staging automatically; production needs approval. For Git I use short-lived feature branches and pull requests with code review.",
+ vi:"PR → build + test + lint; merge → image → staging tự động → prod có duyệt. Nhánh ngắn hạn, code review bắt buộc.",
+ pts:["Merge vs rebase: merge keeps history, rebase makes it linear (never rebase shared branches)","Branching: trunk-based or GitFlow; I prefer small, frequent merges","Rollback plan and feature flags reduce risk"],
+ code:["bash",`git switch -c feature/order-api
+git add -p && git commit -m "Add order API"
+git fetch origin && git rebase origin/main
+git push -u origin feature/order-api        # then open a pull request`]},
+{q:"How do you log and monitor in production?",
+ a:"I use structured logs with a correlation id, metrics with Micrometer and Prometheus, and tracing with OpenTelemetry. I alert on symptoms users feel, like error rate and latency, not only on CPU.",
+ vi:"Log có cấu trúc + correlation id; metrics (Prometheus/Grafana); tracing; cảnh báo theo triệu chứng (error rate, latency).",
+ pts:["Never log passwords, tokens or personal data","Log levels: ERROR (needs action), WARN, INFO (business events), DEBUG"],
+ code:["java",`private static final Logger log = LoggerFactory.getLogger(OrderService.class);
+
+log.info("Order placed id={} customer={} total={}", id, customerId, total);   // placeholders, no string +
+log.error("Payment failed for order {}", id, ex);                              // exception last`]}
+]},
+
+{id:"lead",t:"10. Team Lead Questions",items:[
+{q:"How do you run code reviews?",
+ a:"Reviews are about quality and learning, not blame. I keep pull requests small, use a checklist for correctness, tests, security and readability, and let automation handle formatting. I comment on the code, not the person, and I explain why.",
+ vi:"PR nhỏ, checklist, tự động hóa format, nhận xét code không nhận xét người, giải thích lý do.",
+ pts:["Review within 24 hours so work does not wait","Nitpicks are labeled 'nit:' and are not blocking","Pair on hard problems instead of long comment threads"],
+ fu:"What do you do when a senior developer disagrees with your review?"},
+{q:"A production incident happens. What do you do?",
+ a:"First, stop the damage: roll back or use a feature flag, and communicate clearly to stakeholders. Then find the root cause from logs, metrics and traces. After it is fixed, I run a blameless post-mortem and add tests, alerts or process changes so it does not happen again.",
+ vi:"Giảm thiểu thiệt hại (rollback) → thông báo → tìm root cause → post-mortem không đổ lỗi → hành động phòng ngừa.",
+ pts:["Order: mitigate, communicate, diagnose, fix, learn","Keep a timeline during the incident"],
+ fu:"Tell me about a real incident you handled. (use STAR: Situation, Task, Action, Result)"},
+{q:"How do you estimate work and manage technical debt?",
+ a:"I split work into small tasks, estimate with the team, and add a buffer for unknowns. I show the range, not a single number. For technical debt, I keep a visible list, reserve around 15-20% of each sprint, and link each item to a business risk so it can be prioritized.",
+ vi:"Chia nhỏ, ước lượng cùng team, đưa ra khoảng (range). Nợ kỹ thuật: danh sách hiển thị, dành 15-20% sprint, gắn với rủi ro kinh doanh.",
+ fu:"How do you say 'no' to a deadline you cannot meet?"},
+{q:"How do you grow your team and handle conflict?",
+ a:"I give each person clear goals and regular one-to-ones. I delegate with context, not only tasks, and give feedback early and privately. In a conflict I listen to both sides, focus on facts and the shared goal, then agree on next steps.",
+ vi:"1-1 định kỳ, giao việc kèm bối cảnh, phản hồi sớm và riêng tư; xung đột: nghe cả hai bên, dựa trên dữ kiện và mục tiêu chung.",
+ pts:["Useful phrases: 'Let's align on the goal first.' / 'I would suggest... because...' / 'What would make this easier for you?'","STAR answer = Situation, Task, Action, Result (with numbers)"]},
+{q:"Self-introduction (60 seconds, ready to say)",
+ a:"My name is ___. I have ___ years of experience in Java and Spring Boot. In my last role I led a team of ___ developers building ___ services. I focus on clean design, good tests and clear communication. I am looking for a Team Lead role where I can both write code and grow a team.",
+ vi:"Tên → số năm kinh nghiệm → dự án gần nhất + quy mô team → điểm mạnh → lý do ứng tuyển. Điền số liệu thật.",
+ pts:["Keep sentences short. Slow and clear is better than fast and wrong","Prepare one story with numbers: 'reduced response time from 800 ms to 200 ms'"]}
+]}
+];
+
+/* ---------- BASE + INTROS + VIETNAMESE ---------- */
+D.unshift({id:"base",t:"0. Start here: the big picture",items:[
+{q:"What is 'Java Core', and why is it called 'core'?",
+ a:"Java Core means the foundation of the Java language itself: syntax, OOP, collections, exceptions, generics, streams, threads and the JVM. It is called core because everything else is built on it, and you can use it without any framework. Spring is just Java code written by other people, so if the core is weak, Spring will feel like magic.",
+ v:"Java Core là phần nền tảng của chính ngôn ngữ Java: cú pháp, OOP, collections, exception, generics, stream, đa luồng và JVM. Gọi là 'core' (lõi) vì mọi thứ khác đều xây trên nó, và bạn dùng được mà không cần framework nào. Spring thực chất cũng chỉ là code Java do người khác viết sẵn, nên nếu nền Java yếu thì bạn sẽ thấy Spring như phép thuật mà không hiểu vì sao nó chạy.",
+ e:"Hãy hình dung xây nhà. Java Core là móng, cột và gạch: biết trộn xi măng, xây tường. Spring là bộ khung nhà đúc sẵn và quy trình thi công: nhanh hơn nhiều, nhưng nếu bạn không hiểu móng thì nhà nghiêng bạn cũng không biết sửa ở đâu. Người phỏng vấn hỏi Core để kiểm tra bạn hiểu móng, không chỉ biết lắp khung.",
+ pts:["Core = no framework needed, only the JDK","Interview reason: they test if you understand what happens under Spring's magic","Typical Core topics: OOP, collections, String, exceptions, streams, threads, JVM memory"]},
+{q:"What is Spring, and why is it called 'Spring'?",
+ a:"Spring is a framework that manages the objects of our application and connects them together. Before Spring, enterprise Java (J2EE and EJB) was heavy and hard to test. Rod Johnson created Spring as a lighter alternative, and the name means a fresh start after the 'winter' of old J2EE. Its heart is the IoC container.",
+ v:"Spring là framework giúp quản lý các object trong ứng dụng và nối chúng lại với nhau. Trước Spring, Java doanh nghiệp (J2EE, EJB) rất nặng nề và khó test. Rod Johnson tạo ra Spring như một lựa chọn nhẹ hơn; cái tên 'Spring' (mùa xuân) mang nghĩa khởi đầu mới sau 'mùa đông' của J2EE cũ. Trái tim của Spring là IoC container.",
+ e:"Trong bếp nhà hàng, đầu bếp giỏi (code của bạn) chỉ nên lo nấu món. Còn đi chợ, chuẩn bị nguyên liệu, gọi đúng người đúng việc là việc của quản lý bếp. Spring chính là người quản lý bếp đó: nó tạo ra các object, đưa cho đúng chỗ cần dùng, và lo các việc chung như ghi sổ, mở/đóng giao dịch. Bạn chỉ tập trung viết logic nghiệp vụ.",
+ pts:["Spring Framework = a family of modules: Core (IoC/DI), AOP, Data, MVC, Security, ...","'Spring Core' = the IoC container module, the heart of Spring","Benefit: loose coupling, easy testing, less boilerplate"],
+ code:["java",`// WITHOUT Spring: your code creates and wires everything by hand
+class App {
+    public static void main(String[] args) {
+        DataSource ds = new DataSource("jdbc:...");
+        OrderRepository repo = new OrderRepository(ds);
+        OrderService service = new OrderService(repo);   // you manage every object
+        service.placeOrder(...);
+    }
+}
+
+// WITH Spring: you only declare, Spring creates and connects
+@Service
+class OrderService {
+    OrderService(OrderRepository repo) { ... }           // Spring finds and injects repo
+}`]},
+{q:"Then what is Spring Boot, and why do we need it?",
+ a:"Spring Boot is Spring with sensible defaults. Plain Spring needed a lot of setup: XML or Java config, choosing library versions, deploying a WAR to an external server. Spring Boot adds auto-configuration, starter dependencies and an embedded server, so we can run the app with java -jar in minutes.",
+ v:"Spring Boot là Spring đã được cấu hình sẵn theo các giá trị mặc định hợp lý. Spring thuần phải cấu hình rất nhiều: file XML hoặc Java config, tự chọn phiên bản thư viện cho khớp nhau, rồi đóng file WAR để triển khai lên server ngoài. Spring Boot thêm auto-configuration, starter dependency và server nhúng, nên chỉ vài phút là chạy được ứng dụng bằng java -jar.",
+ e:"Spring giống như mua một đống linh kiện máy tính rồi tự lắp, tự cài driver. Spring Boot giống mua laptop đã lắp sẵn, cắm điện là dùng; muốn thay RAM hay đổi cấu hình thì vẫn được. Chữ 'Boot' nghĩa là 'khởi động': bấm một nút là app chạy.",
+ pts:["Spring Boot does NOT replace Spring. It sits on top of Spring","3 gifts: auto-configuration, starters, embedded server (+ Actuator)","You can override any default"]},
+{q:"How do Java Core, Spring and Spring Boot fit together?",
+ a:"They are layers. Java Core is the base. Spring adds the container, dependency injection, AOP, data access and web support. Spring Boot sits on top and configures all of it for us. When something breaks, I check from the top: Boot configuration, then Spring behavior, then plain Java.",
+ v:"Chúng là các lớp xếp chồng nhau. Java Core là nền. Spring thêm container, dependency injection, AOP, truy cập dữ liệu và web. Spring Boot nằm trên cùng và cấu hình sẵn tất cả cho chúng ta. Khi có lỗi, tôi dò từ trên xuống: cấu hình Boot, rồi đến hành vi của Spring, rồi đến Java thuần.",
+ e:"Giống bánh ba tầng. Tầng dưới là bột bánh (Java Core). Tầng giữa là kem và nhân (Spring) làm bánh ngon và có cấu trúc. Tầng trên là lớp trang trí đã làm sẵn (Spring Boot) để bánh sẵn sàng mang ra bàn. Muốn hiểu vì sao bánh dở, phải biết từng tầng làm gì.",
+ pts:["Layer 3: Spring Boot (auto-config, starters, embedded Tomcat, Actuator)","Layer 2: Spring Framework (IoC/DI, AOP, MVC, Data, Security, ...)","Layer 1: Java Core (language + JDK + JVM)"],
+ code:["java",`// One class shows all three layers
+@SpringBootApplication                       // Layer 3: Spring Boot
+public class ShopApp {
+    public static void main(String[] a) { SpringApplication.run(ShopApp.class, a); }
+}
+
+@RestController                              // Layer 2: Spring MVC
+class HelloController {
+    @GetMapping("/hello")
+    String hello() {
+        return List.of("a", "b").stream()    // Layer 1: plain Java (collections + streams)
+                   .map(String::toUpperCase).collect(Collectors.joining(","));
+    }
+}`]},
+{q:"What is a good formula to answer any technical question?",
+ a:"I use four steps: define it in one sentence, explain why it exists or what problem it solves, give a short example from my project, and mention one trade-off. This keeps my answer short, clear and senior.",
+ v:"Tôi dùng 4 bước: định nghĩa trong một câu, giải thích vì sao nó tồn tại hoặc nó giải quyết vấn đề gì, đưa một ví dụ ngắn từ dự án của mình, và nêu một đánh đổi (nhược điểm). Cách này giúp câu trả lời ngắn gọn, rõ ràng và có chiều sâu của người senior.",
+ e:"Giống kể chuyện cho bạn nghe: 'Nó là gì? Sao lại cần nó? Mình đã dùng nó thế nào? Có gì cần cẩn thận?' Chỉ cần 4 câu ngắn là đủ, đừng đọc thuộc cả sách.",
+ pts:["1. Definition  2. Why  3. Example  4. Trade-off","Example answer for IoC: 'IoC means the container creates objects for us. It exists so classes do not depend on how others are built. In my project we inject repositories through constructors, so tests can use mocks. The trade-off is that wrong wiring shows up at startup, not at compile time.'","If you do not know: say what you know, then 'I would check the documentation and test it'"]}
+]});
+
+const INTRO={
+base:{t:"How to read this sheet",v:"Phần này giải thích bức tranh lớn bằng ngôn ngữ đời thường: Java Core là gì, Spring là gì, Boot là gì và chúng ghép với nhau ra sao. Đọc phần này trước, các phần sau sẽ dễ hiểu hơn nhiều. Mỗi chủ đề bên dưới có 3 lớp: câu trả lời tiếng Anh để nói, bản tiếng Việt để hiểu, và hộp 'Hiểu đơn giản' dùng ví dụ đời thường."},
+core:{t:"Vì sao gọi là 'Java Core'?",v:"'Core' nghĩa là lõi, phần nền tảng không cần framework nào. Mọi thứ trong phần này đều là Java thuần: bạn chỉ cần JDK là chạy được. Nhà tuyển dụng hỏi phần này trước vì nếu bạn không hiểu HashMap hay thread, bạn sẽ không hiểu vì sao app Spring bị chậm hay lỗi lạ."},
+spring:{t:"Vì sao gọi là 'Spring Core'?",v:"Spring là framework giúp bạn không phải tự tạo và nối các object. 'Core' của Spring là IoC container, bộ phận biết tạo object (gọi là bean), đưa chúng vào đúng nơi cần (dependency injection) và gắn thêm hành vi chung bằng AOP. Hiểu phần này là hiểu 80% cách Spring vận hành."},
+boot:{t:"Vì sao có Spring Boot?",v:"Spring mạnh nhưng cấu hình mệt. Spring Boot ra đời để 'bấm nút là chạy': tự cấu hình dựa trên thư viện có trong dự án, gói sẵn server, đóng gói thành một file jar. Câu hỏi phỏng vấn ở đây thường là: Boot khác Spring ở đâu và auto-configuration hoạt động thế nào."},
+rest:{t:"Vì sao cần hiểu REST và Web?",v:"Phần lớn ứng dụng Spring Boot làm một việc: nhận request HTTP và trả JSON. REST là bộ quy ước để API của bạn dễ đoán và dễ dùng cho mọi client. Hiểu status code, validation và xử lý lỗi tập trung là dấu hiệu của người làm API chuyên nghiệp."},
+data:{t:"Vì sao dữ liệu hay bị hỏi sâu nhất?",v:"Lỗi nghiêm trọng trong production thường nằm ở database: query chậm, N+1, transaction sai, dữ liệu bị ghi đè. JPA tiện nhưng che giấu SQL, nên người phỏng vấn hay hỏi sâu để biết bạn có hiểu điều gì thực sự xảy ra dưới bề mặt không."},
+sec:{t:"Vì sao security là câu hỏi bắt buộc?",v:"Một lỗ hổng có thể làm lộ toàn bộ dữ liệu khách hàng. Tối thiểu bạn phải phân biệt được xác thực và phân quyền, biết băm mật khẩu, hiểu JWT, và nhận ra các tấn công phổ biến như SQL injection, XSS, CSRF."},
+arch:{t:"Vì sao Team Lead phải biết kiến trúc?",v:"Vị trí Lead không chỉ viết code mà còn quyết định cách chia hệ thống. Họ muốn nghe bạn cân nhắc đánh đổi (monolith hay microservices, đồng bộ hay bất đồng bộ), chứ không phải chạy theo trào lưu."},
+test:{t:"Vì sao nói về test và nguyên tắc thiết kế?",v:"Code chạy được chưa đủ; Lead phải bảo đảm code dễ sửa và an toàn khi thay đổi. Test tốt và thiết kế tốt (SOLID) giúp cả team làm nhanh mà ít lỗi."},
+devops:{t:"Vì sao dev cũng cần biết DevOps?",v:"Code chỉ có giá trị khi chạy ổn định trên production. Biết Docker, CI/CD, log và monitoring giúp bạn đưa tính năng ra nhanh và phát hiện lỗi sớm."},
+lead:{t:"Phần quan trọng nhất với vị trí Lead",v:"Ở phần này họ đánh giá cách bạn dẫn dắt người, xử lý sự cố và ra quyết định, không chỉ kỹ thuật. Hãy chuẩn bị 3-4 câu chuyện thật theo mẫu STAR (Tình huống, Nhiệm vụ, Hành động, Kết quả) có số liệu."}
+};
+
+const VF={
+core:[
+{v:"JVM là máy ảo chạy bytecode. JRE gồm JVM cộng các thư viện chuẩn. JDK gồm JRE cộng công cụ cho lập trình viên như javac. Chúng ta build bằng JDK và chạy trên JVM.",e:"Giống làm bánh: JDK là cả căn bếp (lò, dụng cụ, sách công thức), JRE là lò cùng nguyên liệu cơ bản, JVM là chính cái lò nướng. Bạn viết công thức (code) rồi lò (JVM) nướng ra bánh trên máy nào cũng giống nhau."},
+{v:"HashMap lưu dữ liệu trong một mảng các bucket (ngăn). Nó gọi hashCode() của key để chọn ngăn, rồi dùng equals() để tìm đúng key trong ngăn đó. Nếu nhiều key rơi vào cùng một ngăn, từ Java 8 danh sách dài chuyển thành cây đỏ-đen nên trường hợp xấu nhất là O(log n). Khi đầy 75% thì mảng được nhân đôi.",e:"Như tủ thư viện có nhiều ngăn đánh số. hashCode cho biết ngăn số mấy, equals dùng để chắc chắn đúng cuốn sách. Tra nhanh vì đi thẳng tới ngăn, không phải lục cả thư viện."},
+{v:"Tôi gần như luôn dùng ArrayList: truy cập theo chỉ số O(1) và thân thiện với CPU cache. LinkedList chỉ hợp khi thêm hoặc xoá nhiều ở đầu danh sách, nhưng khi đó ArrayDeque thường còn tốt hơn.",e:"ArrayList như hàng ghế liền nhau: biết số ghế là đi thẳng tới. LinkedList như đoàn người nắm tay nhau: muốn gặp người thứ 100 phải đi qua 99 người."},
+{v:"Interface định nghĩa một hợp đồng và một class có thể implement nhiều interface. Abstract class có thể giữ state và code dùng chung nhưng một class chỉ extend được một. Tôi ưu tiên interface cho hợp đồng và chỉ dùng abstract class khi các lớp con chia sẻ state.",e:"Interface như ổ cắm chuẩn: thiết bị nào cắm vừa là dùng được. Abstract class như bản vẽ dở dang đã xây sẵn một phần, con chỉ làm nốt. Một người chỉ có một bố (extend 1) nhưng ký được nhiều hợp đồng (implement nhiều)."},
+{v:"String bất biến nên mỗi lần thay đổi sẽ tạo object mới. StringBuilder thay đổi được và nhanh nhưng không thread-safe. StringBuffer cũng thay đổi được và có synchronized nên chậm hơn. Trong vòng lặp tôi dùng StringBuilder.",e:"String như tờ giấy đã in: muốn sửa phải in tờ mới. StringBuilder như bảng trắng: xoá viết thoải mái."},
+{v:"Checked exception bắt buộc phải khai báo hoặc bắt, ví dụ IOException. Unchecked exception kế thừa RuntimeException và thường là lỗi lập trình. Trong Spring tôi ném unchecked exception cho lỗi nghiệp vụ và xử lý tập trung ở một global handler.",e:"Checked như biển 'đường cấm, phải rẽ': trình biên dịch bắt bạn xử lý. Unchecked như ổ gà bất ngờ, do người lái bất cẩn."},
+{v:"Stream API cho phép xử lý collection theo kiểu khai báo: filter, map rồi collect. Stream là lazy, nên không có gì chạy cho tới khi gặp terminal operation. Tôi dùng stream để code dễ đọc chứ không chỉ để nhanh.",e:"Như dây chuyền nhà máy: nguyên liệu (list) chạy qua các trạm lọc và biến đổi rồi ra sản phẩm. Nếu không bật máy cuối (terminal) thì dây chuyền không chạy."},
+{v:"Heap chứa các object, chia thành thế hệ young và old. Mỗi thread có một stack riêng cho các lần gọi method. Metaspace chứa metadata của class. Hầu hết object chết sớm nên GC dọn vùng young thường xuyên và rẻ. G1 là mặc định; ZGC dành cho yêu cầu độ trễ rất thấp.",e:"Heap là kho chung chứa mọi thứ. Stack là bàn làm việc riêng của mỗi nhân viên (thread). GC là người dọn kho, bỏ đồ không ai dùng nữa. Đồ mới hay bị bỏ sớm nên dọn khu đồ mới thì nhanh."},
+{v:"Trước hết tôi tránh chia sẻ state có thể thay đổi. Nếu bắt buộc phải chia sẻ thì dùng object immutable, collection concurrent hoặc lớp atomic. Khi cần khoá thì dùng synchronized hoặc ReentrantLock và giữ vùng khoá nhỏ. Với việc bất đồng bộ tôi dùng ExecutorService hoặc CompletableFuture, không tạo thread thô.",e:"Nhiều đầu bếp cùng dùng một cái thớt: phải xếp lượt (lock), hoặc mỗi người một thớt riêng (không chia sẻ). Deadlock là hai người mỗi người cầm một dụng cụ và chờ dụng cụ của người kia."},
+{v:"Tôi dùng record cho các class dữ liệu đơn giản, sealed class cho phân cấp đóng, pattern matching cho instanceof và switch, text block cho SQL và JSON, và virtual thread của Java 21 cho I/O đồng thời cao.",e:"Giống cập nhật điện thoại: ít code lặp hơn (record), switch thông minh hơn, chuỗi nhiều dòng viết gọn hơn, và thread siêu nhẹ để xử lý hàng nghìn kết nối."}
+],
+spring:[
+{v:"Inversion of Control nghĩa là framework tạo và quản lý object thay vì code của chúng ta tự làm. Dependency Injection là cách framework đưa cho mỗi object những thứ nó cần. Tôi thích constructor injection vì dependency rõ ràng, field có thể final và unit test dễ.",e:"Nhà hàng: đầu bếp không tự đi chợ, quản lý (Spring container) mua sẵn nguyên liệu đặt vào bếp. Đầu bếp chỉ nấu. Đó là IoC: quyền tạo đồ vật chuyển cho người khác. DI là hành động đưa nguyên liệu vào tay đầu bếp."},
+{v:"Scope mặc định là singleton: một instance cho mỗi container. Prototype tạo instance mới mỗi lần lấy. Request và session scope dành cho ứng dụng web. Vòng đời: khởi tạo, inject dependency, chạy callback khởi tạo, sử dụng, rồi chạy callback huỷ.",e:"Singleton là một chiếc máy photo dùng chung cả công ty. Prototype là mỗi người nhận một cây bút mới."},
+{v:"Tất cả đều đăng ký bean. @Component là chung nhất. @Service và @Repository là dạng đặc biệt để chỉ rõ tầng; @Repository còn dịch exception của database. @Configuration với @Bean dùng cho bean tôi phải tự tạo, ví dụ class của thư viện bên ngoài.",e:"Giống các nhãn dán để Spring biết 'cái này cũng là một bean'. @Service là nhãn nhân viên nghiệp vụ, @Repository là nhãn thủ kho dữ liệu. @Bean dùng khi bạn mua đồ ngoài về và tự lắp."},
+{v:"AOP cho phép thêm hành vi xuyên suốt như logging hay transaction mà không sửa code nghiệp vụ. Spring tạo một proxy bao quanh bean. Khi bạn gọi method, proxy mở transaction, gọi method thật rồi commit hoặc rollback.",e:"Máy chấm công ở cửa phòng: ai vào cũng bị ghi giờ mà người bên trong không phải làm gì. Proxy như lễ tân: bạn gặp lễ tân trước, lễ tân mở cửa (transaction) rồi mới đưa bạn gặp giám đốc (method thật). Nếu tự đi vòng trong phòng (this.method()) thì lễ tân không thấy gì."}
+],
+boot:[
+{v:"Spring Boot loại bỏ phần cấu hình rườm rà. Nó cung cấp auto-configuration, starter dependency, server nhúng và các tính năng cho production như Actuator. Chúng ta viết một class main, chạy file jar và ứng dụng chạy với các giá trị mặc định hợp lý.",e:"Spring như cả xưởng đồ nghề bạn phải tự lắp; Spring Boot như tủ đồ nghề đã lắp sẵn, cắm điện là chạy."},
+{v:"Spring Boot đọc danh sách các class auto-configuration từ classpath. Mỗi class dùng các annotation @Conditional, ví dụ 'chỉ khi class này có trong classpath' hoặc 'chỉ khi tôi chưa có bean loại này'. Nhờ vậy Boot cấu hình cái bạn cần và tự lùi lại khi bạn tự định nghĩa bean.",e:"Giống ô tô đời mới tự bật đèn khi trời tối: thấy thư viện X trong dự án thì tự cấu hình giúp. Bạn muốn tự chỉnh thì khai báo bean của bạn, nó sẽ nhường."},
+{v:"Tôi để giá trị mặc định trong application.yml và ghi đè theo môi trường bằng profile như dev và prod. Bí mật không bao giờ để trong repo mà truyền qua biến môi trường hoặc secret manager. Với nhiều giá trị liên quan tôi dùng @ConfigurationProperties vì có kiểm tra kiểu.",e:"Cùng một cái máy nhưng chế độ 'ở nhà' (dev) và 'văn phòng' (prod) có cài đặt khác nhau. Mật khẩu để trong két riêng (biến môi trường), không dán lên tường (git)."},
+{v:"Tôi gắn một prefix vào một record hoặc class. Cách này cho kiểm tra kiểu, validation và một nơi duy nhất để xem mọi cấu hình của một tính năng.",e:"Thay vì dán nhiều giấy nhớ rời rạc (@Value), gom lại thành một tờ phiếu có ô điền rõ ràng."},
+{v:"Actuator thêm các endpoint cho production: health, metrics, info. Tôi chỉ mở health và metrics (kèm Prometheus) và giữ các endpoint khác ở chế độ riêng tư sau lớp bảo mật. Kubernetes dùng health check cho liveness và readiness probe.",e:"Như bảng đồng hồ trên ô tô: tốc độ, xăng, đèn báo lỗi. Kubernetes hỏi 'xe còn sống không?' qua /health."},
+{v:"Spring Boot 3 chuyển từ Java EE sang Jakarta EE 9+. Mọi package javax.* như javax.persistence, javax.servlet đổi thành jakarta.*. Nó cũng yêu cầu Java 17. Khi nâng cấp, chúng ta đổi import và cập nhật các thư viện còn dùng javax.",e:"Giống đổi tên công ty: Java EE chuyển cho Eclipse nên bị đổi thành Jakarta; mọi giấy tờ ghi tên cũ (import javax) phải sửa sang tên mới."}
+],
+rest:[
+{v:"Tôi dùng danh từ cho resource, HTTP method cho hành động và status code đúng. Tôi thêm phân trang, validation và định dạng lỗi thống nhất. Tôi đánh version cho API và không bao giờ trả thẳng entity mà trả DTO.",e:"URL như địa chỉ nhà (danh từ), method như hành động: GET là nhìn, POST là tạo, PUT là thay, DELETE là dỡ. Status code như đèn tín hiệu: 2xx là xanh, 4xx là lỗi do khách, 5xx là lỗi do mình."},
+{v:"Tôi đặt các annotation Bean Validation lên DTO của request và thêm @Valid ở controller. Sau đó một class @RestControllerAdvice chuyển mọi exception thành cùng một định dạng JSON lỗi, nhờ vậy controller luôn gọn.",e:"Bảo vệ cổng kiểm tra vé: vé sai thì chặn ngay ở cổng (DTO), không để vào tận trong nhà (database). @ControllerAdvice là quầy khiếu nại chung: lỗi nào cũng về một nơi và nhận cùng một mẫu trả lời."},
+{v:"Filter thuộc servlet container và chạy trước Spring MVC; Spring Security xây trên filter. Interceptor thuộc Spring MVC và thấy được handler method. AOP làm việc trên method của bất kỳ bean nào. Tôi chọn tầng thấp nhất đủ cho nhu cầu.",e:"Ba lớp an ninh của toà nhà: bảo vệ cổng ngoài (Filter), lễ tân từng tầng (Interceptor), người giám sát từng phòng ban (AOP)."},
+{v:"Tôi luôn đặt timeout kết nối và đọc, chỉ retry với call idempotent và bảo vệ call bằng circuit breaker. Không có timeout thì một service chậm có thể làm cạn hết thread của tôi.",e:"Gọi điện phải có giới hạn chờ: chuông reo 10 giây không ai nghe thì cúp (timeout) chứ đừng chờ mãi làm nghẽn máy. Circuit breaker như cầu dao điện: số kia hỏng liên tục thì ngắt tạm, khỏi gọi nữa."}
+],
+data:[
+{v:"N+1 xảy ra khi ta tải N đối tượng cha bằng một query, rồi Hibernate chạy thêm một query cho mỗi đối tượng cha để tải các con. Tổng cộng N+1 query. Tôi sửa bằng JOIN FETCH, entity graph hoặc batch fetching và xác nhận lại bằng log SQL.",e:"Muốn biết tên con của 10 người: cách đúng là hỏi 1 lần 'cho tôi danh sách con của tất cả'. Cách N+1: hỏi danh sách 10 người (1 lần), rồi gọi điện hỏi riêng từng người (10 lần) thành 11 cuộc gọi."},
+{v:"@Transactional làm cho method chạy trong một transaction của database thông qua proxy. Nếu có RuntimeException thì nó rollback. Propagation REQUIRED (mặc định) tham gia transaction đang có; REQUIRES_NEW mở transaction riêng. Isolation quyết định các transaction đồng thời nhìn thấy gì của nhau.",e:"Chuyển tiền ATM: trừ tiền A và cộng tiền B phải cùng thành công hoặc cùng huỷ. Transaction là 'hoặc tất cả, hoặc không có gì'."},
+{v:"Một entity ánh xạ một class với một bảng. Với quan hệ tôi dùng OneToMany và ManyToOne, để association ở chế độ LAZY, để phía 'nhiều' giữ khoá ngoại và tránh quan hệ hai chiều trừ khi thật sự cần.",e:"Entity là bản đồ ánh xạ: mỗi class là một bảng, mỗi object là một dòng. LAZY là 'chưa cần thì chưa lấy': lấy đơn hàng trước, chi tiết hàng lấy khi thật sự mở ra xem."},
+{v:"Tôi extend JpaRepository và có sẵn CRUD. Với truy vấn đơn giản tôi dùng tên method suy ra. Với truy vấn phức tạp tôi dùng @Query với JPQL hoặc SQL native. Phân trang đến từ tham số Pageable.",e:"Bạn chỉ nói 'tìm user theo email' bằng tên method, Spring tự viết câu SQL giúp."},
+{v:"Trước hết tôi đo bằng EXPLAIN để xem kế hoạch thực tế. Thường cách sửa là thêm index cho các cột trong WHERE, JOIN và ORDER BY, hoặc viết lại truy vấn. Tôi cũng kiểm tra N+1 và việc lấy quá nhiều dữ liệu.",e:"Index như mục lục cuối sách: tìm từ khoá thì tra mục lục thay vì lật từng trang. Nhưng mỗi mục lục phải cập nhật khi thêm sách, nên đừng tạo quá nhiều."},
+{v:"Optimistic locking giả định xung đột hiếm. Nó dùng một cột version và việc update thất bại nếu người khác đã sửa dòng đó. Pessimistic locking khoá dòng ngay khi đọc nên người khác phải chờ. Tôi dùng optimistic làm mặc định và chỉ dùng pessimistic cho các dòng nóng như bộ đếm tồn kho.",e:"Optimistic: hai người cùng sửa một tài liệu, ai lưu sau sẽ thấy 'có người sửa trước bạn' và phải làm lại. Pessimistic: ai mở tài liệu trước thì khoá lại, người khác phải chờ."}
+],
+sec:[
+{v:"Spring Security là một chuỗi servlet filter. Request đi qua chuỗi này; các filter xác thực nhận ra người dùng và các luật phân quyền quyết định người đó có được đi tiếp không. Với API tôi để stateless và dùng JWT.",e:"Như dãy cổng ở sân bay: kiểm tra giấy tờ (authentication) rồi kiểm tra vé hạng nào được vào phòng chờ nào (authorization)."},
+{v:"JWT là token có chữ ký gồm ba phần: header, payload và signature. Server kiểm tra chữ ký nên không cần lưu session. OAuth2 là chuẩn uỷ quyền: người dùng đăng nhập tại authorization server và API của chúng ta chấp nhận access token do nó cấp.",e:"JWT như thẻ ra vào có chữ ký và dấu mộc: bảo vệ chỉ cần kiểm dấu mộc, không phải tra sổ. Nhưng nội dung thẻ nhìn thấy được nên đừng ghi bí mật lên đó."},
+{v:"CORS là quy tắc của trình duyệt quyết định website nào được gọi API của tôi. CSRF là tấn công mà trang khác khiến trình duyệt gửi request kèm cookie của người dùng. CSRF quan trọng với session dùng cookie; API token trong header Authorization thì không bị ảnh hưởng.",e:"CORS: toà nhà chỉ nhận khách từ các công ty có tên trong danh sách. CSRF: kẻ xấu lừa bạn đưa thẻ cư dân khi bạn không để ý."}
+],
+arch:[
+{v:"Tôi bắt đầu với một modular monolith có cấu trúc tốt vì nó đơn giản hơn để xây, test và triển khai. Tôi chuyển sang microservices khi nhu cầu về team hoặc scale rõ ràng khác nhau, ví dụ một module cần scale hoặc release độc lập. Microservices thêm chi phí về mạng, nhất quán dữ liệu và vận hành.",e:"Monolith như một căn nhà lớn: dễ quản lý vì mọi thứ chung một chỗ. Microservices như một khu phố nhiều nhà nhỏ: mỗi nhà độc lập nhưng phải làm đường, điện nước và ký giấy tờ giữa các nhà."},
+{v:"API Gateway làm cửa vào duy nhất, service discovery, circuit breaker để ngăn lỗi lan, saga cho transaction phân tán, outbox cho event đáng tin cậy và CQRS để tách đọc và ghi.",e:"Saga như đặt tour: nếu khách sạn xác nhận nhưng vé máy bay thất bại thì phải huỷ khách sạn (hành động bù). Outbox: ghi giấy báo vào cùng cuốn sổ với đơn hàng, bưu tá sẽ lấy giấy báo đi gửi sau."},
+{v:"Kafka là một distributed log. Producer ghi message vào topic, topic được chia thành các partition. Các message cùng key vào cùng partition nên thứ tự được giữ theo key. Các consumer trong một group chia nhau partition. Cách giao là at-least-once nên consumer phải idempotent.",e:"Kafka như cuốn nhật ký chung có nhiều chương (partition): người viết thêm dòng vào cuối, người đọc có bookmark riêng (offset) và có thể đọc lại. Cùng key luôn vào cùng chương nên đúng thứ tự."},
+{v:"Tôi cache dữ liệu được đọc nhiều và ít thay đổi. Trong Spring tôi dùng @Cacheable với Redis hoặc Caffeine. Phần khó là làm mất hiệu lực cache, nên tôi đặt TTL và xoá cache khi dữ liệu thay đổi.",e:"Cache như để tờ ghi nhớ trên bàn thay vì chạy vào kho mỗi lần. Khó nhất là khi kho đã đổi mà tờ ghi nhớ vẫn là bản cũ."},
+{v:"CAP nói rằng khi mạng bị chia cắt, hệ thống phân tán phải chọn giữa nhất quán và sẵn sàng. Nhiều hệ thống chọn sẵn sàng và chấp nhận eventual consistency: dữ liệu có thể khác nhau trong thời gian ngắn rồi sẽ trở nên giống nhau.",e:"Hai chi nhánh ngân hàng mất liên lạc: hoặc tạm dừng giao dịch (chắc chắn đúng nhưng không phục vụ), hoặc vẫn phục vụ rồi đối soát sau (luôn phục vụ nhưng tạm lệch)."}
+],
+test:[
+{v:"Tôi theo kim tự tháp test: nhiều unit test nhanh với JUnit và Mockito, ít hơn là slice test như @WebMvcTest và @DataJpaTest, và một vài integration test @SpringBootTest đầy đủ với Testcontainers để dùng database thật.",e:"Kim tự tháp: đáy rộng là các test nhỏ chạy nhanh (kiểm từng con ốc), giữa là kiểm từng cụm, đỉnh ít là chạy thử cả chiếc xe."},
+{v:"S: một class chỉ có một lý do để thay đổi. O: mở để mở rộng, đóng để sửa đổi. L: lớp con phải dùng được ở bất cứ nơi nào dùng lớp cha. I: nhiều interface nhỏ thay vì một interface lớn. D: phụ thuộc vào abstraction chứ không phải class cụ thể. Dependency injection của Spring hỗ trợ nguyên tắc cuối cùng.",e:"Như nguyên tắc Lego: mỗi mảnh làm một việc, thêm mảnh mới không cần cưa mảnh cũ, mảnh nào cùng chuẩn thì lắp thay cho nhau được."},
+{v:"Builder cho object nhiều trường, Factory để ẩn việc tạo object, Strategy để đổi hành vi, Singleton qua Spring bean, Observer qua application event và Template Method như JdbcTemplate. Tôi dùng pattern khi nó giải quyết một vấn đề thật chứ không để cho oai.",e:"Design pattern là các 'công thức nấu ăn' người đi trước đã thử thành công, mình không cần phát minh lại."}
+],
+devops:[
+{v:"Tôi build file jar rồi tạo một image nhỏ với JRE gọn. Tôi chạy bằng user không phải root, đặt bộ nhớ bằng MaxRAMPercentage và truyền cấu hình qua biến môi trường. Cùng một image chạy ở mọi môi trường.",e:"Docker như hộp cơm đóng sẵn: bên trong có đủ mọi thứ nên mang đi đâu mở ra cũng giống nhau, hết cảnh 'trên máy tôi chạy được'."},
+{v:"Với mỗi pull request, pipeline build, chạy test và phân tích tĩnh. Sau khi merge vào main thì build image và tự động deploy lên staging; production cần được duyệt. Với Git tôi dùng nhánh feature ngắn hạn và pull request có code review.",e:"Dây chuyền tự động kiểm hàng: mỗi lần có thay đổi, máy tự build và test rồi mới cho đi tiếp."},
+{v:"Tôi dùng log có cấu trúc kèm correlation id, metrics với Micrometer và Prometheus, và tracing với OpenTelemetry. Tôi đặt cảnh báo theo triệu chứng người dùng cảm nhận được như tỷ lệ lỗi và độ trễ, chứ không chỉ theo CPU.",e:"Giám sát như phòng bệnh: log là sổ ghi chép, metric là chỉ số sinh tồn, trace là đường đi của một bệnh nhân qua các khoa."}
+],
+lead:[
+{v:"Review code là để nâng chất lượng và học hỏi, không phải để đổ lỗi. Tôi giữ pull request nhỏ, dùng checklist về tính đúng đắn, test, bảo mật và độ dễ đọc, và để công cụ tự động lo việc format. Tôi nhận xét về code chứ không về con người, và luôn giải thích lý do.",e:"Review như hai người cùng kiểm tra bài toán: mục tiêu là bài đúng, không phải chấm điểm nhau."},
+{v:"Trước hết là chặn thiệt hại: rollback hoặc dùng feature flag, và thông báo rõ cho các bên liên quan. Sau đó tìm nguyên nhân gốc từ log, metrics và trace. Khi đã sửa xong, tôi tổ chức post-mortem không đổ lỗi và thêm test, cảnh báo hoặc thay đổi quy trình để sự cố không lặp lại.",e:"Như khi nhà bị cháy: dập lửa trước, rồi báo mọi người, sau đó mới tìm vì sao cháy và lắp thêm chuông báo để lần sau không xảy ra."},
+{v:"Tôi chia việc thành các task nhỏ, ước lượng cùng team và cộng thêm phần đệm cho những điều chưa biết. Tôi đưa ra một khoảng chứ không phải một con số. Với nợ kỹ thuật, tôi giữ một danh sách hiển thị, dành khoảng 15-20% mỗi sprint và gắn mỗi mục với rủi ro kinh doanh để có thể xếp ưu tiên.",e:"Ước lượng như dự báo thời tiết: nói 'khoảng 3 đến 5 ngày' trung thực hơn là hứa chắc 'đúng 4 ngày'. Nợ kỹ thuật như tiền vay: càng để lâu lãi càng lớn."},
+{v:"Tôi đặt mục tiêu rõ ràng cho từng người và họp 1-1 định kỳ. Tôi giao việc kèm bối cảnh, không chỉ giao task, và phản hồi sớm, riêng tư. Khi có xung đột, tôi nghe cả hai phía, tập trung vào dữ kiện và mục tiêu chung rồi thống nhất bước tiếp theo.",e:"Người lead giỏi như huấn luyện viên: giúp từng người chơi tốt hơn, không phải tự mình ghi hết bàn."},
+{v:"Tên tôi là ___. Tôi có ___ năm kinh nghiệm về Java và Spring Boot. Ở vai trò gần nhất, tôi dẫn dắt một team ___ lập trình viên xây dựng các service ___. Tôi tập trung vào thiết kế sạch, test tốt và giao tiếp rõ ràng. Tôi đang tìm một vị trí Team Lead để vừa viết code vừa phát triển đội nhóm.",e:"Công thức 60 giây: tôi là ai, tôi đã làm gì, tôi mạnh ở đâu, tôi muốn gì. Nói chậm, rõ ràng, điền số liệu thật."}
+]
+};
+/* base items already carry v/e; merge the rest by position */
+D.forEach(s=>{(VF[s.id]||[]).forEach((x,i)=>{if(s.items[i]){s.items[i].v=x.v;s.items[i].e=x.e;}});});
+
+/* Big-O topic goes first in Java Core */
+D.find(s=>s.id==="core").items.unshift({q:"What is Big-O notation? What do O(1), O(n) and 'amortized O(1)' mean?",
+ a:"Big-O describes how the running time of an operation grows when the amount of data grows. O(1) means constant time: it does not matter if we have 10 or 10 million items. O(n) means linear: double the data, double the time. O(log n) grows very slowly, like binary search. O(n squared) gets bad fast, like a loop inside a loop. 'Amortized O(1)' means one call is sometimes slow, but if we average many calls, each call is O(1).",
+ v:"Big-O mô tả thời gian chạy của một thao tác tăng lên thế nào khi lượng dữ liệu tăng. O(1) là thời gian hằng số: có 10 hay 10 triệu phần tử cũng mất thời gian như nhau. O(n) là tuyến tính: dữ liệu gấp đôi thì thời gian gấp đôi. O(log n) tăng rất chậm, như tìm kiếm nhị phân. O(n²) tăng rất nhanh, như vòng lặp lồng nhau. 'Amortized O(1)' (O(1) trung bình) nghĩa là thỉnh thoảng một lần gọi chậm, nhưng lấy trung bình nhiều lần gọi thì mỗi lần vẫn là O(1). Chữ n là số phần tử dữ liệu. Big-O chỉ quan tâm xu hướng khi n lớn, không quan tâm hằng số.",
+ e:"O(1): bạn biết số kệ và số thứ tự nên lấy sách ngay, thư viện có 10 hay 10 triệu cuốn cũng như nhau. O(n): tìm tên một người trong danh sách chưa sắp xếp, phải đọc từng dòng, danh sách dài gấp đôi thì mất gấp đôi thời gian. O(log n): tra từ điển, mở giữa quyển, loại bỏ một nửa, lặp lại; 1 triệu từ chỉ cần khoảng 20 lần mở. O(n²): trong phòng n người, mỗi người bắt tay mọi người khác. Amortized: giống mua vé tháng, thỉnh thoảng có một lần đóng tiền lớn nhưng chia đều từng ngày thì rất rẻ. Với ArrayList: thêm vào cuối thường là đặt vào chỗ trống ngay; hiếm khi mảng đầy thì Java tạo mảng mới lớn gấp đôi và chép sang (chậm một lần), nên trung bình vẫn rẻ. Chèn vào giữa là O(n) vì như chen một người vào giữa hàng ghế: tất cả người ngồi sau phải dịch sang một chỗ.",
+ pts:["O(1) constant, jump straight to the answer. Example: <code class=i>list.get(5)</code>, <code class=i>map.get(key)</code> (average)","O(log n) halve the problem each step. Example: <code class=i>TreeMap.get</code>, binary search","O(n) look at every item. Example: <code class=i>list.contains(x)</code>, a single for-loop","O(n log n) good sorting. Example: <code class=i>Collections.sort</code>, <code class=i>stream.sorted()</code>","O(n²) loop inside a loop. Dangerous when n is large","With n = 1,000,000: O(log n) is about 20 steps, O(n) is 1 million, O(n log n) is about 20 million, O(n²) is 1,000,000,000,000 (too slow)","Amortized O(1): the rare slow step is spread over many fast steps","Interview tip: say the Big-O, then say why in one sentence, and mention memory (space) cost if it matters"],
+ code:["java",`// O(1): the cost does not depend on list size
+int x = list.get(5);                    // jump to index 5
+
+// O(n): the cost grows with list size
+boolean found = list.contains("kiwi");  // checks item by item
+for (String s : list) { ... }           // one pass = O(n)
+
+// O(n^2): a loop inside a loop (avoid on big data)
+for (String a : list)
+    for (String b : list)
+        compare(a, b);
+
+// Fix O(n^2) -> O(n) with a HashSet (lookup is O(1) on average)
+Set<String> seen = new HashSet<>();
+for (String s : list) {
+    if (!seen.add(s)) System.out.println("duplicate: " + s);
+}
+
+// Why ArrayList.add(x) is amortized O(1)
+// capacity 10 -> add 11th item -> new array of size ~15, copy 10 items (slow, rare)
+// the next ~5 adds are fast. Average cost per add stays constant.
+
+// Why add(0, x) / insert in the middle is O(n)
+list.add(0, "first");   // every existing element must move one place right`]});
+
+/* ---------- RENDER ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const KW=/\b(public|private|protected|static|final|class|interface|record|enum|extends|implements|return|new|void|var|if|else|for|while|switch|case|default|try|catch|finally|throw|throws|import|package|sealed|permits|this|null|true|false|int|long|double|boolean|String|select|from|where|and|or|order|by|join|fetch|update|set|group|create|index|on|desc|limit|explain|analyze|FROM|RUN|COPY|USER|EXPOSE|ENTRYPOINT|WORKDIR|docker|git|java)\b/;
+function hl(src,lang){
+  const re=new RegExp("(\\/\\/[^\\n]*|#[^\\n]*|--[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)|(\"\"\"[\\s\\S]*?\"\"\"|\"(?:\\\\.|[^\"\\\\\\n])*\")|(@\\w+)|(\\b\\d+(?:\\.\\d+)?\\b)|"+KW.source,"g");
+  let out="",last=0,m;
+  while((m=re.exec(src))){
+    out+=esc(src.slice(last,m.index));
+    const t=esc(m[0]);
+    if(m[1]) out+='<span class="c">'+t+'</span>';
+    else if(m[2]) out+='<span class="s">'+t+'</span>';
+    else if(m[3]) out+=lang==="java"?'<span class="a">'+t+'</span>':t;
+    else if(m[4]) out+='<span class="n">'+t+'</span>';
+    else out+='<span class="k">'+t+'</span>';
+    last=m.index+m[0].length;
+  }
+  return out+esc(src.slice(last));
+}
+const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(36)};
+let READ=new Set();
+try{READ=new Set(JSON.parse(localStorage.getItem("cs-read")||"[]"))}catch(e){}
+const saveRead=()=>{try{localStorage.setItem("cs-read",JSON.stringify([...READ]))}catch(e){}};
+D.forEach((s,si)=>s.items.forEach((it,i)=>{it.key=hash(it.q);it.num=si+"."+(i+1);}));
+
+function card(it){
+  const k=it.key;
+  const data=(it.q+" "+it.a+" "+(it.v||it.vi||"")+" "+(it.e||"")+" "+(it.pts||[]).join(" ")+" "+(it.code?it.code[1]:"")+" "+(it.fu||"")).toLowerCase();
+  let h='<details id="t-'+k+'" data-k="'+k+'" data-s="'+esc(data)+'">';
+  h+='<summary><span class="n">'+it.num+'</span><span class="qt">'+esc(it.q)+'</span><label class="chk" title="Đánh dấu đã đọc"><input type="checkbox" data-k="'+k+'" aria-label="Đã đọc"><span>Đã đọc</span></label></summary><div class="body">';
+  h+='<div class="say"><b>Say it (English)</b>'+esc(it.a)+'</div>';
+  if(it.v||it.vi) h+='<div class="vbox"><b>Trả lời tiếng Việt</b>'+esc(it.v||it.vi)+'</div>';
+  if(it.e) h+='<div class="eli"><b>Hiểu đơn giản</b>'+esc(it.e)+'</div>';
+  if(it.pts&&it.pts.length) h+='<ul class="pts">'+it.pts.map(p=>'<li>'+p+'</li>').join("")+'</ul>';
+  if(it.code) h+='<div class="cw"><span class="lang">'+it.code[0]+'</span><button type="button" class="cp">Copy</button><pre>'+hl(it.code[1],it.code[0])+'</pre></div>';
+  if(it.fu) h+='<div class="fu"><b>Follow-up:</b> '+esc(it.fu)+'</div>';
+  h+='<div class="donebar"><button type="button" class="done" data-k="'+k+'"></button></div>';
+  return h+'</div></details>';
+}
+$("#main").innerHTML=D.map(s=>{
+  const w=INTRO[s.id];
+  return '<section id="'+s.id+'"><h2>'+esc(s.t)+'<small>'+s.items.length+' topics</small><small class="sc" data-sec="'+s.id+'"></small></h2>'
+   +(w?'<div class="why"><b>'+esc(w.t)+'</b><p>'+esc(w.v)+'</p></div>':'')
+   +s.items.map(card).join("")+'</section>';
+}).join("");
+$("#nav").innerHTML=D.map(s=>'<a href="#'+s.id+'">'+esc(s.t)+'</a>').join("");
+$("#clist").innerHTML='<table class="clt">'+D.map(s=>'<tbody><tr class="sec"><th colspan="2">'+esc(s.t)+' <span class="sc" data-sec="'+s.id+'"></span></th></tr>'
+  +s.items.map(it=>'<tr><td class="c1"><input type="checkbox" data-k="'+it.key+'" aria-label="Đã đọc: '+esc(it.q)+'"></td><td><a href="#t-'+it.key+'" data-go="'+it.key+'">'+esc(it.q)+'</a></td></tr>').join("")+'</tbody>').join("")+'</table>';
+
+const all=[...document.querySelectorAll("#main details")];
+const total=D.reduce((a,s)=>a+s.items.length,0);
+
+function refresh(){
+  document.querySelectorAll('input[type=checkbox][data-k]').forEach(c=>{c.checked=READ.has(c.dataset.k)});
+  document.querySelectorAll('.done').forEach(b=>{const r=READ.has(b.dataset.k);b.textContent=r?"Đã đọc (bấm để bỏ)":"Đánh dấu đã đọc";b.classList.toggle("on",r)});
+  all.forEach(d=>d.classList.toggle("isread",READ.has(d.dataset.k)));
+  let n=0;
+  D.forEach(s=>{const r=s.items.filter(it=>READ.has(it.key)).length;n+=r;document.querySelectorAll('.sc[data-sec="'+s.id+'"]').forEach(e=>e.textContent=r+"/"+s.items.length+" đã đọc")});
+  $("#ptxt").textContent="Đã đọc "+n+" / "+total+" ("+Math.round(n*100/total)+"%)";
+  $("#pfill").style.width=(n*100/total)+"%";
+}
+function toggle(k){READ.has(k)?READ.delete(k):READ.add(k);saveRead();refresh();}
+
+function filter(){
+  const q=$("#q").value.trim().toLowerCase(),st=$("#st").value;let n=0;
+  all.forEach(d=>{
+    const rd=READ.has(d.dataset.k);
+    const ok=(!q||q.split(/\s+/).every(w=>d.dataset.s.includes(w)))&&(st==="all"||(st==="read"?rd:!rd));
+    d.style.display=ok?"":"none";if(ok)n++;
+    if(q&&ok&&n<=6)d.open=true;
+  });
+  document.querySelectorAll("#main section").forEach(s=>{s.style.display=[...s.querySelectorAll("details")].some(d=>d.style.display!=="none")?"":"none";});
+  $("#cnt").textContent=n+" / "+all.length;$("#empty").style.display=n?"none":"block";
+}
+$("#q").addEventListener("input",filter);
+$("#st").addEventListener("change",filter);
+$("#openAll").onclick=()=>all.forEach(d=>{if(d.style.display!=="none")d.open=true});
+$("#closeAll").onclick=()=>all.forEach(d=>d.open=false);
+$("#reset").onclick=()=>{if(confirm("Xoá toàn bộ dấu đã đọc?")){READ.clear();saveRead();refresh();filter();}};
+$("#theme").onclick=()=>{const r=document.documentElement,dark=getComputedStyle(r).getPropertyValue("--bg").trim()==="#10151c";r.dataset.t=dark?"light":"dark";try{localStorage.setItem("cs-theme",r.dataset.t)}catch(e){}};
+try{const t=localStorage.getItem("cs-theme");if(t)document.documentElement.dataset.t=t}catch(e){}
+function setLang(l){document.documentElement.dataset.lang=l;document.querySelectorAll("#lang button").forEach(b=>b.classList.toggle("on",b.dataset.l===l));try{localStorage.setItem("cs-lang",l)}catch(e){}}
+document.querySelectorAll("#lang button").forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+let lg="both";try{lg=localStorage.getItem("cs-lang")||"both"}catch(e){}setLang(lg);
+
+document.addEventListener("change",e=>{const c=e.target.closest('input[type=checkbox][data-k]');if(c){c.checked?READ.add(c.dataset.k):READ.delete(c.dataset.k);saveRead();refresh();if($("#st").value!=="all")setTimeout(filter,250);}});
+document.addEventListener("click",e=>{
+  const cp=e.target.closest(".cp");
+  if(cp){const txt=cp.parentElement.querySelector("pre").textContent;(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{cp.textContent="Copied";setTimeout(()=>cp.textContent="Copy",1200)},()=>{cp.textContent="Ctrl+C";setTimeout(()=>cp.textContent="Copy",1800)});return;}
+  const dn=e.target.closest(".done");if(dn){toggle(dn.dataset.k);if($("#st").value!=="all")setTimeout(filter,250);return;}
+  const go=e.target.closest("a[data-go]");
+  if(go){e.preventDefault();const d=document.getElementById("t-"+go.dataset.go);if(d){if(d.style.display==="none"){$("#q").value="";$("#st").value="all";filter();}d.open=true;d.scrollIntoView({behavior:"smooth",block:"start"});}}
+});
+document.addEventListener("keydown",e=>{if(e.key==="/"&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();$("#q").focus()}});
+refresh();filter();
+if(location.hash){const el=document.querySelector(location.hash);if(el){if(el.tagName==="DETAILS")el.open=true;el.scrollIntoView()}}
+const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+en.target.id))}),{rootMargin:"-20% 0px -70% 0px"});
+document.querySelectorAll("#main section").forEach(s=>io.observe(s));
+</script>
+</body>
+</html>
