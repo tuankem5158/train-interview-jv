@@ -1,0 +1,23 @@
+# Cấu hình chung cho mọi bài Mở rộng B.
+# Mỗi bài tự bật thêm profile riêng (app.setAdditionalProfiles("baiN")) → nạp application-baiN.yml,
+# nên cấu hình riêng của từng bài nằm ở file đó và ghi đè file này.
+spring:
+  main:
+    banner-mode: off                 # tắt logo Spring cho output gọn
+    web-application-type: none       # không có web server: chạy xong kịch bản là thoát
+  datasource:
+    # H2 trong bộ nhớ. LOCK_TIMEOUT: chờ khóa dòng tối đa 5s (Bài 2 cần), tránh treo vô hạn
+    url: jdbc:h2:mem:demo;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=5000
+    username: sa
+    password: ""
+  jpa:
+    open-in-view: false              # khuyến nghị tắt (xem mục 3 giáo trình)
+    hibernate:
+      ddl-auto: create-drop          # Bài 1–5, 7: Hibernate tự tạo bảng từ entity. Bài 6 dùng Flyway + validate
+  flyway:
+    enabled: false                   # chỉ Bài 6 bật Flyway
+logging:
+  level:
+    root: WARN                       # chỉ hiện cảnh báo/lỗi của framework, để thấy rõ dòng in của bài học
+  pattern:
+    console: "%msg%n"

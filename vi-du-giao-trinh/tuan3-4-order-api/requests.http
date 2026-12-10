@@ -1,0 +1,136 @@
+### Gọi API ngay trong VS Code: cài extension "REST Client" (humao.rest-client),
+### rồi bấm "Send Request" phía trên mỗi request. Chạy theo thứ tự từ trên xuống.
+### Đổi @base nếu app chạy cổng khác (ví dụ 8090).
+
+@base = http://localhost:8080
+
+############################################################
+# Bài 3.4 – Đăng nhập / đăng ký (JWT)
+############################################################
+
+### Không token → 401
+GET {{base}}/api/products
+
+### Đăng nhập USER → copy giá trị "token" (request dưới tự lấy nhờ @name)
+# @name loginUser
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{ "username": "user", "password": "user123" }
+
+### Đăng nhập ADMIN
+# @name loginAdmin
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{ "username": "admin", "password": "admin123" }
+
+### Sai mật khẩu → 401
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{ "username": "user", "password": "sai_mat_khau" }
+
+### Đăng ký tài khoản mới (chạy lần 2 → 409 DUPLICATE_USERNAME)
+POST {{base}}/api/auth/register
+Content-Type: application/json
+
+{ "username": "minh", "password": "minh123" }
+
+@userToken = {{loginUser.response.body.token}}
+@adminToken = {{loginAdmin.response.body.token}}
+
+############################################################
+# Bài 3.2 – REST API sản phẩm
+############################################################
+
+### Danh sách có phân trang + sắp xếp
+GET {{base}}/api/products?page=0&size=3&sort=price,desc
+Authorization: Bearer {{userToken}}
+
+### Tìm theo tên
+GET {{base}}/api/products?name=chuột
+Authorization: Bearer {{userToken}}
+
+### Xem 1 sản phẩm
+GET {{base}}/api/products/1
+Authorization: Bearer {{userToken}}
+
+### ADMIN tạo sản phẩm → 201
+POST {{base}}/api/products
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "name": "Loa bluetooth", "price": 650000, "stock": 7 }
+
+### ADMIN sửa sản phẩm → 200
+PUT {{base}}/api/products/4
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "name": "Tai nghe chống ồn", "price": 990000, "stock": 15 }
+
+### ADMIN xóa sản phẩm đã có trong đơn hàng → 409 DATA_INTEGRITY (khóa ngoại)
+DELETE {{base}}/api/products/1
+Authorization: Bearer {{adminToken}}
+
+############################################################
+# Bài 3.3 – Xử lý lỗi (ProblemDetail)
+############################################################
+
+### 404
+GET {{base}}/api/products/999
+Authorization: Bearer {{userToken}}
+
+### 400 – validation từng field
+POST {{base}}/api/products
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "name": "", "price": -5, "stock": 1 }
+
+### 403 – USER không được xóa
+DELETE {{base}}/api/products/1
+Authorization: Bearer {{userToken}}
+
+############################################################
+# Bài 4.x – Đặt hàng + transaction
+############################################################
+
+### Đặt hàng → 201
+POST {{base}}/api/orders
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{ "items": [ { "productId": 2, "quantity": 2 }, { "productId": 1, "quantity": 1 } ] }
+
+### Hết hàng → 409, cả đơn rollback (xem lại tồn kho id=2: không giảm)
+POST {{base}}/api/orders
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{ "items": [ { "productId": 2, "quantity": 1 }, { "productId": 5, "quantity": 5 } ] }
+
+### Đơn hàng của tôi
+GET {{base}}/api/orders/me
+Authorization: Bearer {{userToken}}
+
+############################################################
+# Bài 3.1 – Lỗi N+1 (xem thêm console của app)
+############################################################
+
+### naive → nhiều câu SQL
+GET {{base}}/api/admin/orders/n-plus-1-demo?mode=naive
+Authorization: Bearer {{adminToken}}
+
+### join fetch → 1 câu SQL
+GET {{base}}/api/admin/orders/n-plus-1-demo?mode=joinfetch
+Authorization: Bearer {{adminToken}}
+
+### @EntityGraph → 1 câu SQL
+GET {{base}}/api/admin/orders/n-plus-1-demo?mode=entitygraph
+Authorization: Bearer {{adminToken}}
+
+### USER gọi endpoint admin → 403
+GET {{base}}/api/admin/orders/n-plus-1-demo
+Authorization: Bearer {{userToken}}

@@ -1,0 +1,37 @@
+# Cấu hình mặc định khi học trên máy: H2 trong bộ nhớ (mất dữ liệu khi tắt app).
+server:
+  port: 8080
+
+spring:
+  application:
+    name: order-api
+  datasource:
+    url: jdbc:h2:mem:shopdb;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+  h2:
+    console:
+      enabled: true          # mở http://localhost:8080/h2-console để xem bảng
+      path: /h2-console
+  jpa:
+    hibernate:
+      ddl-auto: create-drop  # tự tạo bảng từ @Entity (chỉ dùng khi học/dev)
+    open-in-view: false      # tắt OSIV: truy cập quan hệ LAZY ngoài transaction sẽ báo lỗi -> buộc ta viết query đúng
+    show-sql: true           # Bài 3.1: in câu SQL ra console để thấy lỗi N+1
+    properties:
+      hibernate:
+        format_sql: true
+        generate_statistics: true   # Bài 3.1: bật thống kê để đếm số câu SQL
+  # Bài 2.6 / 3.4: cấu hình JWT. Secret dưới đây CHỈ DÙNG KHI HỌC trên máy (dev-only).
+  # Môi trường thật: đặt biến môi trường JWT_SECRET (>= 32 ký tự).
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:dev-only-secret-change-me-0123456789abcdef}
+    expiration-minutes: 60
+
+logging:
+  level:
+    root: info
+    # Statistics in ra mỗi khi đóng session -> tắt bớt cho console dễ đọc
+    org.hibernate.engine.internal.StatisticalLoggingSessionEventListener: warn

@@ -1,0 +1,7 @@
+# Bài 2.6 – chỉ được nạp khi profile "prod" bật
+app:
+  env-label: PROD
+  max-users: 1000
+  features:
+    - login
+    - payment

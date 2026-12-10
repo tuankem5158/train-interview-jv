@@ -1,0 +1,6 @@
+# Profile "test": dùng khi chạy test (@ActiveProfiles("test")).
+# - DataSeeder có @Profile("!test") nên không chạy → mỗi test tự tạo dữ liệu nó cần.
+# - Tắt in SQL cho kết quả test dễ đọc.
+spring:
+  jpa:
+    show-sql: false
