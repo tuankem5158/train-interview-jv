@@ -63,7 +63,7 @@
       VOCAB.filter(c => c.kind === 'rescue').forEach(c => pool.push({ text: c.en, kind: 'Câu cứu nguy', tid: '', vi: c.vi, ex: c.ex }));
       ASK_BACK.forEach((q, i) => pool.push({ text: q, kind: 'Câu hỏi ngược', tid: '', vi: (window.ASK_VI || [])[i] || '' }));
       return {
-        CHAT: window.CHAT, IT30: window.IT30, S, R: reactive(R), DELIV: window.DELIV, DELIV_ST: window.DELIV_ST, VOCAB, TIPS, CONNECT, ABBR, TYPES, GRAMMAR, PLAN, WEEKS, STAR_PROMPTS, ASK_BACK, ASK_VI, STAR_EX, ANS, ANS_VI, QUESTIONS, PF, TENSES, INTRO_PATTERNS, INTRO_SAMPLE, PREPS, ADJ,
+        CHAT: window.CHAT, IT30: window.IT30, PREP: window.PREP, pp: { mode: 'list', f: '', q: '', it: null, opts: [], picked: -1, right: 0, total: 0, order: [], i: 0 }, S, R: reactive(R), DELIV: window.DELIV, DELIV_ST: window.DELIV_ST, VOCAB, TIPS, CONNECT, ABBR, TYPES, GRAMMAR, PLAN, WEEKS, STAR_PROMPTS, ASK_BACK, ASK_VI, STAR_EX, ANS, ANS_VI, QUESTIONS, PF, TENSES, INTRO_PATTERNS, INTRO_SAMPLE, PREPS, ADJ,
         booting: true, user: null, ready: false, saveState: 'saved', auth: { mode: 'login', username: '', password: '', err: '', busy: false },
         page: 'home', lmode: 'type', voices: [], today: ymd(), tick: 0, lastAct: Date.now(),
         ty: { q: null, picked: '', done: false, opener: false, show: false, plays: 0 },
@@ -951,6 +951,20 @@
 
       /* ===== Nối âm, rút gọn, viết tắt ===== */
       lkNext() { const l = CONNECT.filter(c => !this.lk.it || c !== this.lk.it); this.lk.it = rnd(l); this.lk.input = ''; this.lk.res = null; this.lk.plays = 0; this.lk.showSp = false; this.lkPlay(1.2); },
+      ppItems() {
+        const q = this.pp.q.trim().toLowerCase();
+        return this.PREP.ITEMS.filter(x => (!this.pp.f || x[0] === this.pp.f) && (!q || (x[1] + ' ' + x[2] + ' ' + x[3]).toLowerCase().includes(q)));
+      },
+      ppStart() { this.pp.order = shuffle(this.PREP.ITEMS.filter(x => !this.pp.f || x[0] === this.pp.f)); this.pp.i = -1; this.pp.right = 0; this.pp.total = 0; this.ppNext(); },
+      ppNext() {
+        const o = this.pp.order; if (!o.length) return; this.pp.i = (this.pp.i + 1) % o.length;
+        const it = o[this.pp.i], all = ['in', 'on', 'at', 'for', 'with', 'to', 'of', 'from'];
+        this.pp.it = it; this.pp.picked = -1; this.pp.opts = shuffle([it[0], ...shuffle(all.filter(x => x !== it[0])).slice(0, 4)]);
+      },
+      ppPick(p) {
+        if (this.pp.picked >= 0) return; this.pp.picked = this.pp.opts.indexOf(p); this.pp.total++;
+        const ok = p === this.pp.it[0]; if (ok) this.pp.right++; this.speak(this.pp.it[3].replace('___', this.pp.it[0]), 0.9);
+      },
       lkToggle(i) { this.lk.open = { ...this.lk.open, [i]: !this.lk.open[i] }; },
       lkSteps(b) { const p = b.split(/\s*\(\d\)\s*/).filter(Boolean); return p.length > 2 ? p : null; },
       lkPlay(rate) { this.lk.plays++; this.speak(this.lk.it.full, rate || 1.2); },

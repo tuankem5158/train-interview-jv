@@ -31,3 +31,14 @@
 .lk-ab{text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0}
 .lk-ab b{color:var(--pri-d);font-size:1rem}.lk-ab span{font-size:.8rem;color:var(--ink)}.lk-ab em{font-size:.74rem;color:var(--ink-2);font-style:normal}
 @media(max-width:480px){.lk-abgrid{grid-template-columns:1fr 1fr}}
+
+/* Giới từ */
+.pp-rules{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.pp-rule{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.pp-rule.on{border-color:#6366f1;background:#eef2ff}
+.pp-rule b{font-size:1.15rem;color:#4f46e5}.pp-rule span{font-size:.82rem;color:#334155}.pp-rule i{font-size:.78rem;color:#64748b;font-style:normal}
+.pp-it{margin-top:8px}.pp-ph{font-size:1.05rem}.pp-s{margin-top:6px}.pp-s u{text-decoration:none;font-weight:800;color:#4f46e5;background:#eef2ff;border-radius:6px;padding:0 5px}
+.pp-tip{margin-top:4px;font-size:.82rem;color:#0f766e}
+.pp-q{font-size:1.15rem;line-height:1.6;margin:12px 0 6px;font-weight:600}
+.pp-blank{display:inline-block;min-width:54px;text-align:center;border-bottom:3px solid #94a3b8;margin:0 4px;color:#94a3b8}.pp-blank.ok{color:#15803d;border-color:#16a34a}.pp-blank.bad{color:#b91c1c;border-color:#dc2626}
+.pp-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}

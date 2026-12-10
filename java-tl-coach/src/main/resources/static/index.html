@@ -618,7 +618,29 @@
       <div class="lk-why-out">Nghe như <b>pi-ki-tup</b> <button class="btn sm" @click="speak('pick it up',1.2)" aria-label="Nghe pick it up nhanh"><i class="ic ic-bolt"></i>Nghe</button></div>
       <div class="mute small">Phụ âm cuối (tô nền) trượt sang nguyên âm đầu của từ kế tiếp.</div>
     </div>
-    <div class="tabs"><button :class="{on:lk.tab==='tips'}" @click="lk.tab='tips'">Mẹo và bảng mẫu</button><button :class="{on:lk.tab==='drill'}" @click="lk.tab='drill'">Nghe câu nói nhanh</button><button :class="{on:lk.tab==='abbr'}" @click="lk.tab='abbr'">Viết tắt IT</button></div>
+    <div class="tabs"><button :class="{on:lk.tab==='tips'}" @click="lk.tab='tips'">Mẹo nối âm</button><button :class="{on:lk.tab==='drill'}" @click="lk.tab='drill'">Nghe nhanh</button><button :class="{on:lk.tab==='abbr'}" @click="lk.tab='abbr'">Viết tắt</button><button :class="{on:lk.tab==='prep'}" @click="lk.tab='prep'">Giới từ</button></div>
+
+    <div v-if="lk.tab==='prep'" class="pp">
+      <div class="pp-rules"><div v-for="r in PREP.RULES" :key="r[0]" class="pp-rule" @click="pp.f=(pp.f===r[0]?'':r[0]);pp.mode==='quiz'&&ppStart()" :class="{on:pp.f===r[0]}"><b>{{r[0]}}</b><span>{{r[1]}}</span><i>{{r[2]}}</i></div></div>
+      <div class="mute small" style="margin:6px 0 10px">Chạm một giới từ để lọc. {{PREP.ITEMS.length}} cụm hay sai trong công việc IT.</div>
+      <div class="tabs"><button :class="{on:pp.mode==='list'}" @click="pp.mode='list'">Danh sách cụm</button><button :class="{on:pp.mode==='quiz'}" @click="pp.mode='quiz';ppStart()">Bài điền từ</button></div>
+      <template v-if="pp.mode==='list'">
+        <input class="lk-search" type="search" v-model="pp.q" placeholder="Tìm: depend, giỏi, project..." aria-label="Tìm cụm giới từ">
+        <div class="card pp-it" v-for="x in ppItems()" :key="x[1]">
+          <div class="row spread"><div><b class="pp-ph">{{x[1]}}</b> <span class="mute small">{{x[2]}}</span></div><button class="btn sm soft" @click="speak(x[3].replace('___',x[0]),0.9)" aria-label="Nghe"><i class="ic ic-volume"></i></button></div>
+          <div class="pp-s">{{x[3].split('___')[0]}}<u>{{x[0]}}</u>{{x[3].split('___')[1]}}</div>
+          <div class="pp-tip">{{x[4]}}</div>
+        </div>
+        <div class="mute" v-if="!ppItems().length">Không có cụm nào khớp.</div>
+      </template>
+      <div v-else-if="pp.it" class="card">
+        <div class="row spread"><span class="mute small">Điểm {{pp.right}}/{{pp.total}}</span><span class="mute small">{{pp.f?pp.f+' · ':''}}{{pp.order.length}} cụm</span></div>
+        <div class="pp-q">{{pp.it[3].split('___')[0]}}<span class="pp-blank" :class="pp.picked>=0?(pp.opts[pp.picked]===pp.it[0]?'ok':'bad'):''">{{pp.picked>=0?pp.it[0]:'___'}}</span>{{pp.it[3].split('___')[1]}}</div>
+        <div class="mute small">{{pp.it[2]}}</div>
+        <div class="pp-opts"><button v-for="(o,i) in pp.opts" :key="o" class="optw" :disabled="pp.picked>=0" :class="{right:pp.picked>=0&&o===pp.it[0],wrong:pp.picked===i&&o!==pp.it[0]}" @click="ppPick(o)">{{o}}</button></div>
+        <div v-if="pp.picked>=0" class="result" :class="pp.opts[pp.picked]===pp.it[0]?'ok':'bad'"><b>{{pp.it[1]}}</b> · {{pp.it[2]}}<div class="mute small" style="margin-top:4px">{{pp.it[4]}}</div><div style="margin-top:8px"><button class="btn sm pri" @click="ppNext">Câu tiếp<i class="ic ic-arrow"></i></button></div></div>
+      </div>
+    </div>
 
     <div v-if="lk.tab==='tips'">
       <input class="lk-search" type="search" v-model="lk.q" placeholder="Tìm ví dụ: gonna, did you, water..." aria-label="Tìm trong bảng mẫu">
@@ -1280,6 +1302,7 @@
 <script src="kb-extra.js"></script>
 <script src="it30-vocab.js"></script>
 <script src="it30-ex.js"></script>
+<script src="prep.js"></script>
 <script src="it30.js"></script>
 <script src="chat.js"></script>
 <script src="app.js"></script>
