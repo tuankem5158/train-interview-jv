@@ -1,0 +1,19 @@
+# Bài B.6 – Flyway, index, EXPLAIN, HikariCP
+spring:
+  flyway:
+    enabled: true
+    locations: classpath:db/bai6
+    target: "2"                    # lúc khởi động chỉ chạy tới V2; V3 (index) được chạy sau trong bài
+  jpa:
+    hibernate:
+      ddl-auto: validate           # Hibernate chỉ KIỂM TRA entity khớp schema do Flyway tạo, không tự sửa
+  datasource:
+    hikari:
+      pool-name: bai6-pool
+      maximum-pool-size: 3         # cố ý nhỏ để thấy lỗi hết connection
+      minimum-idle: 3
+      connection-timeout: 1000     # chờ mượn connection tối đa 1s (mặc định 30s)
+logging:
+  level:
+    # Flyway 10.10 in cảnh báo "H2 2.2.224 is newer than this version of Flyway" – vô hại cho bài học
+    org.flywaydb.core.internal.database.base.Database: ERROR

@@ -1,0 +1,18 @@
+# Bài 4.5: profile "docker" – dùng PostgreSQL thật thay cho H2.
+# Các giá trị lấy từ biến môi trường do docker-compose.yml truyền vào (đọc từ file .env).
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://db:5432/shop}
+    username: ${SPRING_DATASOURCE_USERNAME:shop}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+  h2:
+    console:
+      enabled: false
+  jpa:
+    hibernate:
+      ddl-auto: update        # giữ dữ liệu giữa các lần chạy; dự án thật nên dùng Flyway/Liquibase
+    show-sql: false
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}     # bắt buộc đặt trong .env, không có giá trị mặc định

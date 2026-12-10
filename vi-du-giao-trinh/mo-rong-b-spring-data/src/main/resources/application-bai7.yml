@@ -1,0 +1,22 @@
+# Bài B.7 – Observability
+spring:
+  application:
+    name: order-service
+logging:
+  pattern:
+    # %X{correlationId:-} lấy giá trị từ MDC (rỗng nếu không có). Production: log JSON (logging.structured.format.console, Boot 3.4+)
+    console: "%d{HH:mm:ss.SSS} %-5level [%-10.10thread] [cid=%X{correlationId:-}] %logger{0} - %msg%n"
+  level:
+    # chỉ 2 logger của bài in ở INFO (log khởi động của Spring vẫn ở WARN cho gọn)
+    RequestHandler: INFO
+    CheckoutService: INFO
+management:
+  metrics:
+    tags:
+      application: ${spring.application.name}   # tag chung cho MỌI metric
+  endpoint:
+    health:
+      probes:
+        enabled: true          # tạo nhóm liveness / readiness (trên Kubernetes Boot tự bật)
+      show-details: always
+      show-components: always

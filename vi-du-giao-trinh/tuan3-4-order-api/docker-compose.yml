@@ -1,0 +1,35 @@
+# Bài 4.5 – Chạy app + PostgreSQL bằng một lệnh: docker compose up --build
+# Mật khẩu/secret lấy từ file .env (chép từ .env.example). Không commit file .env.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: shop
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Hãy tạo file .env từ .env.example}
+    ports:
+      - "${DB_PORT:-5432}:5432"                # đổi DB_PORT trong .env nếu máy đã có PostgreSQL
+    volumes:
+      - shop-data:/var/lib/postgresql/data     # dữ liệu còn lại sau khi tắt container
+    healthcheck:                               # app chỉ khởi động khi DB đã sẵn sàng nhận kết nối
+      test: ["CMD-SHELL", "pg_isready -U shop -d shop"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/shop   # "db" = tên service ở trên
+      SPRING_DATASOURCE_USERNAME: shop
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?Hãy đặt JWT_SECRET trong .env}
+    ports:
+      - "${APP_PORT:-8080}:8080"               # đổi APP_PORT trong .env nếu cổng 8080 đang bận
+
+volumes:
+  shop-data:

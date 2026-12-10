@@ -1,0 +1,17 @@
+# Cấu hình chung cho mọi bài Tuần 2
+spring:
+  main:
+    banner-mode: off          # tắt logo Spring cho output gọn
+logging:
+  level:
+    root: WARN                # chỉ hiện cảnh báo/lỗi của framework, để thấy rõ dòng in của bài học
+  pattern:
+    console: "%msg%n"
+
+# ---- Bài 2.6: giá trị gốc, bị ghi đè bởi application-<profile>.yml, biến môi trường, tham số dòng lệnh ----
+app:
+  name: Spring Core Demo
+  env-label: DEFAULT
+  max-users: 10
+  features:
+    - login

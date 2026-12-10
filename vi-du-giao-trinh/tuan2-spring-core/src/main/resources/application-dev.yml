@@ -1,0 +1,7 @@
+# Bài 2.6 – chỉ được nạp khi profile "dev" bật. Giá trị ở đây GHI ĐÈ application.yml
+app:
+  env-label: DEV
+  max-users: 5
+  features:
+    - login
+    - debug-panel

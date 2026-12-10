@@ -1,0 +1,102 @@
+/* Phòng lab: thẻ bài thực hành trong giáo trình + bảng chạy/sửa code. Dùng biến màu của trang (sáng/tối). */
+:root{--lab-ok:#1f9d55;--lab-err:#d64545;--lab-run:#c98a12;--con-bg:#0f1219;--con-fg:#d7dce6}
+@media (prefers-color-scheme: dark){:root{--lab-ok:#4cc38a;--lab-err:#ff6b6b;--lab-run:#f0b44c}}
+
+/* ---------- Thẻ "Bài thực hành" chèn dưới tiêu đề mục ---------- */
+.lab-card{margin:14px 0 18px;border:1px solid var(--line);border-left:4px solid var(--accent-2);border-radius:10px;background:var(--card);box-shadow:var(--shadow);padding:8px 12px;font-size:14.5px;line-height:1.45;max-width:100%}
+.lab-card-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:5px 0}
+.lab-card-row+.lab-card-row{border-top:1px dashed var(--line)}
+.lab-card-label{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--accent-2);white-space:nowrap}
+.lab-card-title{flex:1 1 220px;min-width:0;color:var(--fg)}
+.lab-card-title b{font-family:"JetBrains Mono",Consolas,monospace;font-weight:600;color:var(--accent);margin-right:4px}
+.lab-card-note{font-size:13px;color:var(--muted);padding:4px 0 2px}
+.lab-card-note code{white-space:nowrap}
+.lab-btn{display:inline-flex;align-items:center;gap:6px;font:600 13px/1 "Be Vietnam Pro",system-ui,sans-serif;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;white-space:nowrap;transition:border-color .15s,background .15s,color .15s}
+.lab-btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.lab-btn:disabled{opacity:.45;cursor:not-allowed}
+.lab-btn.primary{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.lab-btn.primary:hover:not(:disabled){filter:brightness(1.08);color:var(--bg)}
+.lab-btn.danger{color:var(--lab-err)}
+.lab-btn[hidden],.lab-body[hidden],.lab-tools[hidden],.lab-dirty[hidden],.lab-filebar span[hidden]{display:none}
+nav a.lab-nav{color:var(--accent-2);font-weight:600}
+
+/* ---------- Bảng lab (drawer) ---------- */
+.lab-panel{position:fixed;inset:0;z-index:100;display:none}
+.lab-panel.open{display:block}
+.lab-backdrop{position:absolute;inset:0;background:rgba(10,14,22,.45)}
+.lab-drawer{position:absolute;top:0;right:0;bottom:0;width:min(1280px,100%);display:flex;flex-direction:column;background:var(--bg);border-left:1px solid var(--line);box-shadow:-10px 0 30px rgba(0,0,0,.18);min-width:0}
+.lab-head{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--card);min-width:0}
+.lab-head h2{all:unset;font-weight:700;font-size:16px;color:var(--fg);white-space:nowrap}
+.lab-head .lab-sub{flex:1;min-width:0;color:var(--muted);font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lab-head .lab-sub b{color:var(--accent);font-family:"JetBrains Mono",Consolas,monospace}
+.lab-x{border:0;background:transparent;color:var(--muted);font-size:22px;line-height:1;cursor:pointer;padding:4px 8px;border-radius:6px}
+.lab-x:hover{color:var(--fg);background:var(--code)}
+.lab-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--card)}
+.lab-tools .lab-spacer{flex:1}
+.lab-tools a{font-size:13.5px;white-space:nowrap}
+.lab-dirty{font-size:12px;font-weight:600;color:var(--warn);background:var(--warn-bg);border-radius:999px;padding:3px 9px}
+.lab-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.lab-left{display:flex;flex-direction:column;min-height:0;min-width:0;border-right:1px solid var(--line);background:var(--ed-bg)}
+.lab-filebar{display:flex;align-items:center;gap:10px;height:34px;padding:0 12px;background:var(--ed-head);border-bottom:1px solid var(--ed-line);color:var(--ed-label);font:12.5px/1 "JetBrains Mono",Consolas,monospace;min-width:0}
+.lab-filebar .code-dots{flex:none}
+.lab-filebar span.f{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.lab-filebar span.ro{margin-left:auto;flex:none;padding:3px 7px;border-radius:5px;background:rgba(255,255,255,.06)}
+.lab-editor{flex:1;min-height:0;position:relative}
+.lab-editor textarea{position:absolute;inset:0;width:100%;height:100%;resize:none;border:0;outline:0;padding:12px 14px;background:var(--ed-bg);color:var(--ed-fg);font:13.5px/1.6 "JetBrains Mono",Consolas,monospace;tab-size:4;white-space:pre;overflow:auto}
+.lab-editor .lab-loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--ed-label);font-size:13px}
+.lab-right{display:flex;flex-direction:column;min-height:0;min-width:0}
+.lab-tabs{display:flex;align-items:center;gap:4px;padding:6px 10px 0;border-bottom:1px solid var(--line);background:var(--card);flex-wrap:wrap}
+.lab-tab{border:0;background:transparent;color:var(--muted);font:600 13.5px/1 "Be Vietnam Pro",system-ui,sans-serif;padding:9px 12px;border-bottom:2px solid transparent;cursor:pointer}
+.lab-tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.lab-tabs .lab-spacer{flex:1}
+.lab-tabs label{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);padding:6px 4px;cursor:pointer;white-space:nowrap}
+.lab-tabs input{accent-color:var(--accent)}
+.lab-badge{font:600 12px/1 "JetBrains Mono",Consolas,monospace;padding:5px 9px;border-radius:999px;background:var(--code);color:var(--muted);white-space:nowrap}
+.lab-badge.run{color:#fff;background:var(--lab-run)}
+.lab-badge.ok{color:#fff;background:var(--lab-ok)}
+.lab-badge.err{color:#fff;background:var(--lab-err)}
+.lab-pane{flex:1;min-height:0;overflow:auto}
+.lab-pane[hidden]{display:none}
+.lab-console{margin:0;min-height:100%;padding:12px 14px;background:var(--con-bg);color:var(--con-fg);font:13px/1.55 "JetBrains Mono",Consolas,"Liberation Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.lab-console .sys{color:#7f8aa3}
+.lab-console .hint{color:#7f8aa3;font-style:italic}
+.lab-explain{padding:14px 18px 28px;font-size:15px;line-height:1.65}
+.lab-explain h1,.lab-explain h2,.lab-explain h3,.lab-explain h4{all:revert;font-size:16.5px;margin:18px 0 8px;line-height:1.35}
+.lab-explain h1{font-size:19px}.lab-explain h2{font-size:17.5px}
+.lab-explain>:first-child{margin-top:0}
+.lab-explain p,.lab-explain li{max-width:none}
+.lab-explain ul,.lab-explain ol{padding-left:22px}
+.lab-explain pre{margin:10px 0;padding:10px 14px;border-radius:10px;background:var(--ed-bg);overflow-x:auto}
+.lab-explain pre code{font-size:13px}
+.lab-explain blockquote{margin:10px 0;padding:6px 14px;border-left:3px solid var(--accent);background:var(--accent-bg);border-radius:6px}
+.lab-explain table{font-size:13.5px}
+.lab-explain .table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px;margin:10px 0}
+.lab-explain hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+.lab-ai{margin-top:22px;padding-top:6px;border-top:2px solid var(--accent-2)}
+.lab-ai-head{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-2);margin:8px 0}
+.lab-empty{color:var(--muted);font-style:italic}
+.lab-err{color:var(--lab-err)}
+
+/* Danh sách bài */
+.lab-list{flex:1;min-height:0;overflow:auto;padding:16px 18px 40px}
+.lab-list[hidden]{display:none}
+.lab-banner{background:var(--warn-bg);border:1px solid color-mix(in srgb,var(--warn) 30%,transparent);border-left:4px solid var(--warn);border-radius:10px;padding:10px 14px;margin:0 0 16px;font-size:14px}
+.lab-group h3{all:unset;display:block;font-weight:700;font-size:14px;color:var(--fg);margin:16px 0 8px}
+.lab-group:first-of-type h3{margin-top:0}
+.lab-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+.lab-item{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font:14px/1.4 "Be Vietnam Pro",system-ui,sans-serif;cursor:pointer;transition:border-color .15s}
+.lab-item:hover{border-color:var(--accent)}
+.lab-item b{flex:none;font-family:"JetBrains Mono",Consolas,monospace;color:var(--accent);min-width:46px}
+.lab-item small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+
+@media (max-width:900px){
+  .lab-body{display:block;overflow:auto}
+  .lab-left{height:52vh;border-right:0;border-bottom:1px solid var(--line)}
+  .lab-right{min-height:70vh}
+  .lab-console{min-height:50vh}
+  .lab-tools{padding:8px 10px;gap:6px}
+  .lab-btn{padding:8px 10px}
+  .lab-head{padding:8px 10px}
+  .lab-items{grid-template-columns:minmax(0,1fr)}
+  .lab-list{padding:12px 12px 40px}
+}

@@ -1,0 +1,14 @@
+# Bài B.3 – JPA performance
+spring:
+  jpa:
+    properties:
+      hibernate:
+        generate_statistics: true      # bật Statistics để ĐẾM số câu SQL (getPrepareStatementCount)
+        jdbc.batch_size: 50            # gộp INSERT thành batch (mục flush/clear)
+        order_inserts: true
+        # KHÔNG bật default_batch_fetch_size ở đây, nếu bật thì N+1 ở mục 1 sẽ "tự biến mất".
+        # Thử: ./chay.sh 3 --spring.jpa.properties.hibernate.default_batch_fetch_size=50
+logging:
+  level:
+    # Thống kê Hibernate in ở INFO sau mỗi session → tắt cho gọn
+    org.hibernate.engine.internal.StatisticalLoggingSessionEventListener: WARN

@@ -1,0 +1,5 @@
+# Bài B.4 – Cache
+spring:
+  cache:
+    type: simple            # ConcurrentMapCacheManager: Map trong heap, KHÔNG có TTL. Production: caffeine / redis
+    cache-names: products
